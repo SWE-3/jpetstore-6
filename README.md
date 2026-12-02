@@ -23,7 +23,7 @@ Running JPetStore sample under Tomcat (using the [cargo-maven2-plugin](https://c
 - Clone this repository
 
   ```
-  $ git clone https://github.com/mybatis/jpetstore-6.git
+  $ git clone https://github.com/SWE-3/jpetstore-6.git
   ```
 
 - Build war file
@@ -35,7 +35,7 @@ Running JPetStore sample under Tomcat (using the [cargo-maven2-plugin](https://c
 
 - Startup the Tomcat server and deploy web application
 
-  Initialize PostgreSQL and set the connection environment variables first. See [PostgreSQL setup](docs/POSTGRESQL_SETUP.md).
+  Initialize PostgreSQL, copy `.env.example` to `.env`, and fill in your local connection settings. Load the file into the shell or configure IntelliJ before starting Maven or Tomcat. [PostgreSQL setup](docs/POSTGRESQL_SETUP.md)
 
   ```
   $ ./mvnw cargo:run -P tomcat9
@@ -57,19 +57,23 @@ Running JPetStore sample under Tomcat (using the [cargo-maven2-plugin](https://c
   > | wildfly26           | Running under the WildFly 26        |
 
 - Run application in browser http://localhost:8080/jpetstore/
+- Select **JPetAIdopt** in the store menu to enter living conditions.
 - Press Ctrl-C to stop the server.
 
 - When using 'glassfish5', it must run under java 8 as it does not work with newer versions.  The code is set to 'D:/jdk/jdk-1.8.0.501'.  Your usage likely differs, so simply call with '-Dcargo.java.home=PATH-TO-JDK8'.
 - When using 'payara', the full maven build must run under java 17, this is unlike glassfish5 due to how it connects with cargo.  In that case, use '-Denforcer.skip=true' to accomplish.
 
 ## Run on Docker
+
+Fill in `.env` first. Use a JDBC hostname reachable from the container.
+
 ```
 docker build . -t jpetstore
 docker run -p 8080:8080 -e JPETSTORE_DB_URL -e JPETSTORE_DB_USER -e JPETSTORE_DB_PASSWORD jpetstore
 ```
-or with Docker Compose:
+Load the shell environment before using `docker run`. Docker Compose reads the file directly:
 ```
-docker compose up -d
+docker compose --env-file .env up --build -d
 ```
 
 ## Try integration tests

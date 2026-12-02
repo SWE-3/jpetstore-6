@@ -10,4 +10,6 @@
 *.properties
 !src/main/resources/adopt-messages.properties
 .env
+.env.*
+!.env.example
 .github/keys/

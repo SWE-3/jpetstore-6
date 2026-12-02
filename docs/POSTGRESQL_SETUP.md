@@ -48,29 +48,73 @@ psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-d
 
 ## 애플리케이션 실행
 
-Tomcat을 실행할 셸에서 환경변수를 설정한다. 연결 URL에는 비밀번호를 넣지 않는다. 암호 파일이나 환경변수 값을 Git에 저장하지 않는다. 애플리케이션 계정에는 대상 스키마 사용 권한과 기존 기능에 필요한 테이블 조회·삽입·수정 권한이 필요하다.
+저장소 루트에 `.env`가 없으면 `.env.example`을 복사한다. 기존 `.env`의 팀원별 설정은 유지한다. 애플리케이션 계정에는 대상 스키마 사용 권한과 필요한 테이블 조회·삽입·수정 권한이 필요하다.
 
 ```powershell
-$env:JPETSTORE_DB_URL = 'jdbc:postgresql://<호스트>:<포트>/<데이터베이스명>'
-$env:JPETSTORE_DB_USER = '<애플리케이션 계정>'
-$env:JPETSTORE_DB_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'DB password' -AsSecureString)).Password
+if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
+```
+
+`.env`에 `JPETSTORE_DB_URL`, `JPETSTORE_DB_USER`, `JPETSTORE_DB_PASSWORD`를 한 줄에 하나씩 입력한다. URL 형식은 `jdbc:postgresql://호스트:포트/데이터베이스명`이며 사용자명과 비밀번호는 별도 항목에 둔다. 비밀번호에 달러 기호나 공백 등 특수 문자가 있으면 작은따옴표로 감싼다. 파일 내용이나 접속 정보를 출력·공유하지 않는다.
+
+### PowerShell, Maven과 로컬 Tomcat
+
+Spring MVC와 Tomcat에는 `.env` 자동 로딩 기능이 없다. 저장소 루트의 PowerShell에 아래 블록을 붙여 넣고 **같은 셸**에서 Maven 또는 Tomcat을 시작한다. 값은 현재 프로세스와 자식 프로세스에만 전달된다.
+
+```powershell
+$dbEnvFile = '.env'
+$dbEnvNames = 'JPETSTORE_DB_URL', 'JPETSTORE_DB_USER', 'JPETSTORE_DB_PASSWORD'
+$dbEnvValues = @{}
+foreach ($line in Get-Content -LiteralPath $dbEnvFile -Encoding UTF8 -ErrorAction Stop) {
+    if ($line -match '^\s*(JPETSTORE_DB_URL|JPETSTORE_DB_USER|JPETSTORE_DB_PASSWORD)\s*=(.*)$') {
+        $name = $Matches[1]
+        $raw = $Matches[2].Trim()
+        if ($raw.StartsWith("'")) {
+            if ($raw -notmatch "^'((?:[^'\\]|\\.)*)'\s*(?:#.*)?$") { throw "Invalid value for $name." }
+            $dbEnvValues[$name] = $Matches[1] -replace '\\([''\\])', '$1'
+        } else {
+            if ($raw -match '^"' -or $raw -match '\$') { throw "Use single quotes for $name." }
+            $dbEnvValues[$name] = ($raw -replace '\s+#.*$', '').TrimEnd()
+        }
+    }
+}
+foreach ($name in $dbEnvNames) {
+    if ([string]::IsNullOrWhiteSpace($dbEnvValues[$name])) { throw "Set $name in $dbEnvFile." }
+}
+foreach ($name in $dbEnvNames) {
+    [Environment]::SetEnvironmentVariable($name, $dbEnvValues[$name], 'Process')
+}
+Remove-Variable dbEnvValues, line, raw, Matches -ErrorAction SilentlyContinue
+```
+
+```powershell
 mvn package
 mvn cargo:run -Ptomcat9
 ```
 
-Cargo 기본 설정에서 `http://localhost:8080/jpetstore/`를 연다. 로컬 Tomcat을 직접 사용하는 경우 같은 환경변수를 상속한 상태에서 `target/jpetstore.war`를 배포한다.
+다른 셸에서는 같은 세 변수를 직접 내보낸 뒤 Maven 또는 Tomcat을 실행한다. Cargo 기본 주소는 `http://localhost:8080/jpetstore/`다. 직접 실행하는 Tomcat에는 같은 셸에서 `target/jpetstore.war`를 배포한 뒤 서버를 시작한다. 스토어 메뉴의 **JPetAIdopt** 또는 `/jpetstore/adopt/conditions`에서 생활 조건 입력을 연다.
 
-Docker Compose는 웹 컨테이너만 실행한다. 호스트 셸에서 같은 환경변수를 설정하되 JDBC 호스트는 컨테이너에서 접속 가능한 주소를 사용한다. Windows·macOS의 Docker Desktop에서 호스트 DB에 접속할 때 사용할 수 있는 주소는 `host.docker.internal`이다. PostgreSQL이 그 주소에서 오는 접속을 허용하는지는 환경 관리자에게 확인한다.
+### IntelliJ
+
+Run/Debug Configurations에서 사용하는 Maven 또는 로컬 Tomcat 구성의 **Environment variables**에 프로젝트 루트의 `.env` 경로를 추가한다. 파일 선택 항목이 없는 구성은 세 변수를 개인 실행 구성에 입력하거나 위 PowerShell에서 실행한다. 비밀번호가 포함된 실행 구성을 프로젝트 파일로 공유하지 않는다.
+
+### Docker Compose
+
+Compose는 `.env`를 읽어 웹 컨테이너에 세 변수를 전달한다. 동일 변수의 값이 셸에도 설정되어 있으면 셸 값이 우선한다. JDBC에는 컨테이너에서 접속할 수 있는 호스트를 사용한다. Windows·macOS Docker Desktop에서 호스트 DB의 주소로 `host.docker.internal`을 사용할 수 있다. PostgreSQL의 접속 허용 여부는 환경 관리자에게 확인한다.
 
 ```powershell
-docker compose config --quiet
-docker compose up --build -d
+docker compose --env-file .env config --quiet
+docker compose --env-file .env up --build -d
 ```
+
+### GitHub Actions
+
+CI는 로컬 `.env`와 개발자 계정 대신 기존 PostgreSQL 초기화 액션으로 작업별 DB를 준비하고 임시 자격 증명을 실행 환경에 전달한다.
 
 ## 검증
 
 - `mvn test` 또는 `mvn package`는 기존 단위 테스트와 HSQLDB Mapper 테스트를 실행한다.
 - Chrome과 사용 가능한 ChromeDriver 환경에서, 새로 초기화한 격리 PostgreSQL 테스트 DB를 JDBC 환경변수로 지정한 뒤 `mvn verify -Ptomcat9`를 실행한다. 기존 화면 통합 테스트는 회원과 주문을 생성하므로 반복 실행에도 새 테스트 DB를 사용한다.
+- PowerShell에서 격리 DB 접속값을 `.env.test`에 입력한 경우 위 블록의 `${d}dbEnvFile`을 `'.env.test'`로 바꿔 읽어 들인다. 실행 전 대상 DB를 확인한다.
 - 새 DB에는 13개 테이블과 카테고리 5개, 상품 26개, ITEM 48개, 재고 48개, 공급업체 2개가 들어 있어야 한다. 초기 주문 번호는 1000이다. 시드를 재적용해 행 수와 기존 재고·주문 번호가 유지되는지 확인한다.
 - 카테고리에서 상품 목록을 열고 상품명을 검색한다. 상품과 ITEM 상세를 확인한 뒤 개발용 계정으로 로그인하여 장바구니 추가·수량 변경·삭제를 확인한다. 주문 확정 전후에 해당 ITEM의 `inventory.qty`를 비교하고 `orders`, `orderstatus`, `lineitem`의 주문 기록을 확인한다. Tomcat만 재시작한 뒤 같은 주문과 재고를 다시 조회한다.
 
