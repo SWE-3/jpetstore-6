@@ -28,6 +28,19 @@
     <display-name>JPetStore</display-name>
     <description>Online Pet Store Sample Application</description>
 
+    <filter>
+        <filter-name>adoptCharacterEncoding</filter-name>
+        <filter-class>org.springframework.web.filter.CharacterEncodingFilter</filter-class>
+        <init-param>
+            <param-name>encoding</param-name>
+            <param-value>UTF-8</param-value>
+        </init-param>
+    </filter>
+    <filter-mapping>
+        <filter-name>adoptCharacterEncoding</filter-name>
+        <url-pattern>/adopt/*</url-pattern>
+    </filter-mapping>
+
     <listener>
         <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
     </listener>

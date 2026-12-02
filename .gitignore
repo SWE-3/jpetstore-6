@@ -8,5 +8,6 @@
 .mvn/wrapper/maven-wrapper.jar
 *.releaseBackup
 *.properties
+!src/main/resources/adopt-messages.properties
 .env
 .github/keys/

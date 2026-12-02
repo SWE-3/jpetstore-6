@@ -30,6 +30,11 @@
 
     <context:component-scan base-package="org.mybatis.jpetstore.web.controllers" />
 
+    <bean id="messageSource" class="org.springframework.context.support.ReloadableResourceBundleMessageSource">
+        <property name="basename" value="classpath:adopt-messages" />
+        <property name="defaultEncoding" value="UTF-8" />
+    </bean>
+
     <bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
         <property name="prefix" value="/WEB-INF/jsp/" />
         <property name="suffix" value=".jsp" />

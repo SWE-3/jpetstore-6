@@ -13,6 +13,66 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
+#Catalog.adopt-content {
+  max-width: 48rem;
+  margin: auto;
+  text-align: left;
+}
+
+.adopt-content fieldset {
+  min-width: 0;
+  margin: 1rem 0;
+}
+
+.adopt-content label {
+  display: block;
+  margin-top: .65rem;
+}
+
+.adopt-content input[type="text"], .adopt-content select, .adopt-content textarea {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 28rem;
+  font: inherit;
+  padding: .35rem;
+}
+
+.adopt-fields, .adopt-animal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+
+.adopt-fields > div {
+  flex: 1 1 7rem;
+}
+
+.adopt-animal {
+  justify-content: space-between;
+  align-items: center;
+  padding: .2rem 0;
+}
+
+.adopt-animal label {
+  display: inline-block;
+  margin: 0 .4rem 0 0;
+}
+
+.adopt-error {
+  display: block;
+  color: #9b1c13;
+}
+
+@media (max-width: 42rem) {
+  .adopt-page #Header > #Logo, .adopt-page #Header > #Menu, .adopt-page #Header > #Search {
+    float: none;
+    width: 100%;
+    height: auto;
+    min-height: 2.5rem;
+    line-height: 2.5rem;
+  }
+}
+
 body {
   margin: 0ex 10ex 0ex 10ex;
   padding: 0ex;

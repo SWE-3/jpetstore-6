@@ -27,7 +27,15 @@
     <link rel="StyleSheet" href="${pageContext.request.contextPath}/css/jpetstore.css" type="text/css" media="screen" />
     <meta name="generator" content="HTML Tidy for Linux/x86 (vers 1st November 2002), see www.w3.org" />
     <title>JPetStore Demo</title>
-    <meta content="text/html; charset=windows-1252" http-equiv="Content-Type" />
+    <c:choose>
+        <c:when test="${adoptPage}">
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+        </c:when>
+        <c:otherwise>
+            <meta content="text/html; charset=windows-1252" http-equiv="Content-Type" />
+        </c:otherwise>
+    </c:choose>
     <meta http-equiv="Cache-Control" content="max-age=0" />
     <meta http-equiv="Cache-Control" content="no-cache" />
     <meta http-equiv="expires" content="0" />
@@ -35,7 +43,7 @@
     <meta http-equiv="Pragma" content="no-cache" />
 </head>
 
-<body>
+<body class="${adoptPage ? 'adopt-page' : ''}">
 
     <div id="Header">
 
@@ -59,6 +67,8 @@
                 </c:choose>
                 <img align="middle" src="${pageContext.request.contextPath}/images/separator.gif" />
                 <a href="${pageContext.request.contextPath}/help.html">?</a>
+                <img align="middle" src="${pageContext.request.contextPath}/images/separator.gif" />
+                <a href="<c:url value='/adopt/conditions'/>">JPetAIdopt</a>
             </div>
         </div>
 
