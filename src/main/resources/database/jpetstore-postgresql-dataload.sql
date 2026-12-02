@@ -208,4 +208,108 @@ INSERT INTO inventory (itemid, qty ) VALUES ('EST-27',10000)
 INSERT INTO inventory (itemid, qty ) VALUES ('EST-28',10000)
     ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
 
+-- Additional demo catalog: 10 products, 20 items, and their inventory.
+INSERT INTO PRODUCT (productid, category, name, descn) VALUES ('FI-BT-01', 'FISH', 'Betta', 'Betta fish for freshwater aquarium hobbyists.')
+    ON CONFLICT ON CONSTRAINT pk_product DO NOTHING;
+INSERT INTO PRODUCT (productid, category, name, descn) VALUES ('FL-RB-01', 'CATS', 'Russian Blue', 'Russian Blue cat with a distinctive blue-gray coat.')
+    ON CONFLICT ON CONSTRAINT pk_product DO NOTHING;
+INSERT INTO PRODUCT (productid, category, name, descn) VALUES ('FL-RD-01', 'CATS', 'Ragdoll', 'Ragdoll cat with a semi-long coat.')
+    ON CONFLICT ON CONSTRAINT pk_product DO NOTHING;
+INSERT INTO PRODUCT (productid, category, name, descn) VALUES ('FL-MC-01', 'CATS', 'Maine Coon', 'Maine Coon cat with a large frame and long coat.')
+    ON CONFLICT ON CONSTRAINT pk_product DO NOTHING;
+INSERT INTO PRODUCT (productid, category, name, descn) VALUES ('RP-LG-01', 'REPTILES', 'Leopard Gecko', 'Leopard gecko; species-specific habitat setup required.')
+    ON CONFLICT ON CONSTRAINT pk_product DO NOTHING;
+INSERT INTO PRODUCT (productid, category, name, descn) VALUES ('RP-CG-01', 'REPTILES', 'Crested Gecko', 'Crested gecko; species-specific habitat setup required.')
+    ON CONFLICT ON CONSTRAINT pk_product DO NOTHING;
+INSERT INTO PRODUCT (productid, category, name, descn) VALUES ('RP-BD-01', 'REPTILES', 'Bearded Dragon', 'Bearded dragon; species-specific habitat setup required.')
+    ON CONFLICT ON CONSTRAINT pk_product DO NOTHING;
+INSERT INTO PRODUCT (productid, category, name, descn) VALUES ('AV-BG-01', 'BIRDS', 'Budgerigar', 'Budgerigar parakeet with a range of plumage colors.')
+    ON CONFLICT ON CONSTRAINT pk_product DO NOTHING;
+INSERT INTO PRODUCT (productid, category, name, descn) VALUES ('AV-CT-01', 'BIRDS', 'Cockatiel', 'Cockatiel parrot suitable for a dedicated bird enclosure.')
+    ON CONFLICT ON CONSTRAINT pk_product DO NOTHING;
+INSERT INTO PRODUCT (productid, category, name, descn) VALUES ('AV-CN-01', 'BIRDS', 'Canary', 'Canary songbird; suitable housing and care required.')
+    ON CONFLICT ON CONSTRAINT pk_product DO NOTHING;
+
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-29', 'FI-BT-01', 15.50, 9.30, 1, 'P', 'Male')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-30', 'FI-BT-01', 14.50, 8.70, 1, 'P', 'Female')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-31', 'FL-RB-01', 139.00, 83.40, 1, 'P', 'Male Kitten')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-32', 'FL-RB-01', 139.00, 83.40, 1, 'P', 'Female Kitten')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-33', 'FL-RD-01', 149.00, 89.40, 1, 'P', 'Male Kitten')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-34', 'FL-RD-01', 149.00, 89.40, 1, 'P', 'Female Kitten')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-35', 'FL-MC-01', 159.00, 95.40, 1, 'P', 'Male Kitten')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-36', 'FL-MC-01', 159.00, 95.40, 1, 'P', 'Female Kitten')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-37', 'RP-LG-01', 55.00, 33.00, 1, 'P', 'Juvenile')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-38', 'RP-LG-01', 65.00, 39.00, 1, 'P', 'Adult')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-39', 'RP-CG-01', 60.00, 36.00, 1, 'P', 'Juvenile')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-40', 'RP-CG-01', 70.00, 42.00, 1, 'P', 'Adult')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-41', 'RP-BD-01', 85.00, 51.00, 1, 'P', 'Juvenile')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-42', 'RP-BD-01', 105.00, 63.00, 1, 'P', 'Adult')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-43', 'AV-BG-01', 40.00, 24.00, 1, 'P', 'Blue')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-44', 'AV-BG-01', 40.00, 24.00, 1, 'P', 'Green')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-45', 'AV-CT-01', 90.00, 54.00, 1, 'P', 'Gray')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-46', 'AV-CT-01', 110.00, 66.00, 1, 'P', 'Lutino')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-47', 'AV-CN-01', 50.00, 30.00, 1, 'P', 'Yellow')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+INSERT INTO ITEM (itemid, productid, listprice, unitcost, supplier, status, attr1) VALUES ('EST-48', 'AV-CN-01', 55.00, 33.00, 1, 'P', 'White')
+    ON CONFLICT ON CONSTRAINT pk_item DO NOTHING;
+
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-29', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-30', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-31', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-32', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-33', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-34', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-35', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-36', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-37', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-38', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-39', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-40', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-41', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-42', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-43', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-44', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-45', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-46', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-47', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+INSERT INTO INVENTORY (itemid, qty) VALUES ('EST-48', 100)
+    ON CONFLICT ON CONSTRAINT pk_inventory DO NOTHING;
+
 COMMIT;
