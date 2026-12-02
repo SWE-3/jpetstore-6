@@ -20,9 +20,9 @@ services:
     build:
       context: .
     environment:
-      - JPETSTORE_DB_URL
-      - JPETSTORE_DB_USER
-      - JPETSTORE_DB_PASSWORD
+      JPETSTORE_DB_URL: ${JPETSTORE_DB_URL:?Set JPETSTORE_DB_URL in .env or the shell}
+      JPETSTORE_DB_USER: ${JPETSTORE_DB_USER:?Set JPETSTORE_DB_USER in .env or the shell}
+      JPETSTORE_DB_PASSWORD: ${JPETSTORE_DB_PASSWORD:?Set JPETSTORE_DB_PASSWORD in .env or the shell}
     ports:
       - 8080:8080
     restart: always

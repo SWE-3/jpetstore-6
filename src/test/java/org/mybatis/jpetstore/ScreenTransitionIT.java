@@ -71,6 +71,33 @@ class ScreenTransitionIT {
     }
   }
 
+  @Test
+  void testAdoptionLivingConditions() {
+    open("/catalog");
+    $(By.linkText("JPetAIdopt")).click();
+    $(By.cssSelector(".adopt-content h1")).shouldBe(text("생활 조건 입력"));
+    $$(By.cssSelector(".adopt-animal")).findBy(text("Angelfish")).shouldBe(text("Angelfish"));
+    $(By.id("space")).setValue("거실 한쪽");
+    $(By.id("careMinutes")).setValue("many");
+    $(By.id("canWalk")).selectOptionByValue("true");
+    $(By.id("hasPets")).selectOptionByValue("false");
+    $(By.id("additionalConditions")).setValue("<b>낮에 재택근무</b>");
+    $(By.cssSelector("input[name='preferredAnimalIds']")).setSelected(true);
+    $(By.cssSelector(".adopt-content input[type='submit']")).click();
+
+    $(By.id("careMinutes.errors")).shouldBe(text("정수로 입력"));
+    $(By.id("careMinutes")).shouldHave(value("many")).setValue("45");
+    $(By.id("space")).shouldHave(value("거실 한쪽"));
+    $(By.cssSelector(".adopt-content input[type='submit']")).click();
+
+    $(By.cssSelector(".adopt-content h1")).shouldBe(text("생활 조건 저장 완료"));
+    $(By.linkText("생활 조건 수정")).click();
+    $(By.id("space")).shouldHave(value("거실 한쪽"));
+    $(By.id("careMinutes")).shouldHave(value("45"));
+    $(By.id("additionalConditions")).shouldHave(value("<b>낮에 재택근무</b>"));
+    assertThat($(By.cssSelector("input[name='preferredAnimalIds']")).isSelected()).isTrue();
+  }
+
   /**
    * Test order.
    */
