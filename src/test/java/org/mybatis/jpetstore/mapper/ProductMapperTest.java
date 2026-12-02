@@ -53,26 +53,29 @@ class ProductMapperTest {
 
     // then
     products.sort(Comparator.comparing(Product::getProductId));
-    assertThat(products).hasSize(4);
-    assertThat(products.get(0).getProductId()).isEqualTo("FI-FW-01");
-    assertThat(products.get(0).getName()).isEqualTo("Koi");
+    assertThat(products).hasSize(5);
+    assertThat(products.get(0).getProductId()).isEqualTo("FI-BT-01");
+    assertThat(products.get(0).getName()).isEqualTo("Betta");
     assertThat(products.get(0).getCategoryId()).isEqualTo("FISH");
-    assertThat(products.get(0).getDescription())
-        .isEqualTo("<image src=\"/jpetstore/images/fish3.gif\">Fresh Water fish from Japan");
-    assertThat(products.get(1).getProductId()).isEqualTo("FI-FW-02");
-    assertThat(products.get(1).getName()).isEqualTo("Goldfish");
+    assertThat(products.get(1).getProductId()).isEqualTo("FI-FW-01");
+    assertThat(products.get(1).getName()).isEqualTo("Koi");
     assertThat(products.get(1).getCategoryId()).isEqualTo("FISH");
     assertThat(products.get(1).getDescription())
-        .isEqualTo("<image src=\"/jpetstore/images/fish2.gif\">Fresh Water fish from China");
-    assertThat(products.get(2).getProductId()).isEqualTo("FI-SW-01");
-    assertThat(products.get(2).getName()).isEqualTo("Angelfish");
+        .isEqualTo("<image src=\"/jpetstore/images/fish3.gif\">Fresh Water fish from Japan");
+    assertThat(products.get(2).getProductId()).isEqualTo("FI-FW-02");
+    assertThat(products.get(2).getName()).isEqualTo("Goldfish");
     assertThat(products.get(2).getCategoryId()).isEqualTo("FISH");
     assertThat(products.get(2).getDescription())
-        .isEqualTo("<image src=\"/jpetstore/images/fish1.gif\">Salt Water fish from Australia");
-    assertThat(products.get(3).getProductId()).isEqualTo("FI-SW-02");
-    assertThat(products.get(3).getName()).isEqualTo("Tiger Shark");
+        .isEqualTo("<image src=\"/jpetstore/images/fish2.gif\">Fresh Water fish from China");
+    assertThat(products.get(3).getProductId()).isEqualTo("FI-SW-01");
+    assertThat(products.get(3).getName()).isEqualTo("Angelfish");
     assertThat(products.get(3).getCategoryId()).isEqualTo("FISH");
     assertThat(products.get(3).getDescription())
+        .isEqualTo("<image src=\"/jpetstore/images/fish1.gif\">Salt Water fish from Australia");
+    assertThat(products.get(4).getProductId()).isEqualTo("FI-SW-02");
+    assertThat(products.get(4).getName()).isEqualTo("Tiger Shark");
+    assertThat(products.get(4).getCategoryId()).isEqualTo("FISH");
+    assertThat(products.get(4).getDescription())
         .isEqualTo("<image src=\"/jpetstore/images/fish4.gif\">Salt Water fish from Australia");
   }
 
@@ -108,20 +111,13 @@ class ProductMapperTest {
 
     // then
     products.sort(Comparator.comparing(Product::getProductId));
-    System.out.println(products);
-    assertThat(products).hasSize(8);
+    assertThat(products).extracting(Product::getName).containsExactly("Amazon Parrot", "Cockatiel", "Koi", "Goldfish",
+        "Maine Coon", "Ragdoll", "Bulldog", "Dalmation", "Poodle", "Golden Retriever", "Labrador Retriever",
+        "Bearded Dragon", "Crested Gecko", "Leopard Gecko");
     assertThat(products.get(0).getProductId()).isEqualTo("AV-CB-01");
-    assertThat(products.get(0).getName()).isEqualTo("Amazon Parrot");
     assertThat(products.get(0).getCategoryId()).isEqualTo("BIRDS");
     assertThat(products.get(0).getDescription())
         .isEqualTo("<image src=\"/jpetstore/images/bird2.gif\">Great companion for up to 75 years");
-    assertThat(products.get(1).getName()).isEqualTo("Koi");
-    assertThat(products.get(2).getName()).isEqualTo("Goldfish");
-    assertThat(products.get(3).getName()).isEqualTo("Bulldog");
-    assertThat(products.get(4).getName()).isEqualTo("Dalmation");
-    assertThat(products.get(5).getName()).isEqualTo("Poodle");
-    assertThat(products.get(6).getName()).isEqualTo("Golden Retriever");
-    assertThat(products.get(7).getName()).isEqualTo("Labrador Retriever");
   }
 
 }
