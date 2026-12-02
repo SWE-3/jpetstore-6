@@ -1,0 +1,19 @@
+{
+  "status": "static_checks_passed_database_execution_unverified",
+  "checks": {
+    "product_coverage": "26/26",
+    "item_coverage": "48/48",
+    "unique_document_ids": 140,
+    "eval_questions": 40,
+    "eval_document_references_resolve": true,
+    "dangerous_demo_labels_flagged": true,
+    "utf8_json_parsing": true
+  },
+  "database_execution": {
+    "attempted": true,
+    "completed": false,
+    "reason": "Temporary PostgreSQL initdb failed: shared memory creation was denied by the execution environment."
+  },
+  "live_user_db_accessed": false,
+  "embeddings_and_retrieval_tested": false
+}
