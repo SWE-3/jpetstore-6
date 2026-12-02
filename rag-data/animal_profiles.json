@@ -1,0 +1,634 @@
+[
+  {
+    "product_id": "FI-SW-01",
+    "category_id": "FISH",
+    "name_en_original": "Angelfish",
+    "description_original": "<image src=\"/jpetstore/images/fish1.gif\">Salt Water fish from Australia",
+    "name_ko": "엔젤피시",
+    "aliases": [
+      "바다 엔젤피시",
+      "해수어",
+      "Angelfish"
+    ],
+    "summary": "해수 관상어로 설정한 상품. 같은 영문명으로 담수어도 불리므로 이름만으로 종을 확정할 수 없다.",
+    "habitat": "정확한 종을 확인한 뒤 해수 수조와 여과 환경을 설계한다.",
+    "diet": "종별 전용 사료를 확인한다.",
+    "daily_care": "수질과 여과 장비 상태를 관찰한다.",
+    "suitable_scenario": "해수 수조 관리 경험이 있는 보호자 시나리오.",
+    "caution": "원본 설명은 해수어이나 학명이 없어 담수 엔젤피시와 혼동하지 않는다.",
+    "recommendation_status": "confirm_species_first",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-1",
+      "EST-2"
+    ]
+  },
+  {
+    "product_id": "FI-SW-02",
+    "category_id": "FISH",
+    "name_en_original": "Tiger Shark",
+    "description_original": "<image src=\"/jpetstore/images/fish4.gif\">Salt Water fish from Australia",
+    "name_ko": "타이거샤크",
+    "aliases": [
+      "뱀상어",
+      "Tiger Shark",
+      "상어"
+    ],
+    "summary": "대형 해양 상어를 나타내는 데모 상품.",
+    "habitat": "전문 해양 시설 검토 대상이며 가정용 수조 추천에서 제외한다.",
+    "diet": "전문 시설의 종별 관리 계획이 필요하다.",
+    "daily_care": "일반 관상어 관리 설명으로 대체하지 않는다.",
+    "suitable_scenario": "일반 반려동물 추천 대상 아님.",
+    "caution": "Toothless는 원본 데모 옵션명이며 실제 무해함이나 치아 상태를 보증하지 않는다.",
+    "recommendation_status": "exclude_general_pet",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-3"
+    ]
+  },
+  {
+    "product_id": "FI-FW-01",
+    "category_id": "FISH",
+    "name_en_original": "Koi",
+    "description_original": "<image src=\"/jpetstore/images/fish3.gif\">Fresh Water fish from Japan",
+    "name_ko": "비단잉어",
+    "aliases": [
+      "잉어",
+      "코이",
+      "Koi"
+    ],
+    "summary": "무늬와 색을 관찰하는 담수 관상어로 설정.",
+    "habitat": "성장 후 크기를 고려한 연못 또는 충분한 수조 공간.",
+    "diet": "비단잉어용 사료를 기준으로 종별 계획을 확인한다.",
+    "daily_care": "여과와 수질을 점검하고 과밀을 피한다.",
+    "suitable_scenario": "넓은 사육 공간과 여과 설비를 준비한 시나리오.",
+    "caution": "현재 크기나 원산지는 DB만으로 개체별 확정할 수 없다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-4",
+      "EST-5"
+    ]
+  },
+  {
+    "product_id": "FI-FW-02",
+    "category_id": "FISH",
+    "name_en_original": "Goldfish",
+    "description_original": "<image src=\"/jpetstore/images/fish2.gif\">Fresh Water fish from China",
+    "name_ko": "금붕어",
+    "aliases": [
+      "Goldfish",
+      "담수어"
+    ],
+    "summary": "관찰 중심의 담수 관상어로 설정.",
+    "habitat": "여과 장비가 있는 충분한 수조 공간.",
+    "diet": "금붕어용 사료와 개체 상태를 확인한다.",
+    "daily_care": "남은 먹이와 수질을 관리한다.",
+    "suitable_scenario": "수조 관리에 시간을 쓸 수 있는 입문자 상담 시나리오.",
+    "caution": "작은 어항만으로 평생 사육할 수 있다고 답하지 않는다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-20",
+      "EST-21"
+    ]
+  },
+  {
+    "product_id": "K9-BD-01",
+    "category_id": "DOGS",
+    "name_en_original": "Bulldog",
+    "description_original": "<image src=\"/jpetstore/images/dog2.gif\">Friendly dog from England",
+    "name_ko": "불도그",
+    "aliases": [
+      "불독",
+      "Bulldog"
+    ],
+    "summary": "짧은 털과 주름진 얼굴이 특징인 반려견으로 설정.",
+    "habitat": "실내 휴식 공간과 무리하지 않는 활동 환경.",
+    "diet": "연령과 개체 상태에 맞는 반려견 사료.",
+    "daily_care": "짧은 활동과 휴식을 나누고 피부 주름 상태를 관찰한다.",
+    "suitable_scenario": "차분한 교감을 선호하고 관리 시간을 확보한 시나리오.",
+    "caution": "더위와 호흡 관련 상태는 개별 확인이 필요하며 격한 운동을 일괄 추천하지 않는다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-6",
+      "EST-7"
+    ]
+  },
+  {
+    "product_id": "K9-PO-02",
+    "category_id": "DOGS",
+    "name_en_original": "Poodle",
+    "description_original": "<image src=\"/jpetstore/images/dog6.gif\">Cute dog from France",
+    "name_ko": "푸들",
+    "aliases": [
+      "Poodle",
+      "토이푸들",
+      "스탠더드푸들"
+    ],
+    "summary": "곱슬 털과 다양한 체형이 있는 반려견으로 설정.",
+    "habitat": "놀이와 산책이 가능한 실내외 환경.",
+    "diet": "연령과 체형에 맞는 반려견 사료.",
+    "daily_care": "빗질과 미용, 산책과 놀이를 계획한다.",
+    "suitable_scenario": "훈련과 미용에 시간을 쓸 수 있는 시나리오.",
+    "caution": "DB에는 체형 구분이 없으므로 토이 크기라고 단정하지 않는다. 알레르기가 없다고 보장하지 않는다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-8"
+    ]
+  },
+  {
+    "product_id": "K9-DL-01",
+    "category_id": "DOGS",
+    "name_en_original": "Dalmation",
+    "description_original": "<image src=\"/jpetstore/images/dog5.gif\">Great dog for a Fire Station",
+    "name_ko": "달마시안",
+    "aliases": [
+      "달마티안",
+      "Dalmatian",
+      "Dalmation"
+    ],
+    "summary": "반점 무늬로 알려진 반려견. DB 영문명 Dalmation은 검색 별칭으로 보존한다.",
+    "habitat": "충분한 활동과 휴식이 가능한 환경.",
+    "diet": "개체 상태에 맞는 반려견 사료.",
+    "daily_care": "산책과 놀이, 기본 훈련 시간을 확보한다.",
+    "suitable_scenario": "활동적인 생활을 함께할 수 있는 시나리오.",
+    "caution": "Spotless는 원본 옵션명이며 별도 품종이나 실제 털 상태 보증이 아니다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-9",
+      "EST-10"
+    ]
+  },
+  {
+    "product_id": "K9-RT-01",
+    "category_id": "DOGS",
+    "name_en_original": "Golden Retriever",
+    "description_original": "<image src=\"/jpetstore/images/dog1.gif\">Great family dog",
+    "name_ko": "골든 리트리버",
+    "aliases": [
+      "골든리트리버",
+      "Golden Retriever"
+    ],
+    "summary": "사람과의 교감과 놀이를 즐기는 반려견으로 설정.",
+    "habitat": "체격을 고려한 생활 공간과 산책 환경.",
+    "diet": "연령과 체격에 맞는 반려견 사료.",
+    "daily_care": "산책, 놀이, 빗질을 계획한다.",
+    "suitable_scenario": "활동과 털 관리 시간을 확보한 가족 상담 시나리오.",
+    "caution": "모든 개체가 아이나 다른 동물에게 안전하다고 보장하지 않는다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-28"
+    ]
+  },
+  {
+    "product_id": "K9-RT-02",
+    "category_id": "DOGS",
+    "name_en_original": "Labrador Retriever",
+    "description_original": "<image src=\"/jpetstore/images/dog5.gif\">Great hunting dog",
+    "name_ko": "래브라도 리트리버",
+    "aliases": [
+      "라브라도",
+      "래브라도",
+      "Labrador Retriever"
+    ],
+    "summary": "놀이와 활동을 즐기는 반려견으로 설정.",
+    "habitat": "산책과 놀이, 실내 휴식을 함께 제공하는 환경.",
+    "diet": "적정 급여량을 확인한 반려견 사료.",
+    "daily_care": "산책과 놀이를 제공하고 체형 변화를 관찰한다.",
+    "suitable_scenario": "활동 시간을 충분히 낼 수 있는 시나리오.",
+    "caution": "품종만으로 사냥 훈련 수준이나 성격을 확정하지 않는다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-22",
+      "EST-23",
+      "EST-24",
+      "EST-25"
+    ]
+  },
+  {
+    "product_id": "K9-CW-01",
+    "category_id": "DOGS",
+    "name_en_original": "Chihuahua",
+    "description_original": "<image src=\"/jpetstore/images/dog4.gif\">Great companion dog",
+    "name_ko": "치와와",
+    "aliases": [
+      "Chihuahua",
+      "소형견"
+    ],
+    "summary": "작은 체구의 반려견으로 설정.",
+    "habitat": "낙상과 외부 충격을 줄이는 실내 환경.",
+    "diet": "체구와 연령에 맞는 반려견 사료.",
+    "daily_care": "짧은 산책과 놀이, 천천히 진행하는 사회화를 계획한다.",
+    "suitable_scenario": "작은 체구를 선호하되 꾸준한 돌봄을 제공하는 시나리오.",
+    "caution": "작다고 산책이 필요 없거나 무조건 조용하다고 답하지 않는다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-26",
+      "EST-27"
+    ]
+  },
+  {
+    "product_id": "RP-SN-01",
+    "category_id": "REPTILES",
+    "name_en_original": "Rattlesnake",
+    "description_original": "<image src=\"/jpetstore/images/snake1.gif\">Doubles as a watch dog",
+    "name_ko": "방울뱀",
+    "aliases": [
+      "Rattlesnake",
+      "독사"
+    ],
+    "summary": "독성을 가진 뱀을 나타내는 데모 상품.",
+    "habitat": "일반 가정 사육 추천에서 제외하고 전문 기관 확인 대상으로 분류한다.",
+    "diet": "일반 고객용 급여법을 제공하지 않는다.",
+    "daily_care": "일반 고객용 취급이나 포획 방법을 제공하지 않는다.",
+    "suitable_scenario": "일반 반려동물 추천 대상 아님.",
+    "caution": "Venomless와 Rattleless는 가상 옵션명이다. 독이 없거나 안전한 개체라는 근거가 아니다.",
+    "recommendation_status": "exclude_general_pet",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-11",
+      "EST-12"
+    ]
+  },
+  {
+    "product_id": "RP-LI-02",
+    "category_id": "REPTILES",
+    "name_en_original": "Iguana",
+    "description_original": "<image src=\"/jpetstore/images/lizard1.gif\">Friendly green friend",
+    "name_ko": "이구아나",
+    "aliases": [
+      "Iguana",
+      "그린 이구아나"
+    ],
+    "summary": "성장과 활동 공간을 고려해야 하는 파충류로 설정.",
+    "habitat": "종 확인 후 높이와 등반 공간, 조명과 환경 제어 설비를 준비한다.",
+    "diet": "정확한 종에 적합한 식단을 확인한다.",
+    "daily_care": "환경 장비와 활동 상태를 관찰한다.",
+    "suitable_scenario": "대형 사육 공간과 전문 관리 준비가 된 시나리오.",
+    "caution": "상품명만으로 정확한 종이나 최종 크기를 확정하지 않는다.",
+    "recommendation_status": "confirm_species_first",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-13"
+    ]
+  },
+  {
+    "product_id": "FL-DSH-01",
+    "category_id": "CATS",
+    "name_en_original": "Manx",
+    "description_original": "<image src=\"/jpetstore/images/cat2.gif\">Great for reducing mouse populations",
+    "name_ko": "맹크스",
+    "aliases": [
+      "Manx",
+      "맹크스 고양이",
+      "꼬리 없는 고양이"
+    ],
+    "summary": "꼬리 형태가 다양하게 나타나는 고양이 품종으로 설정.",
+    "habitat": "안전한 실내 공간과 놀이 장소.",
+    "diet": "연령과 상태에 맞는 고양이 사료.",
+    "daily_care": "털 상태를 살피고 놀이와 휴식 공간을 제공한다.",
+    "suitable_scenario": "실내 교감과 개별 상태 확인에 시간을 쓰는 시나리오.",
+    "caution": "꼬리가 없다고 모든 개체가 같거나 건강하다고 판단하지 않는다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-14",
+      "EST-15"
+    ]
+  },
+  {
+    "product_id": "FL-DLH-02",
+    "category_id": "CATS",
+    "name_en_original": "Persian",
+    "description_original": "<image src=\"/jpetstore/images/cat1.gif\">Friendly house cat, doubles as a princess",
+    "name_ko": "페르시안",
+    "aliases": [
+      "Persian",
+      "페르시안 고양이"
+    ],
+    "summary": "긴 털을 지닌 고양이 품종으로 설정.",
+    "habitat": "차분한 실내 공간과 휴식 장소.",
+    "diet": "연령과 상태에 맞는 고양이 사료.",
+    "daily_care": "긴 털의 엉킴을 살피고 빗질 시간을 확보한다.",
+    "suitable_scenario": "털 관리에 꾸준히 시간을 쓸 수 있는 시나리오.",
+    "caution": "외모만으로 건강 상태나 모든 개체의 성격을 보장하지 않는다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-16",
+      "EST-17"
+    ]
+  },
+  {
+    "product_id": "AV-CB-01",
+    "category_id": "BIRDS",
+    "name_en_original": "Amazon Parrot",
+    "description_original": "<image src=\"/jpetstore/images/bird2.gif\">Great companion for up to 75 years",
+    "name_ko": "아마존 앵무",
+    "aliases": [
+      "Amazon Parrot",
+      "아마존앵무새"
+    ],
+    "summary": "소리와 교감, 장기 돌봄을 고려할 앵무류 상품.",
+    "habitat": "충분한 활동 공간과 안전한 횃대, 놀이 환경.",
+    "diet": "정확한 종에 적합한 균형 식단을 확인한다.",
+    "daily_care": "교감과 환경 풍부화, 먹이와 물 관리를 계획한다.",
+    "suitable_scenario": "소음과 장기 돌봄을 감당할 수 있는 시나리오.",
+    "caution": "상품명은 여러 종을 포함할 수 있다. 원본의 75년 문구를 개체 수명 보증으로 쓰지 않는다.",
+    "recommendation_status": "confirm_species_first",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-18"
+    ]
+  },
+  {
+    "product_id": "AV-SB-02",
+    "category_id": "BIRDS",
+    "name_en_original": "Finch",
+    "description_original": "<image src=\"/jpetstore/images/bird1.gif\">Great stress reliever",
+    "name_ko": "핀치",
+    "aliases": [
+      "Finch",
+      "핀치류"
+    ],
+    "summary": "작은 새의 관찰과 움직임을 즐기는 시나리오용 상품.",
+    "habitat": "종에 맞는 비행 공간과 안전한 횃대.",
+    "diet": "정확한 종에 맞는 조류 식단을 확인한다.",
+    "daily_care": "먹이와 물, 배설물 상태와 종별 사회성을 확인한다.",
+    "suitable_scenario": "손으로 만지는 교감보다 관찰을 선호하는 시나리오.",
+    "caution": "핀치는 여러 종을 포함하므로 합사나 식단을 일괄 확정하지 않는다.",
+    "recommendation_status": "confirm_species_first",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-19"
+    ]
+  },
+  {
+    "product_id": "FI-BT-01",
+    "category_id": "FISH",
+    "name_en_original": "Betta",
+    "description_original": "Betta fish for freshwater aquarium hobbyists.",
+    "name_ko": "베타",
+    "aliases": [
+      "Betta",
+      "베타피시"
+    ],
+    "summary": "색과 지느러미를 관찰하는 담수어로 설정.",
+    "habitat": "수온과 수질을 관리할 수 있는 적절한 수조.",
+    "diet": "베타용 사료와 개체 상태를 확인한다.",
+    "daily_care": "수질을 관리하고 합사 가능성을 신중히 확인한다.",
+    "suitable_scenario": "단독 수조와 수질 관리에 관심 있는 시나리오.",
+    "caution": "수컷끼리 합사를 기본 추천하지 않는다. 작은 컵이 장기 사육에 충분하다고 답하지 않는다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-29",
+      "EST-30"
+    ]
+  },
+  {
+    "product_id": "FL-RB-01",
+    "category_id": "CATS",
+    "name_en_original": "Russian Blue",
+    "description_original": "Russian Blue cat with a distinctive blue-gray coat.",
+    "name_ko": "러시안 블루",
+    "aliases": [
+      "Russian Blue",
+      "러시안블루"
+    ],
+    "summary": "짧고 조밀한 청회색 털이 특징인 고양이로 설정.",
+    "habitat": "숨을 곳과 안정적인 실내 휴식 공간.",
+    "diet": "연령과 상태에 맞는 고양이 사료.",
+    "daily_care": "놀이와 빗질, 안정적인 일과를 제공한다.",
+    "suitable_scenario": "천천히 교감하고 실내 환경을 준비하는 시나리오.",
+    "caution": "알레르기 없는 고양이라고 보장하지 않는다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-31",
+      "EST-32"
+    ]
+  },
+  {
+    "product_id": "FL-RD-01",
+    "category_id": "CATS",
+    "name_en_original": "Ragdoll",
+    "description_original": "Ragdoll cat with a semi-long coat.",
+    "name_ko": "랙돌",
+    "aliases": [
+      "Ragdoll",
+      "래그돌"
+    ],
+    "summary": "긴 털과 큰 체격을 고려할 고양이로 설정.",
+    "habitat": "체격에 맞는 휴식 공간과 안전한 실내 놀이 환경.",
+    "diet": "연령과 상태에 맞는 고양이 사료.",
+    "daily_care": "털 엉킴을 살피고 빗질과 놀이 시간을 확보한다.",
+    "suitable_scenario": "교감과 털 관리 시간을 확보한 시나리오.",
+    "caution": "온순함은 개체마다 다르며 안기기를 항상 좋아한다고 답하지 않는다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-33",
+      "EST-34"
+    ]
+  },
+  {
+    "product_id": "FL-MC-01",
+    "category_id": "CATS",
+    "name_en_original": "Maine Coon",
+    "description_original": "Maine Coon cat with a large frame and long coat.",
+    "name_ko": "메인쿤",
+    "aliases": [
+      "Maine Coon",
+      "메인 쿤"
+    ],
+    "summary": "큰 체격과 긴 털을 고려할 고양이로 설정.",
+    "habitat": "체격에 맞는 튼튼한 가구와 충분한 실내 활동 공간.",
+    "diet": "연령과 상태에 맞는 고양이 사료.",
+    "daily_care": "빗질과 놀이, 생활용품 크기 점검을 계획한다.",
+    "suitable_scenario": "넓은 생활 공간과 털 관리 시간을 확보한 시나리오.",
+    "caution": "상품 정보만으로 성묘 크기나 유전 질환 여부를 보증하지 않는다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-35",
+      "EST-36"
+    ]
+  },
+  {
+    "product_id": "RP-LG-01",
+    "category_id": "REPTILES",
+    "name_en_original": "Leopard Gecko",
+    "description_original": "Leopard gecko; species-specific habitat setup required.",
+    "name_ko": "레오파드 게코",
+    "aliases": [
+      "Leopard Gecko",
+      "레오파드게코",
+      "표범도마뱀붙이"
+    ],
+    "summary": "지상 활동과 은신 공간을 고려하는 도마뱀붙이로 설정.",
+    "habitat": "종별 환경 관리와 은신처를 갖춘 사육장.",
+    "diet": "종에 맞는 곤충 식단과 영양 관리 계획을 확인한다.",
+    "daily_care": "온습도 계측과 탈피 상태 관찰을 계획한다.",
+    "suitable_scenario": "곤충 먹이와 환경 장비 관리가 가능한 시나리오.",
+    "caution": "정확한 온도와 보충제 용량은 이 더미 문서에 포함하지 않는다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-37",
+      "EST-38"
+    ]
+  },
+  {
+    "product_id": "RP-CG-01",
+    "category_id": "REPTILES",
+    "name_en_original": "Crested Gecko",
+    "description_original": "Crested gecko; species-specific habitat setup required.",
+    "name_ko": "크레스티드 게코",
+    "aliases": [
+      "Crested Gecko",
+      "크레스티드게코",
+      "볏도마뱀붙이"
+    ],
+    "summary": "등반 공간을 고려하는 도마뱀붙이로 설정.",
+    "habitat": "수직 공간과 은신처, 종별 환경 관리 설비.",
+    "diet": "종 전용 완전식 사료 여부와 급여 계획을 확인한다.",
+    "daily_care": "온습도를 관찰하고 등반 구조물을 점검한다.",
+    "suitable_scenario": "수직 사육장과 환경 관리에 관심 있는 시나리오.",
+    "caution": "레오파드 게코의 식단과 사육장을 그대로 적용하지 않는다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-39",
+      "EST-40"
+    ]
+  },
+  {
+    "product_id": "RP-BD-01",
+    "category_id": "REPTILES",
+    "name_en_original": "Bearded Dragon",
+    "description_original": "Bearded dragon; species-specific habitat setup required.",
+    "name_ko": "비어디드 드래곤",
+    "aliases": [
+      "Bearded Dragon",
+      "턱수염도마뱀",
+      "비어디드드래곤"
+    ],
+    "summary": "일광욕 공간과 지상 활동을 고려하는 도마뱀으로 설정.",
+    "habitat": "온도 구배와 UVB 조명 등 종별 환경 설비.",
+    "diet": "연령별 식단 구성을 전문 자료로 확인한다.",
+    "daily_care": "조명 장비와 환경 계측, 활동 상태를 점검한다.",
+    "suitable_scenario": "장비와 식단 관리에 시간을 쓸 수 있는 시나리오.",
+    "caution": "조명 없이 실내 상온만으로 충분하다고 답하지 않는다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-41",
+      "EST-42"
+    ]
+  },
+  {
+    "product_id": "AV-BG-01",
+    "category_id": "BIRDS",
+    "name_en_original": "Budgerigar",
+    "description_original": "Budgerigar parakeet with a range of plumage colors.",
+    "name_ko": "사랑앵무",
+    "aliases": [
+      "Budgerigar",
+      "버드지",
+      "잉꼬"
+    ],
+    "summary": "작은 앵무류로 교감과 활동을 고려하는 상품.",
+    "habitat": "비행과 놀이 공간, 안전한 횃대.",
+    "diet": "종에 맞는 균형 잡힌 조류 식단.",
+    "daily_care": "먹이와 물, 교감과 놀이 시간을 계획한다.",
+    "suitable_scenario": "매일 돌봄과 소리 발생을 받아들일 수 있는 시나리오.",
+    "caution": "색상 Blue와 Green은 성격이나 성별의 근거가 아니다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-43",
+      "EST-44"
+    ]
+  },
+  {
+    "product_id": "AV-CT-01",
+    "category_id": "BIRDS",
+    "name_en_original": "Cockatiel",
+    "description_original": "Cockatiel parrot suitable for a dedicated bird enclosure.",
+    "name_ko": "왕관앵무",
+    "aliases": [
+      "Cockatiel",
+      "코카티엘",
+      "왕관앵무새"
+    ],
+    "summary": "머리의 관모와 소리를 관찰하는 앵무류로 설정.",
+    "habitat": "안전한 비행 공간과 놀이, 휴식 장소.",
+    "diet": "종에 맞는 균형 잡힌 조류 식단.",
+    "daily_care": "교감 시간과 청소, 주변 자극 관리를 계획한다.",
+    "suitable_scenario": "소리와 깃털 관리에 시간을 쓸 수 있는 시나리오.",
+    "caution": "Gray와 Lutino는 외형 옵션이며 성격이나 성별을 확정하지 않는다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-45",
+      "EST-46"
+    ]
+  },
+  {
+    "product_id": "AV-CN-01",
+    "category_id": "BIRDS",
+    "name_en_original": "Canary",
+    "description_original": "Canary songbird; suitable housing and care required.",
+    "name_ko": "카나리아",
+    "aliases": [
+      "Canary",
+      "카나리"
+    ],
+    "summary": "노래와 움직임을 관찰하는 작은 새로 설정.",
+    "habitat": "활동 공간과 안전한 횃대, 안정적인 휴식 환경.",
+    "diet": "종에 맞는 균형 잡힌 조류 식단.",
+    "daily_care": "먹이와 물을 관리하고 활동과 소리를 관찰한다.",
+    "suitable_scenario": "관찰과 소리를 즐기는 시나리오.",
+    "caution": "모든 개체가 노래하거나 Yellow와 White 옵션으로 성별을 알 수 있다고 답하지 않는다.",
+    "recommendation_status": "individual_assessment",
+    "data_kind": "synthetic_trait_draft",
+    "verified_for_production": false,
+    "item_ids": [
+      "EST-47",
+      "EST-48"
+    ]
+  }
+]

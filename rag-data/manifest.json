@@ -1,0 +1,26 @@
+{
+  "dataset_id": "jpetstore-demo-rag-v1",
+  "source_file": "/Users/croco0326/Desktop/jpetstore_change/jpetstore-6/src/main/resources/database/jpetstore-hsqldb-dataload.sql",
+  "source_sha256": "7bd20fbd7716545b7845913698d47091ccc1294377c37979e3117c0f3ba09673",
+  "source_type": "project_seed_sql_not_live_db",
+  "product_count": 26,
+  "item_count": 48,
+  "document_count": 140,
+  "eval_question_count": 40,
+  "checks": [
+    "unique_document_ids",
+    "product_coverage_26_of_26",
+    "item_coverage_48_of_48",
+    "eval_references_resolve",
+    "dangerous_catalog_options_flagged"
+  ],
+  "files": {
+    "animal_traits_ko.txt": "9b0654113bbc80d708826897aa5dd08a6141df0899265af2103646ddbbbbba76",
+    "rag_documents.jsonl": "8a3ffc3b97ce9eb6c46c6f01892e4e4a6664e6d9c6d07d5a701699e60c1c65f8",
+    "animal_profiles.json": "da650187e658b04949726b89683ad913ccd4571877f475a8d945f03fb02514a3",
+    "README_ko.txt": "8f52356bc812628f0ea56f5b165eb5e240828a92517f6cfee1a63fc5152e63f9",
+    "validation_report.json": "d0e32cce27113dec81d532a3a1943d330d57bd66219adbb8109096f495bb39bf",
+    "rag_eval_questions.jsonl": "4b7fc4e99cffa83a018f6d0bfab3e4b60e8302a872f2381161bd732617664ce1",
+    "../src/main/resources/database/postgresql_rag_seed.sql": "2f1924bb45cd6d69ae4486fcb07a6abca5d1b42f8b80d1bee2ea035f9fc97995"
+  }
+}
