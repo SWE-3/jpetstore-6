@@ -34,6 +34,8 @@ public interface ProductMapper {
    */
   List<Product> getProductListByCategory(String categoryId);
 
+  List<Product> getAdoptionProducts();
+
   /**
    * Get product.
    *

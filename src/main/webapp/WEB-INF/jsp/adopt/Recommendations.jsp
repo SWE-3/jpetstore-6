@@ -1,0 +1,78 @@
+<%--
+
+       Copyright 2010-2026 the original author or authors.
+
+       Licensed under the Apache License, Version 2.0 (the "License");
+       you may not use this file except in compliance with the License.
+       You may obtain a copy of the License at
+
+          https://www.apache.org/licenses/LICENSE-2.0
+
+       Unless required by applicable law or agreed to in writing, software
+       distributed under the License is distributed on an "AS IS" BASIS,
+       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+       See the License for the specific language governing permissions and
+       limitations under the License.
+
+--%>
+<%@ page pageEncoding="UTF-8"%>
+<%@ include file="../common/IncludeTop.jsp"%>
+
+<main id="Catalog" class="adopt-content" lang="ko">
+    <h1>동물 추천</h1>
+    <c:if test="${not empty adoptNotice}">
+        <p role="status"><c:out value="${adoptNotice}"/></p>
+    </c:if>
+    <p><a href="<c:url value='/adopt/conditions'/>">생활 조건 수정</a></p>
+    <c:choose>
+        <c:when test="${empty recommendations.candidates}">
+            <h2>추천할 수 있는 동물이 없습니다</h2>
+            <c:if test="${not empty recommendations.reasons}">
+                <ul>
+                    <c:forEach var="reason" items="${recommendations.reasons}">
+                        <li><c:out value="${reason}"/></li>
+                    </c:forEach>
+                </ul>
+            </c:if>
+        </c:when>
+        <c:otherwise>
+            <p>검증된 DB 사육 조건을 기준으로 표시합니다.</p>
+            <c:url var="selectAnimalUrl" value="/adopt/recommendations/select"/>
+            <c:forEach var="candidate" items="${recommendations.candidates}">
+                <article>
+                    <h2><c:out value="${candidate.product.name}"/></h2>
+                    <c:if test="${not empty candidate.imagePath}">
+                        <c:url var="animalImageUrl" value="${candidate.imagePath}"/>
+                        <img src="<c:out value='${animalImageUrl}'/>" alt="<c:out value='${candidate.product.name}'/>">
+                    </c:if>
+                    <h3>충족한 생활 조건</h3>
+                    <ul>
+                        <c:forEach var="condition" items="${candidate.matchedConditions}">
+                            <li><c:out value="${condition}"/></li>
+                        </c:forEach>
+                    </ul>
+                    <h3>추천 이유</h3>
+                    <p>입력한 생활 조건이 확인된 필수 사육 기준을 충족합니다.</p>
+                    <p>근거 · <c:out value="${candidate.evidence}"/></p>
+                    <h3>주의사항 및 추가 확인</h3>
+                    <p><c:out value="${candidate.caution}"/></p>
+                    <c:choose>
+                        <c:when test="${selectedAnimalId eq candidate.product.productId}">
+                            <p role="status">선택한 동물</p>
+                        </c:when>
+                        <c:otherwise>
+                            <form method="post" action="${selectAnimalUrl}">
+                                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                                <input type="hidden" name="revision" value="<c:out value='${flowRevision}'/>">
+                                <input type="hidden" name="animalId" value="<c:out value='${candidate.product.productId}'/>">
+                                <button type="submit">동물 선택</button>
+                            </form>
+                        </c:otherwise>
+                    </c:choose>
+                </article>
+            </c:forEach>
+        </c:otherwise>
+    </c:choose>
+</main>
+
+<%@ include file="../common/IncludeBottom.jsp"%>

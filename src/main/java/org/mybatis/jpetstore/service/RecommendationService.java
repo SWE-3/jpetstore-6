@@ -1,0 +1,181 @@
+/*
+ *    Copyright 2010-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.mybatis.jpetstore.service;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.mybatis.jpetstore.domain.LivingConditions;
+import org.mybatis.jpetstore.domain.Product;
+import org.mybatis.jpetstore.mapper.ProductMapper;
+import org.mybatis.jpetstore.service.VerifiedCareProfiles.Profile;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+
+@Service
+public class RecommendationService {
+
+  private static final Pattern IMAGE = Pattern
+      .compile("^<image src=\"/jpetstore(/images/[a-zA-Z0-9_-]+[.](?:gif|png|jpg|jpeg))\">");
+
+  private final ProductMapper products;
+  private final Optional<VerifiedCareProfiles> careProfiles;
+
+  public RecommendationService(ProductMapper products, Optional<VerifiedCareProfiles> careProfiles) {
+    this.products = products;
+    this.careProfiles = careProfiles;
+  }
+
+  public Result recommend(LivingConditions conditions) {
+    Map<String, Profile> profiles = careProfiles.map(VerifiedCareProfiles::findByProductId)
+        .orElseGet(Collections::emptyMap);
+    List<Candidate> candidates = new ArrayList<>();
+    Set<String> reasons = new LinkedHashSet<>();
+    for (Product product : products.getAdoptionProducts()) {
+      String id = product.getProductId();
+      Profile profile = profiles.get(id);
+      if (conditions.getExcludedAnimalIds().contains(id)) {
+        reasons.add("제외 동물로 지정한 항목을 뺐습니다. 생활 조건에서 제외 목록을 확인할 수 있습니다.");
+      } else if (!complete(profile)) {
+        reasons.add("검증된 필수 사육 조건을 확보하지 못한 동물은 추천에서 제외했습니다.");
+      } else if (!profile.active) {
+        reasons.add("현재 추천 대상으로 등록되지 않은 동물이 있습니다.");
+      } else {
+        List<String> matched = new ArrayList<>();
+        if (meetsConditions(conditions, profile, matched, reasons)) {
+          candidates.add(new Candidate(product, profile, matched, conditions.getPreferredAnimalIds().contains(id)));
+        }
+      }
+    }
+    candidates.sort(Comparator.comparing(Candidate::isPreferred).reversed()
+        .thenComparing(candidate -> candidate.getProduct().getProductId()));
+    return new Result(candidates, new ArrayList<>(reasons));
+  }
+
+  private static boolean complete(Profile profile) {
+    return profile != null && profile.minimumCareMinutes >= 0 && profile.minimumCareMinutes <= 1440
+        && validDimension(profile.minimumWidthCm) && validDimension(profile.minimumDepthCm)
+        && StringUtils.hasText(profile.evidence) && StringUtils.hasText(profile.caution);
+  }
+
+  private static boolean validDimension(BigDecimal value) {
+    return value == null || value.signum() > 0;
+  }
+
+  private static boolean meetsConditions(LivingConditions input, Profile profile, List<String> matched,
+      Set<String> reasons) {
+    boolean time = input.getCareMinutes() != null && input.getCareMinutes() >= profile.minimumCareMinutes;
+    boolean walk = !profile.requiresWalking || Boolean.TRUE.equals(input.getCanWalk());
+    boolean pets = !profile.requiresPetFreeHome || Boolean.FALSE.equals(input.getHasPets());
+    boolean space = meetsDimension(input.getWidthCm(), profile.minimumWidthCm)
+        && meetsDimension(input.getDepthCm(), profile.minimumDepthCm);
+
+    recordCheck(time, "하루 돌봄 시간", matched, reasons);
+    if (profile.requiresWalking) {
+      recordCheck(walk, "산책 가능 여부", matched, reasons);
+    }
+    if (profile.requiresPetFreeHome) {
+      recordCheck(pets, "기존 반려동물 유무", matched, reasons);
+    }
+    if (profile.minimumWidthCm != null || profile.minimumDepthCm != null) {
+      recordCheck(space, "사육 공간 치수", matched, reasons);
+    }
+    return time && walk && pets && space;
+  }
+
+  private static boolean meetsDimension(BigDecimal actual, BigDecimal minimum) {
+    return minimum == null || actual != null && actual.compareTo(minimum) >= 0;
+  }
+
+  private static void recordCheck(boolean passed, String label, List<String> matched, Set<String> reasons) {
+    if (passed) {
+      matched.add(label);
+    } else {
+      reasons.add("다시 확인할 생활 조건 · " + label);
+    }
+  }
+
+  public static final class Result {
+    private final List<Candidate> candidates;
+    private final List<String> reasons;
+
+    Result(List<Candidate> candidates, List<String> reasons) {
+      this.candidates = Collections.unmodifiableList(candidates);
+      this.reasons = Collections.unmodifiableList(reasons);
+    }
+
+    public List<Candidate> getCandidates() {
+      return candidates;
+    }
+
+    public List<String> getReasons() {
+      return reasons;
+    }
+
+    public boolean contains(String id) {
+      return candidates.stream().anyMatch(candidate -> candidate.getProduct().getProductId().equals(id));
+    }
+  }
+
+  public static final class Candidate {
+    private final Product product;
+    private final Profile profile;
+    private final List<String> matchedConditions;
+    private final boolean preferred;
+
+    Candidate(Product product, Profile profile, List<String> matchedConditions, boolean preferred) {
+      this.product = product;
+      this.profile = profile;
+      this.matchedConditions = Collections.unmodifiableList(matchedConditions);
+      this.preferred = preferred;
+    }
+
+    public Product getProduct() {
+      return product;
+    }
+
+    public String getImagePath() {
+      String description = product.getDescription();
+      Matcher matcher = IMAGE.matcher(description == null ? "" : description);
+      return matcher.find() ? matcher.group(1) : null;
+    }
+
+    public List<String> getMatchedConditions() {
+      return matchedConditions;
+    }
+
+    public boolean isPreferred() {
+      return preferred;
+    }
+
+    public String getEvidence() {
+      return profile.evidence;
+    }
+
+    public String getCaution() {
+      return profile.caution;
+    }
+  }
+}

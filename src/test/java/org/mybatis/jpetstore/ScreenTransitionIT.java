@@ -90,7 +90,9 @@ class ScreenTransitionIT {
     $(By.id("space")).shouldHave(value("거실 한쪽"));
     $(By.cssSelector(".adopt-content input[type='submit']")).click();
 
-    $(By.cssSelector(".adopt-content h1")).shouldBe(text("생활 조건 저장 완료"));
+    $(By.cssSelector(".adopt-content h1")).shouldBe(text("동물 추천"));
+    $(By.cssSelector(".adopt-content h2")).shouldBe(text("추천할 수 있는 동물이 없습니다"));
+    $(By.cssSelector(".adopt-content li")).shouldBe(text("검증된 필수 사육 조건"));
     $(By.linkText("생활 조건 수정")).click();
     $(By.id("space")).shouldHave(value("거실 한쪽"));
     $(By.id("careMinutes")).shouldHave(value("45"));

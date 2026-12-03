@@ -36,6 +36,14 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 class ProductMapperTest {
 
+  @Test
+  void listsRegisteredAnimalsForAdoption() {
+    List<Product> products = mapper.getAdoptionProducts();
+    assertThat(products).extracting(Product::getProductId).isSorted().doesNotHaveDuplicates().contains("FI-SW-01",
+        "K9-BD-01", "RP-SN-01", "FL-DSH-01", "AV-SB-02");
+    assertThat(products).extracting(Product::getCategoryId).containsOnly("FISH", "DOGS", "REPTILES", "CATS", "BIRDS");
+  }
+
   /** The mapper. */
   @Autowired
   private ProductMapper mapper;

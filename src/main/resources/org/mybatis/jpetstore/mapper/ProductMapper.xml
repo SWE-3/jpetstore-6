@@ -23,6 +23,13 @@
 
   <cache />
 
+  <select id="getAdoptionProducts" resultType="Product" useCache="false">
+    SELECT p.PRODUCTID, p.NAME, p.DESCN AS description, p.CATEGORY AS categoryId
+    FROM PRODUCT p JOIN CATEGORY c ON p.CATEGORY = c.CATID
+    WHERE c.CATID IN ('FISH', 'DOGS', 'REPTILES', 'CATS', 'BIRDS')
+    ORDER BY p.PRODUCTID
+  </select>
+
   <select id="getProduct" resultType="Product">
     SELECT
       PRODUCTID,
