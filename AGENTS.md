@@ -2,6 +2,7 @@
 
 - PRD, TRD에서 확정한 요구사항과 팀 결정에 우선순위를 둔다. 검토용 설계와 미확정 정책은 팀 결정으로 간주하지 않는다. 팀원 소유의 데이터와 변경사항을 보존한다.
 - PostgreSQL 접속은 `JPETSTORE_DB_URL`, `JPETSTORE_DB_USER`, `JPETSTORE_DB_PASSWORD`를 사용한다. 새 로컬 환경은 `.env.example`을 `.env`로 복사해 실제 설정을 입력한다. 기존 `.env`를 보존하고 실제 접속 정보와 키를 Git, 로그, PR 또는 Docker 이미지에 넣지 않는다. Maven·Tomcat 및 IntelliJ는 실행 프로세스에 변수를 주입한다. Compose는 `.env`를 읽고 GitHub Actions는 자체 격리 DB와 임시 자격 증명을 사용한다. 쓰기 테스트는 확인된 격리 DB에서만 한다.
+- Windows에서 로컬 개발 서버를 실행할 때는 저장소 루트의 `run-local.ps1`을 우선 사용한다. 최초 DB 준비와 수동 실행 방법은 [PostgreSQL 설정 가이드](docs/POSTGRESQL_SETUP.md)를 따른다.
 - 작업 시작 시 Git 상태와 팀 원격의 최신 기준 브랜치를 확인하고 기능별 독립 브랜치를 사용한다. 선행 PR의 병합 여부와 의존 관계를 확인한다. 구현 후 단위·통합·회귀 테스트와 자체 리뷰, 전체 diff, `git diff --check`, 민감정보 및 불필요한 파일 점검을 수행한다. 작업 범위에 해당하는 파일만 스테이징한다.
 - 독립 변경은 필요에 따라 커밋을 나누고 `type: 한국어 작업 설명` 형식의 Conventional Commits를 사용한다. 예시는 `feat: 생활 조건 입력 기능 구현`이다.
 - 푸시 및 PR은 팀 저장소 `SWE-3/jpetstore-6`의 `origin`만 사용한다. base는 같은 저장소의 `master`, head는 같은 저장소의 현재 기능 브랜치다. GitHub CLI를 쓰면 `--repo SWE-3/jpetstore-6`을 명시한다. PR 제목과 본문은 한국어로 작성하고 작업 목적, 관련 PRD·TRD, 변경 사항, 테스트 및 미검증 사항, 팀 확인 항목을 포함한다.

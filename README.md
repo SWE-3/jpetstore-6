@@ -17,6 +17,20 @@ JPetStore 6 is a full web application built on top of MyBatis 3 and Spring 5.
 - JPetstore with Vaadin and Spring Boot with Java Config https://github.com/igor-baiborodine/jpetstore-6-vaadin-spring-boot
 - JPetstore on MyBatis Spring Boot Starter https://github.com/kazuki43zoo/mybatis-spring-boot-jpetstore
 
+## Windows PowerShell 로컬 실행
+
+[PostgreSQL 설정 가이드](docs/POSTGRESQL_SETUP.md)에 따라 전용 개발 DB를 생성하고, 새 빈 DB에 스키마와 시드를 적용합니다. 프로젝트 루트에 `.env`가 없으면 `.env.example`을 복사하여 세 DB 환경변수를 입력합니다.
+
+```powershell
+.\run-local.ps1
+```
+
+스크립트가 DB 연결과 8080 포트를 확인하고 Maven Wrapper로 빌드한 후 Tomcat을 실행합니다. Tomcat 시작 로그를 확인한 뒤 `http://localhost:8080/jpetstore/`에 접속합니다. 종료는 실행한 창에서 Ctrl+C를 누릅니다.
+
+- 8080이 사용 중이면 표시된 PID와 프로세스를 확인하고 해당 앱을 정상 종료한 뒤 다시 실행합니다.
+- 환경변수 오류가 나면 루트의 `.env` 위치와 누락된 변수 이름을 확인합니다. 값과 비밀번호는 공유하지 않습니다.
+- 실행 정책으로 제한되면 정책이 허용하는 환경에서 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\run-local.ps1"`을 사용합니다. 이 옵션은 해당 PowerShell 프로세스에 적용됩니다.
+
 ## Run on Application Server
 Running JPetStore sample under Tomcat (using the [cargo-maven2-plugin](https://codehaus-cargo.github.io/cargo/Maven2+plugin.html)).
 

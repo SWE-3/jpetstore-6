@@ -56,6 +56,20 @@ if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
 
 `.env`에 `JPETSTORE_DB_URL`, `JPETSTORE_DB_USER`, `JPETSTORE_DB_PASSWORD`를 한 줄에 하나씩 입력한다. URL 형식은 `jdbc:postgresql://호스트:포트/데이터베이스명`이며 사용자명과 비밀번호는 별도 항목에 둔다. 비밀번호에 달러 기호나 공백 등 특수 문자가 있으면 작은따옴표로 감싼다. 파일 내용이나 접속 정보를 출력·공유하지 않는다.
 
+### Windows PowerShell 자동 실행
+
+```powershell
+.\run-local.ps1
+```
+
+다른 디렉터리에서도 호출 연산자와 따옴표로 감싼 스크립트 경로를 사용할 수 있습니다. 예를 들어 `& 'C:\개발 작업\jpetstore-6\run-local.ps1'`처럼 실행합니다. 스크립트는 자신의 위치에서 `.env`를 읽으며 빈 줄과 주석을 건너뜁니다. 작은따옴표 또는 큰따옴표 안의 달러 기호와 공백을 보존합니다. 인용된 값에서 `\\`와 사용 중인 따옴표 앞의 역슬래시는 이스케이프로 처리합니다.
+
+- **환경변수 오류** — 루트의 `.env`에 세 필수 값을 입력하고 짝이 맞는 따옴표를 사용합니다. 비밀번호를 콘솔이나 이슈에 붙여 넣지 않습니다.
+- **DB 연결 오류** — PostgreSQL 서비스나 컨테이너와 JDBC 호스트·포트를 확인합니다. TCP는 연결되지만 인증이 실패하면 DB 이름, 계정, 비밀번호 및 PostgreSQL 접속 허용과 TLS 설정을 확인합니다. `psql`이 있으면 일반 JDBC URL에서 읽기 전용 `SELECT 1`을 실행합니다. `psql`이 없거나 JDBC 전용 옵션을 동일하게 재현할 수 없으면 TCP 결과를 표시합니다. 스크립트는 DB를 생성하거나 초기화하지 않습니다.
+- **포트 충돌** — 표시된 PID와 프로세스를 확인합니다. 해당 앱의 콘솔에서 Ctrl+C 또는 서비스 관리 도구로 정상 종료한 뒤 재실행합니다.
+- **빌드 또는 서버 오류** — 프로젝트 Maven Wrapper는 빌드와 테스트가 성공한 뒤에만 Tomcat을 실행합니다. 시작 로그를 확인하고 `http://localhost:8080/jpetstore/`에 접속합니다. 실행 창에서 Ctrl+C로 종료합니다.
+- **실행 정책** — 조직 정책이 허용한다면 해당 프로세스에만 적용되는 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\run-local.ps1"` 명령을 사용할 수 있습니다. 그룹 정책으로 제한되는 환경에서는 관리자에게 확인하거나 아래 수동 명령을 사용합니다.
+
 ### PowerShell, Maven과 로컬 Tomcat
 
 Spring MVC와 Tomcat에는 `.env` 자동 로딩 기능이 없다. 저장소 루트의 PowerShell에 아래 블록을 붙여 넣고 **같은 셸**에서 Maven 또는 Tomcat을 시작한다. 값은 현재 프로세스와 자식 프로세스에만 전달된다.
