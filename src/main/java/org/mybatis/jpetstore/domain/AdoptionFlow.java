@@ -26,16 +26,26 @@ public final class AdoptionFlow implements Serializable {
 
   public static final String SESSION_ATTRIBUTE = AdoptionFlow.class.getName();
 
-  private final UUID revision = UUID.randomUUID();
+  private final UUID revision;
   private final LivingConditions conditions;
   private final String selectedAnimalId;
+  private final transient AdoptionPhoto photo;
+  private final boolean photoSkipped;
 
   public AdoptionFlow(LivingConditions conditions) {
     this(conditions, null);
   }
 
   private AdoptionFlow(LivingConditions conditions, String selectedAnimalId) {
+    this(conditions, selectedAnimalId, UUID.randomUUID(), null, false);
+  }
+
+  private AdoptionFlow(LivingConditions conditions, String selectedAnimalId, UUID revision, AdoptionPhoto photo,
+      boolean photoSkipped) {
     this.conditions = new LivingConditions(conditions);
+    this.revision = revision;
+    this.photo = photo;
+    this.photoSkipped = photoSkipped;
     this.selectedAnimalId = selectedAnimalId;
   }
 
@@ -49,6 +59,22 @@ public final class AdoptionFlow implements Serializable {
 
   public boolean matchesSelection(UUID expectedRevision, String animalId) {
     return selectedAnimalId != null && revision.equals(expectedRevision) && selectedAnimalId.equals(animalId);
+  }
+
+  public AdoptionPhoto getPhoto() {
+    return photo;
+  }
+
+  public boolean isPhotoSkipped() {
+    return photoSkipped;
+  }
+
+  public AdoptionFlow withPhoto(AdoptionPhoto original) {
+    return new AdoptionFlow(conditions, selectedAnimalId, revision, original, false);
+  }
+
+  public AdoptionFlow skipPhoto() {
+    return new AdoptionFlow(conditions, selectedAnimalId, revision, null, true);
   }
 
   public UUID getRevision() {

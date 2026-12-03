@@ -59,6 +59,7 @@
                     <c:choose>
                         <c:when test="${selectedAnimalId eq candidate.product.productId}">
                             <p role="status">선택한 동물</p>
+                            <a href="<c:url value='/adopt/photo'/>">집 사진 단계로 이동</a>
                         </c:when>
                         <c:otherwise>
                             <form method="post" action="${selectAnimalUrl}">
