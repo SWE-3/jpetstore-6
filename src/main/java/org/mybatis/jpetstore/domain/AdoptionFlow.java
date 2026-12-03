@@ -16,6 +16,7 @@
 package org.mybatis.jpetstore.domain;
 
 import java.io.Serializable;
+import java.util.Objects;
 import java.util.UUID;
 
 /** Session snapshot of the validated conditions for the recommendation step. */
@@ -27,9 +28,27 @@ public final class AdoptionFlow implements Serializable {
 
   private final UUID revision = UUID.randomUUID();
   private final LivingConditions conditions;
+  private final String selectedAnimalId;
 
   public AdoptionFlow(LivingConditions conditions) {
+    this(conditions, null);
+  }
+
+  private AdoptionFlow(LivingConditions conditions, String selectedAnimalId) {
     this.conditions = new LivingConditions(conditions);
+    this.selectedAnimalId = selectedAnimalId;
+  }
+
+  public String getSelectedAnimalId() {
+    return selectedAnimalId;
+  }
+
+  public AdoptionFlow withSelectedAnimal(String animalId) {
+    return Objects.equals(selectedAnimalId, animalId) ? this : new AdoptionFlow(conditions, animalId);
+  }
+
+  public boolean matchesSelection(UUID expectedRevision, String animalId) {
+    return selectedAnimalId != null && revision.equals(expectedRevision) && selectedAnimalId.equals(animalId);
   }
 
   public UUID getRevision() {

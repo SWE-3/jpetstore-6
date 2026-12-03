@@ -21,8 +21,11 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,8 +33,11 @@ import org.mybatis.jpetstore.domain.AdoptionFlow;
 import org.mybatis.jpetstore.domain.Category;
 import org.mybatis.jpetstore.domain.LivingConditions;
 import org.mybatis.jpetstore.domain.Product;
+import org.mybatis.jpetstore.mapper.ProductMapper;
 import org.mybatis.jpetstore.service.CatalogService;
 import org.mybatis.jpetstore.service.LivingConditionsService;
+import org.mybatis.jpetstore.service.RecommendationService;
+import org.mybatis.jpetstore.service.VerifiedCareProfiles.Profile;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -46,6 +52,7 @@ class LivingConditionsControllerTest {
   private MockMvc mvc;
   private MockHttpSession session;
   private String token;
+  private final Map<String, Profile> profiles = new HashMap<>();
 
   @BeforeEach
   void setUp() throws Exception {
@@ -60,7 +67,13 @@ class LivingConditionsControllerTest {
     when(catalog.getCategoryList()).thenReturn(Collections.singletonList(category));
     when(catalog.getProductListByCategory("TEST-CAT")).thenReturn(Collections.singletonList(animal));
 
-    mvc = MockMvcBuilders.standaloneSetup(new LivingConditionsController(new LivingConditionsService(catalog))).build();
+    Product other = new Product();
+    other.setProductId("OTHER-PET");
+    ProductMapper products = mock(ProductMapper.class);
+    when(products.getAdoptionProducts()).thenReturn(Arrays.asList(animal, other));
+    RecommendationService recommendations = new RecommendationService(products, Optional.of(() -> profiles));
+    mvc = MockMvcBuilders
+        .standaloneSetup(new LivingConditionsController(new LivingConditionsService(catalog), recommendations)).build();
     MvcResult page = mvc.perform(get(CONDITIONS)).andReturn();
     session = (MockHttpSession) page.getRequest().getSession(false);
     token = (String) model(page).get("csrfToken");
@@ -80,7 +93,7 @@ class LivingConditionsControllerTest {
     assertThat(saved.getConditions().getDepthCm()).isEqualByComparingTo("200");
     assertThat(saved.getConditions().getAdditionalConditions()).isEqualTo("낮에 재택근무");
     assertThat(mvc.perform(get(RECOMMENDATIONS).session(session)).andReturn().getModelAndView().getViewName())
-        .isEqualTo("adopt/NextStep");
+        .isEqualTo("adopt/Recommendations");
 
     LivingConditions restored = (LivingConditions) model(mvc.perform(get(CONDITIONS).session(session)).andReturn())
         .get("livingConditions");
@@ -91,6 +104,51 @@ class LivingConditionsControllerTest {
     assertThat(restored.getPreferredAnimalIds()).containsExactly("TEST-PET");
     restored.getPreferredAnimalIds().clear();
     assertThat(saved.getConditions().getPreferredAnimalIds()).containsExactly("TEST-PET");
+  }
+
+  @Test
+  void validatesSelectionAndInvalidatesPreviousSelectionRevision() throws Exception {
+    Profile approved = new Profile(true, 30, false, false, null, null, "Fixture source", "Fixture caution");
+    profiles.put("TEST-PET", approved);
+    profiles.put("OTHER-PET", approved);
+    mvc.perform(submission("room", "45", "true", "false"));
+    AdoptionFlow initial = flow();
+
+    mvc.perform(selection(initial, "UNKNOWN", token));
+    assertThat(flow()).isSameAs(initial);
+    mvc.perform(selection(initial, "TEST-PET", "invalid"));
+    assertThat(flow()).isSameAs(initial);
+    mvc.perform(selection(initial, "TEST-PET", token));
+    AdoptionFlow first = flow();
+    assertThat(first.matchesSelection(first.getRevision(), "TEST-PET")).isTrue();
+    mvc.perform(selection(first, "TEST-PET", token));
+    assertThat(flow()).isSameAs(first);
+
+    mvc.perform(selection(initial, "OTHER-PET", token));
+    assertThat(flow()).isSameAs(first);
+    profiles.remove("OTHER-PET");
+    mvc.perform(selection(first, "OTHER-PET", token));
+    assertThat(flow()).isSameAs(first);
+    profiles.put("OTHER-PET", approved);
+    mvc.perform(selection(first, "OTHER-PET", token));
+    assertThat(flow().getSelectedAnimalId()).isEqualTo("OTHER-PET");
+    assertThat(flow().matchesSelection(first.getRevision(), "TEST-PET")).isFalse();
+
+    AdoptionFlow second = flow();
+    mvc.perform(submission("room", "50", "true", "false"));
+    assertThat(flow().getSelectedAnimalId()).isNull();
+    assertThat(flow().getRevision()).isNotEqualTo(second.getRevision());
+  }
+
+  @Test
+  void redirectsSelectionWithoutSession() throws Exception {
+    assertThat(mvc.perform(post(RECOMMENDATIONS + "/select")).andReturn().getResponse().getRedirectedUrl())
+        .isEqualTo(CONDITIONS);
+  }
+
+  private MockHttpServletRequestBuilder selection(AdoptionFlow flow, String id, String submittedToken) {
+    return post(RECOMMENDATIONS + "/select").session(session).param("revision", flow.getRevision().toString())
+        .param("animalId", id).param("csrfToken", submittedToken);
   }
 
   @Test

@@ -27,6 +27,8 @@ import org.mybatis.jpetstore.domain.Category;
 import org.mybatis.jpetstore.domain.LivingConditions;
 import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.service.LivingConditionsService;
+import org.mybatis.jpetstore.service.RecommendationService;
+import org.mybatis.jpetstore.service.RecommendationService.Result;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -38,6 +40,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.WebUtils;
 
 @Controller
 @RequestMapping("/adopt")
@@ -48,9 +51,11 @@ public class LivingConditionsController {
   private static final String FORM = "adopt/Conditions";
 
   private final LivingConditionsService conditionsService;
+  private final RecommendationService recommendations;
 
-  public LivingConditionsController(LivingConditionsService conditionsService) {
+  public LivingConditionsController(LivingConditionsService conditionsService, RecommendationService recommendations) {
     this.conditionsService = conditionsService;
+    this.recommendations = recommendations;
   }
 
   @InitBinder("livingConditions")
@@ -82,24 +87,59 @@ public class LivingConditionsController {
     if (errors.hasErrors()) {
       return showForm(session, model, options);
     }
-    session.setAttribute(AdoptionFlow.SESSION_ATTRIBUTE,
-        new AdoptionFlow(conditionsService.normalize(livingConditions)));
+    synchronized (WebUtils.getSessionMutex(session)) {
+      session.setAttribute(AdoptionFlow.SESSION_ATTRIBUTE,
+          new AdoptionFlow(conditionsService.normalize(livingConditions)));
+    }
     return "redirect:/adopt/recommendations";
   }
 
   @GetMapping("/recommendations")
-  public String showNextStep(HttpServletRequest request, Model model, RedirectAttributes redirect) {
+  public String showRecommendations(HttpServletRequest request, Model model, RedirectAttributes redirect) {
     HttpSession session = request.getSession(false);
-    if (session == null || session.getAttribute(AdoptionFlow.SESSION_ATTRIBUTE) == null) {
+    AdoptionFlow flow = flow(session);
+    if (flow == null) {
       return restart(redirect);
     }
+    Result result = recommendations.recommend(flow.getConditions());
+    model.addAttribute("recommendations", result);
+    model.addAttribute("selectedAnimalId",
+        result.contains(flow.getSelectedAnimalId()) ? flow.getSelectedAnimalId() : null);
+    model.addAttribute("flowRevision", flow.getRevision());
+    model.addAttribute("csrfToken", session.getAttribute(CSRF_ATTRIBUTE));
     model.addAttribute("adoptPage", true);
-    return "adopt/NextStep";
+    return "adopt/Recommendations";
+  }
+
+  @PostMapping("/recommendations/select")
+  public String selectAnimal(@RequestParam(value = "animalId", required = false) String animalId,
+      @RequestParam(value = "revision", required = false) String revision,
+      @RequestParam(value = "csrfToken", required = false) String csrfToken, HttpServletRequest request,
+      RedirectAttributes redirect) {
+    HttpSession session = request.getSession(false);
+    AdoptionFlow snapshot = flow(session);
+    if (snapshot == null || csrfToken == null || !csrfToken.equals(session.getAttribute(CSRF_ATTRIBUTE))) {
+      return restart(redirect);
+    }
+    boolean eligible = snapshot.getRevision().toString().equals(revision) && animalId != null
+        && recommendations.recommend(snapshot.getConditions()).contains(animalId);
+    synchronized (WebUtils.getSessionMutex(session)) {
+      if (eligible && flow(session) == snapshot) {
+        session.setAttribute(AdoptionFlow.SESSION_ATTRIBUTE, snapshot.withSelectedAnimal(animalId));
+      } else {
+        redirect.addFlashAttribute("adoptNotice", "현재 추천 목록을 확인한 후 다시 선택해 주세요.");
+      }
+    }
+    return "redirect:/adopt/recommendations";
+  }
+
+  private static AdoptionFlow flow(HttpSession session) {
+    return session == null ? null : (AdoptionFlow) session.getAttribute(AdoptionFlow.SESSION_ATTRIBUTE);
   }
 
   private String showForm(HttpSession session, Model model, Map<Category, List<Product>> options) {
     String token;
-    synchronized (session) {
+    synchronized (WebUtils.getSessionMutex(session)) {
       token = (String) session.getAttribute(CSRF_ATTRIBUTE);
       if (token == null) {
         token = UUID.randomUUID().toString();
