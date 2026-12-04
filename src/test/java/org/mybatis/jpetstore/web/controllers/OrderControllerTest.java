@@ -33,6 +33,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mybatis.jpetstore.domain.Cart;
 import org.mybatis.jpetstore.service.OrderService;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.ui.Model;
 
@@ -73,7 +74,6 @@ class OrderControllerTest {
     HttpSession session = mock(HttpSession.class);
     Model model = new ExtendedModelMap();
     when(session.getAttribute("accountBean")).thenReturn(null);
-    when(session.getAttribute("cart")).thenReturn(new Cart());
 
     String view = orderController.newOrderForm(session, model);
 
@@ -85,7 +85,7 @@ class OrderControllerTest {
    */
   @Test
   void newOrderFormWithAuthAndCartReturnsNewOrderView() {
-    HttpSession session = mock(HttpSession.class);
+    MockHttpSession session = new MockHttpSession();
     Model model = new ExtendedModelMap();
 
     org.mybatis.jpetstore.domain.Account account = new org.mybatis.jpetstore.domain.Account();
@@ -99,10 +99,10 @@ class OrderControllerTest {
     account.setZip("94303");
     account.setCountry("USA");
     AccountController.AccountSession accountSession = new AccountController.AccountSession(account, List.of(), true);
-    when(session.getAttribute("accountBean")).thenReturn(accountSession);
+    session.setAttribute("accountBean", accountSession);
 
     Cart cart = new Cart();
-    when(session.getAttribute("cart")).thenReturn(cart);
+    session.setAttribute(Cart.SESSION_ATTRIBUTE, cart);
 
     String view = orderController.newOrderForm(session, model);
 
@@ -112,7 +112,7 @@ class OrderControllerTest {
     assertThat(order.getUsername()).isEqualTo("j2ee");
     assertThat(order.getShipAddress1()).isEqualTo("901 San Antonio Road");
     assertThat(model.asMap()).containsKey("creditCardTypes");
-    verify(session, times(1)).setAttribute("order", order);
+    assertThat(session.getAttribute("order")).isSameAs(order);
   }
 
   /**
@@ -143,7 +143,7 @@ class OrderControllerTest {
     // The @ModelAttribute Order is therefore all-null. The controller must use
     // the session order (which has the full billing address) and must NOT
     // overwrite it with the null-filled model attribute.
-    HttpSession session = mock(HttpSession.class);
+    MockHttpSession session = new MockHttpSession();
     Model model = new ExtendedModelMap();
 
     org.mybatis.jpetstore.domain.Order sessionOrder = new org.mybatis.jpetstore.domain.Order();
@@ -158,7 +158,9 @@ class OrderControllerTest {
     sessionOrder.setExpiryDate("12/03");
     sessionOrder.setCardType("Visa");
 
-    when(session.getAttribute("order")).thenReturn(sessionOrder);
+    session.setAttribute("order", sessionOrder);
+    Cart existing = new Cart();
+    session.setAttribute(Cart.SESSION_ATTRIBUTE, existing);
 
     // Simulate ConfirmOrder POST: empty @ModelAttribute (all fields null), confirmed=true
     org.mybatis.jpetstore.domain.Order emptyOrder = new org.mybatis.jpetstore.domain.Order();
@@ -169,6 +171,8 @@ class OrderControllerTest {
 
     // Verify insertOrder was called exactly once
     verify(orderService, times(1)).insertOrder(any(org.mybatis.jpetstore.domain.Order.class));
+
+    assertThat(session.getAttribute(Cart.SESSION_ATTRIBUTE)).isInstanceOf(Cart.class).isNotSameAs(existing);
 
     // The session order must NOT have been overwritten with null
     assertThat(sessionOrder.getBillAddress1()).isEqualTo("901 San Antonio Road");

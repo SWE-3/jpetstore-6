@@ -15,7 +15,7 @@
  */
 package org.mybatis.jpetstore.web.controllers;
 
-import java.util.Iterator;
+import java.util.ArrayList;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
@@ -31,6 +31,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.util.WebUtils;
 
 /**
  * The Class CartController.
@@ -55,12 +56,14 @@ public class CartController {
    * @return the cart
    */
   private Cart getCart(HttpSession session) {
-    Cart cart = (Cart) session.getAttribute("cart");
-    if (cart == null) {
-      cart = new Cart();
-      session.setAttribute("cart", cart);
+    synchronized (WebUtils.getSessionMutex(session)) {
+      Cart cart = (Cart) session.getAttribute(Cart.SESSION_ATTRIBUTE);
+      if (cart == null) {
+        cart = new Cart();
+        session.setAttribute(Cart.SESSION_ATTRIBUTE, cart);
+      }
+      return cart;
     }
-    return cart;
   }
 
   /**
@@ -98,16 +101,18 @@ public class CartController {
       model.addAttribute("message", "Invalid item ID: cannot add item to cart.");
       return ERROR_VIEW;
     }
-    Cart cart = getCart(session);
-    if (cart.containsItemId(workingItemId)) {
-      cart.incrementQuantityByItemId(workingItemId);
-    } else {
-      boolean isInStock = catalogService.isItemInStock(workingItemId);
-      Item item = catalogService.getItem(workingItemId);
-      cart.addItem(item, isInStock);
+    synchronized (WebUtils.getSessionMutex(session)) {
+      Cart cart = getCart(session);
+      if (cart.containsItemId(workingItemId)) {
+        cart.incrementQuantityByItemId(workingItemId);
+      } else {
+        boolean isInStock = catalogService.isItemInStock(workingItemId);
+        Item item = catalogService.getItem(workingItemId);
+        cart.addItem(item, isInStock);
+      }
+      model.addAttribute("cart", cart);
+      return "cart/Cart";
     }
-    model.addAttribute("cart", cart);
-    return "cart/Cart";
   }
 
   /**
@@ -129,14 +134,16 @@ public class CartController {
       model.addAttribute("message", "Invalid item ID: cannot remove item from cart.");
       return ERROR_VIEW;
     }
-    Cart cart = getCart(session);
-    Item item = cart.removeItemById(workingItemId);
-    if (item == null) {
-      model.addAttribute("message", "Attempted to remove null CartItem from Cart.");
-      return ERROR_VIEW;
+    synchronized (WebUtils.getSessionMutex(session)) {
+      Cart cart = getCart(session);
+      Item item = cart.removeItemById(workingItemId);
+      if (item == null) {
+        model.addAttribute("message", "Attempted to remove null CartItem from Cart.");
+        return ERROR_VIEW;
+      }
+      model.addAttribute("cart", cart);
+      return "cart/Cart";
     }
-    model.addAttribute("cart", cart);
-    return "cart/Cart";
   }
 
   /**
@@ -153,23 +160,24 @@ public class CartController {
    */
   @PostMapping("/update")
   public String updateCartQuantities(HttpServletRequest request, HttpSession session, Model model) {
-    Cart cart = getCart(session);
-    Iterator<CartItem> cartItems = cart.getAllCartItems();
-    while (cartItems.hasNext()) {
-      CartItem cartItem = cartItems.next();
-      String itemId = cartItem.getItem().getItemId();
-      try {
-        int quantity = Integer.parseInt(request.getParameter(itemId));
-        cart.setQuantityByItemId(itemId, quantity);
-        if (quantity < 1) {
-          cartItems.remove();
+    synchronized (WebUtils.getSessionMutex(session)) {
+      Cart cart = getCart(session);
+      for (CartItem cartItem : new ArrayList<>(cart.getCartItemList())) {
+        String itemId = cartItem.getItem().getItemId();
+        try {
+          int quantity = Integer.parseInt(request.getParameter(itemId));
+          if (quantity < 1) {
+            cart.removeItemById(itemId);
+          } else {
+            cart.setQuantityByItemId(itemId, quantity);
+          }
+        } catch (NumberFormatException e) {
+          // ignore invalid numeric input on purpose
         }
-      } catch (NumberFormatException e) {
-        // ignore invalid numeric input on purpose
       }
+      model.addAttribute("cart", cart);
+      return "cart/Cart";
     }
-    model.addAttribute("cart", cart);
-    return "cart/Cart";
   }
 
   /**

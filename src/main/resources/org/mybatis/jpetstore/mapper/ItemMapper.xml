@@ -62,7 +62,7 @@
     AND I.PRODUCTID = #{value}
   </select>
 
-  <select id="getItem" resultType="Item">
+  <sql id="itemWithInventory">
     select
       I.ITEMID,
       LISTPRICE,
@@ -83,6 +83,14 @@
     where P.PRODUCTID = I.PRODUCTID
       and I.ITEMID = V.ITEMID
       and I.ITEMID = #{value}
+  </sql>
+
+  <select id="getItem" resultType="Item">
+    <include refid="itemWithInventory"/>
+  </select>
+
+  <select id="getCurrentCartItem" resultType="Item" useCache="false">
+    <include refid="itemWithInventory"/>
   </select>
 
   <select id="getInventoryQuantity" resultType="int">

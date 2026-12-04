@@ -64,6 +64,8 @@ public interface ItemMapper {
    */
   Item getItem(String itemId);
 
+  Item getCurrentCartItem(String itemId);
+
   SupplyCatalogItem getSupplyCatalogItem(String itemId);
 
 }
