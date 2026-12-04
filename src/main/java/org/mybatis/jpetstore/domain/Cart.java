@@ -28,6 +28,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class Cart implements Serializable {
 
+  public static final String SESSION_ATTRIBUTE = "cart";
+
   /** The serial version uid. */
   private static final long serialVersionUID = 8329559983943337176L;
 
@@ -71,6 +73,10 @@ public class Cart implements Serializable {
    */
   public Iterator<CartItem> getAllCartItems() {
     return itemList.iterator();
+  }
+
+  public CartItem getItemById(String itemId) {
+    return itemMap.get(itemId);
   }
 
   /**

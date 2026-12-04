@@ -32,6 +32,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.util.WebUtils;
 
 /**
  * The Class OrderController.
@@ -99,20 +100,22 @@ public class OrderController {
   public String newOrderForm(HttpSession session, Model model) {
     AccountController.AccountSession accountSession = (AccountController.AccountSession) session
         .getAttribute("accountBean");
-    Cart cart = (Cart) session.getAttribute("cart");
 
     if (accountSession == null || !accountSession.isAuthenticated()) {
       model.addAttribute("message",
           "You must sign on before attempting to check out. Please sign on and try checking out again.");
       return "redirect:/account";
     }
-    if (cart != null) {
-      Order order = new Order();
-      order.initOrder(accountSession.getAccount(), cart);
-      session.setAttribute("order", order);
-      model.addAttribute("order", order);
-      model.addAttribute("creditCardTypes", CARD_TYPE_LIST);
-      return NEW_ORDER_VIEW;
+    synchronized (WebUtils.getSessionMutex(session)) {
+      Cart cart = (Cart) session.getAttribute(Cart.SESSION_ATTRIBUTE);
+      if (cart != null) {
+        Order order = new Order();
+        order.initOrder(accountSession.getAccount(), cart);
+        session.setAttribute("order", order);
+        model.addAttribute("order", order);
+        model.addAttribute("creditCardTypes", CARD_TYPE_LIST);
+        return NEW_ORDER_VIEW;
+      }
     }
     model.addAttribute("message", "An order could not be created because a cart could not be found.");
     return ERROR_VIEW;
@@ -145,8 +148,10 @@ public class OrderController {
     // submits confirmed=true with no other fields, so @ModelAttribute Order is empty
     if (confirmed) {
       if (sessionOrder != null) {
-        orderService.insertOrder(sessionOrder);
-        session.setAttribute("cart", new Cart());
+        synchronized (WebUtils.getSessionMutex(session)) {
+          orderService.insertOrder(sessionOrder);
+          session.setAttribute(Cart.SESSION_ATTRIBUTE, new Cart());
+        }
         model.addAttribute("message", "Thank you, your order has been submitted.");
         model.addAttribute("order", sessionOrder);
         return VIEW_ORDER_VIEW;
