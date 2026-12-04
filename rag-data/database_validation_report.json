@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "environment": "fresh_disposable_postgresql_cluster_unix_socket_only",
+  "live_user_db_accessed": false,
+  "document_count": 626,
+  "profile_count": 26,
+  "repeated_seed_counts": [
+    626,
+    626
+  ],
+  "jsonl_database_round_trip_match": true,
+  "existing_product_item_inventory_preserved": true,
+  "missing_catalog_rejected_atomically": true,
+  "sql_sha256": {
+    "jpetstore-postgresql-schema.sql": "11433f2fef7e4c558a36481ecb1a314995b1c277ba6c5cd2312432acb0e99afe",
+    "jpetstore-postgresql-dataload.sql": "5c3161e141e2fcd83ceede40f41992252f9dcdd9b8e51d5e7b79bf9972127210",
+    "postgresql_rag_seed.sql": "cff184744811baa893e63403136c8db96a26b3c3ac6f46c389b7c947617d6074",
+    "jpetstore_first14_rag_seed.sql": "560952d8746734f54b14289588f429dd598e2e19aa6c5e371b6f2df04732f10f"
+  },
+  "not_tested": [
+    "embeddings",
+    "retrieval_quality",
+    "clinical_accuracy",
+    "application_ui"
+  ]
+}
