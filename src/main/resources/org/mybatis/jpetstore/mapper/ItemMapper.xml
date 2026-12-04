@@ -23,6 +23,24 @@
 
   <cache />
 
+  <resultMap id="supplyCatalogItem" type="org.mybatis.jpetstore.domain.SupplyCatalogItem">
+    <constructor>
+      <idArg column="ITEMID" javaType="string"/>
+      <arg column="PRODUCTID" javaType="string"/>
+      <arg column="LISTPRICE" javaType="decimal"/>
+      <arg column="STATUS" javaType="string"/>
+      <arg column="QTY" javaType="integer"/>
+    </constructor>
+  </resultMap>
+
+  <select id="getSupplyCatalogItem" resultMap="supplyCatalogItem" useCache="false">
+    SELECT I.ITEMID, I.PRODUCTID, I.LISTPRICE, I.STATUS, V.QTY
+    FROM ITEM I
+    JOIN PRODUCT P ON P.PRODUCTID = I.PRODUCTID
+    LEFT JOIN INVENTORY V ON V.ITEMID = I.ITEMID
+    WHERE I.ITEMID = #{itemId}
+  </select>
+
   <select id="getItemListByProduct" resultType="Item">
     SELECT
       I.ITEMID,
