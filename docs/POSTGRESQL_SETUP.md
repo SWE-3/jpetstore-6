@@ -46,6 +46,22 @@ psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-d
 
 새 ITEM의 초기 재고는 각각 100개다. 동일 PK가 이미 있으면 건너뛰므로 기존 가격과 현재 재고는 유지된다. SQL은 앱 시작 시 자동 적용되지 않으므로 코드 pull이나 서버 재시작만으로 기존 DB에 추가되지 않는다.
 
+## FR-02 사육 조건 스키마 적용
+
+기존 DB와 신규 DB 모두 기본 스키마와 동물 카탈로그가 준비된 뒤, 대상 DB와 권한을 확인하고 아래 파일을 한 번 적용한다. 기존 테이블·행은 유지되며 빈 테이블만 추가된다. 애플리케이션 DB 계정에 이 테이블의 조회 권한이 필요하다.
+
+```powershell
+psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-adopt-care-profile.sql
+```
+
+`adopt_care_profile`은 동물 PRODUCTID당 현재 프로필 한 행만 보관한다. 동물 ID는 기존 PRODUCT를 참조한다. 비활성이거나 승인 시각, 출처 ID·버전, 근거 요약, 주의사항, 판정 값이 누락된 행은 추천 대상에서 제외된다. `conditions_supported`는 검토된 필수 조건을 현재 판정기에서 모두 확인할 수 있을 때만 활성화한다. 치수의 NULL은 검토 결과 해당 축에 적용할 최소 기준이 없음을 뜻한다. 실제 동물의 기준, 출처 승인·변경 절차, 개정 이력과 증빙의 관리 방식은 팀 합의 후 확정한다.
+
+격리 PostgreSQL에서 화면 통합 테스트를 실행할 때만 위 파일 적용 뒤 아래 테스트 전용 SQL을 한 번 적용한다. 합성 데이터이며 WAR와 기본 시드에 포함되지 않는다. 일반 개발 DB와 운영 DB에는 적용하지 않는다.
+
+```powershell
+psql -X -v ON_ERROR_STOP=1 -f src/test/resources/database/adopt-care-profile-fixture.sql
+```
+
 ## 애플리케이션 실행
 
 저장소 루트에 `.env`가 없으면 `.env.example`을 복사한다. 기존 `.env`의 팀원별 설정은 유지한다. 애플리케이션 계정에는 대상 스키마 사용 권한과 필요한 테이블 조회·삽입·수정 권한이 필요하다.

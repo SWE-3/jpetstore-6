@@ -18,6 +18,7 @@ package org.mybatis.jpetstore;
 import static com.codeborne.selenide.Browsers.CHROME;
 import static com.codeborne.selenide.CollectionCondition.size;
 import static com.codeborne.selenide.Condition.empty;
+import static com.codeborne.selenide.Condition.exist;
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.value;
 import static com.codeborne.selenide.Configuration.baseUrl;
@@ -26,6 +27,7 @@ import static com.codeborne.selenide.Configuration.headless;
 import static com.codeborne.selenide.Configuration.timeout;
 import static com.codeborne.selenide.Selenide.$;
 import static com.codeborne.selenide.Selenide.$$;
+import static com.codeborne.selenide.Selenide.executeJavaScript;
 import static com.codeborne.selenide.Selenide.open;
 import static com.codeborne.selenide.Selenide.title;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,14 +35,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.codeborne.selenide.SelenideElement;
 import com.codeborne.selenide.junit5.ScreenShooterExtension;
 
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import javax.imageio.ImageIO;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.openqa.selenium.By;
 
 /**
@@ -92,12 +100,49 @@ class ScreenTransitionIT {
 
     $(By.cssSelector(".adopt-content h1")).shouldBe(text("동물 추천"));
     $(By.cssSelector(".adopt-content h2")).shouldBe(text("추천할 수 있는 동물이 없습니다"));
-    $(By.cssSelector(".adopt-content li")).shouldBe(text("검증된 필수 사육 조건"));
+    $$(".adopt-content li").findBy(text("검증된 필수 사육 조건")).should(exist);
     $(By.linkText("생활 조건 수정")).click();
     $(By.id("space")).shouldHave(value("거실 한쪽"));
     $(By.id("careMinutes")).shouldHave(value("45"));
     $(By.id("additionalConditions")).shouldHave(value("<b>낮에 재택근무</b>"));
     assertThat($(By.cssSelector("input[name='preferredAnimalIds']")).isSelected()).isTrue();
+  }
+
+  @Test
+  void selectsOnlyEligiblePostgresqlCandidatesAndClearsPhotoAfterChangingAnimal(@TempDir Path temp) throws IOException {
+    open("/adopt/conditions");
+    $(By.id("space")).setValue("Test room");
+    $(By.id("width")).setValue("50");
+    $(By.id("depth")).setValue("40");
+    $(By.id("unit")).selectOptionByValue("cm");
+    $(By.id("careMinutes")).setValue("60");
+    $(By.id("canWalk")).selectOptionByValue("false");
+    $(By.id("hasPets")).selectOptionByValue("false");
+    $(".adopt-content input[type='submit']").click();
+
+    $$(".adopt-content article").shouldHave(size(2));
+    $(".adopt-content article", 0).shouldHave(text("Koi"));
+    $(".adopt-content article", 1).shouldHave(text("Angelfish"));
+    SelenideElement invalidSelection = $("input[name='animalId'][value='FI-FW-01']");
+    executeJavaScript("arguments[0].value = 'NO-ANIMAL';", invalidSelection);
+    $(".adopt-content article", 0).$("button").click();
+    $(".adopt-content [role='status']").shouldHave(text("현재 추천 목록을 확인한 후 다시 선택해 주세요."));
+    $("a[href$='/adopt/photo']").shouldNot(exist);
+
+    $(".adopt-content article", 1).$("button").click();
+    $("a[href$='/adopt/photo']").click();
+    $(".adopt-content").shouldHave(text("선택한 동물 · Angelfish"));
+    Path image = temp.resolve("test-room.png");
+    ImageIO.write(new BufferedImage(8, 8, BufferedImage.TYPE_INT_RGB), "png", image.toFile());
+    $("#devicePhoto").uploadFile(image.toFile());
+    $("#devicePhoto").parent().$("button[type='submit']").click();
+    $(".adopt-content img[src*='/adopt/photo/original/']").should(exist);
+
+    $("a[href$='/adopt/recommendations']").click();
+    $(".adopt-content article", 0).$("button").click();
+    $("a[href$='/adopt/photo']").click();
+    $(".adopt-content").shouldHave(text("선택한 동물 · Koi"));
+    $(".adopt-content img[src*='/adopt/photo/original/']").shouldNot(exist);
   }
 
   /**

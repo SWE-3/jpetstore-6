@@ -1,5 +1,5 @@
 name: Set up JPetStore integration database
-description: Initialize a disposable PostgreSQL database for the existing screen tests
+description: Initialize a disposable PostgreSQL database for screen tests
 runs:
   using: composite
   steps:
@@ -22,5 +22,7 @@ runs:
       run: |
         psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-schema.sql
         psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-dataload.sql
+        psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-adopt-care-profile.sql
+        psql -X -v ON_ERROR_STOP=1 -f src/test/resources/database/adopt-care-profile-fixture.sql
         echo "JPETSTORE_DB_URL=jdbc:postgresql://localhost:55432/jpetstore_ci" >> "$GITHUB_ENV"
         echo "JPETSTORE_DB_USER=jpetstore_ci" >> "$GITHUB_ENV"
