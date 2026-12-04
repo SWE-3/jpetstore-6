@@ -89,7 +89,19 @@ public class AdoptionPhotoValidator {
     if (!formats.contains(format) || !contentType.equalsIgnoreCase(part.getContentType())) {
       throw new InvalidPhotoException("사진 확장자와 파일 형식을 확인해 주세요.");
     }
-    byte[] bytes = readBounded(part);
+    return validateImage(readBounded(part), format);
+  }
+
+  AdoptionPhoto validateComposite(String contentType, byte[] bytes) throws IOException {
+    String format = "image/png".equalsIgnoreCase(contentType) ? "png" : "jpeg";
+    if (bytes == null || bytes.length > maxBytes || !formats.contains(format)
+        || !("image/" + format).equalsIgnoreCase(contentType)) {
+      throw invalidImage();
+    }
+    return validateImage(bytes, format);
+  }
+
+  private AdoptionPhoto validateImage(byte[] bytes, String format) throws IOException {
     if (!hasCompleteContainer(bytes, format)) {
       throw invalidImage();
     }
@@ -121,7 +133,7 @@ public class AdoptionPhotoValidator {
         reader.dispose();
       }
     }
-    return new AdoptionPhoto(contentType, bytes);
+    return new AdoptionPhoto("image/" + format, bytes);
   }
 
   private byte[] readBounded(Part part) throws IOException {
