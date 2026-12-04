@@ -83,7 +83,8 @@ public class AdoptionPhotoController {
     response.setHeader("X-Content-Type-Options", "nosniff");
     AdoptionFlow flow = currentFlow(request.getSession(false));
     AdoptionPhoto photo = flow == null ? null : flow.getPhoto();
-    if (photo == null || !photo.getId().toString().equals(id) || selectedCandidate(flow) == null
+    if (photo == null || !photo.getId().toString().equals(id)
+        || flow.getSelectedAnimalId() != null && selectedCandidate(flow) == null
         || currentFlow(request.getSession(false)) != flow) {
       response.sendError(HttpServletResponse.SC_NOT_FOUND);
       return;

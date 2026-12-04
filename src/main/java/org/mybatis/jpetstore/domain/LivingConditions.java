@@ -17,6 +17,7 @@ package org.mybatis.jpetstore.domain;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,8 +29,10 @@ public class LivingConditions implements Serializable {
   private String space;
   private BigDecimal width;
   private BigDecimal depth;
-  private String unit = "cm";
+  private String unit = "m";
   private Integer careMinutes;
+  private BigDecimal careHours;
+  private List<String> preferredCategoryIds = new ArrayList<>();
   private Boolean canWalk;
   private Boolean hasPets;
   private String petKinds;
@@ -46,6 +49,8 @@ public class LivingConditions implements Serializable {
     depth = source.depth;
     unit = source.unit;
     careMinutes = source.careMinutes;
+    careHours = source.careHours;
+    preferredCategoryIds = new ArrayList<>(source.preferredCategoryIds);
     canWalk = source.canWalk;
     hasPets = source.hasPets;
     petKinds = source.petKinds;
@@ -87,11 +92,35 @@ public class LivingConditions implements Serializable {
   }
 
   public Integer getCareMinutes() {
-    return careMinutes;
+    // Do not overstate available care time when the input includes a fraction of a minute.
+    if (careHours == null) {
+      return careMinutes;
+    }
+    return careHours.multiply(BigDecimal.valueOf(60)).intValue();
   }
 
   public void setCareMinutes(Integer careMinutes) {
     this.careMinutes = careMinutes;
+    careHours = null;
+  }
+
+  public BigDecimal getCareHours() {
+    return careHours == null && careMinutes != null
+        ? BigDecimal.valueOf(careMinutes).divide(BigDecimal.valueOf(60), 10, RoundingMode.UP).stripTrailingZeros()
+        : careHours;
+  }
+
+  public void setCareHours(BigDecimal careHours) {
+    this.careHours = careHours;
+    careMinutes = null;
+  }
+
+  public List<String> getPreferredCategoryIds() {
+    return preferredCategoryIds;
+  }
+
+  public void setPreferredCategoryIds(List<String> preferredCategoryIds) {
+    this.preferredCategoryIds = preferredCategoryIds;
   }
 
   public Boolean getCanWalk() {

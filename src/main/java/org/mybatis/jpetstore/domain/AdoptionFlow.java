@@ -54,7 +54,8 @@ public final class AdoptionFlow implements Serializable {
   }
 
   public AdoptionFlow withSelectedAnimal(String animalId) {
-    return Objects.equals(selectedAnimalId, animalId) ? this : new AdoptionFlow(conditions, animalId);
+    return Objects.equals(selectedAnimalId, animalId) ? this
+        : new AdoptionFlow(conditions, animalId, UUID.randomUUID(), selectedAnimalId == null ? photo : null, false);
   }
 
   public boolean matchesSelection(UUID expectedRevision, String animalId) {
