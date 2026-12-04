@@ -24,6 +24,7 @@ public interface VerifiedCareProfiles {
   Map<String, Profile> findByProductId();
 
   final class Profile {
+    private final String productId;
     final boolean active;
     final int minimumCareMinutes;
     final boolean requiresWalking;
@@ -32,9 +33,26 @@ public interface VerifiedCareProfiles {
     final BigDecimal minimumDepthCm;
     final String evidence;
     final String caution;
+    final String sourceId;
+    final String sourceVersion;
 
     public Profile(boolean active, int minimumCareMinutes, boolean requiresWalking, boolean requiresPetFreeHome,
         BigDecimal minimumWidthCm, BigDecimal minimumDepthCm, String evidence, String caution) {
+      this(null, active, minimumCareMinutes, requiresWalking, requiresPetFreeHome, minimumWidthCm, minimumDepthCm,
+          evidence, caution);
+    }
+
+    public Profile(String productId, boolean active, int minimumCareMinutes, boolean requiresWalking,
+        boolean requiresPetFreeHome, BigDecimal minimumWidthCm, BigDecimal minimumDepthCm, String evidence,
+        String caution) {
+      this(productId, active, minimumCareMinutes, requiresWalking, requiresPetFreeHome, minimumWidthCm, minimumDepthCm,
+          evidence, caution, null, null);
+    }
+
+    public Profile(String productId, boolean active, int minimumCareMinutes, boolean requiresWalking,
+        boolean requiresPetFreeHome, BigDecimal minimumWidthCm, BigDecimal minimumDepthCm, String evidence,
+        String caution, String sourceId, String sourceVersion) {
+      this.productId = productId;
       this.active = active;
       this.minimumCareMinutes = minimumCareMinutes;
       this.requiresWalking = requiresWalking;
@@ -43,6 +61,12 @@ public interface VerifiedCareProfiles {
       this.minimumDepthCm = minimumDepthCm;
       this.evidence = evidence;
       this.caution = caution;
+      this.sourceId = sourceId;
+      this.sourceVersion = sourceVersion;
+    }
+
+    public String getProductId() {
+      return productId;
     }
   }
 }

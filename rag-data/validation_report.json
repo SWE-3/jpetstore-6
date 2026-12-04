@@ -1,19 +1,30 @@
 {
-  "status": "static_checks_passed_database_execution_unverified",
+  "status": "static_checks_passed_runtime_and_clinical_review_pending",
   "checks": {
-    "product_coverage": "26/26",
-    "item_coverage": "48/48",
-    "unique_document_ids": 140,
-    "eval_questions": 40,
-    "eval_document_references_resolve": true,
-    "dangerous_demo_labels_flagged": true,
-    "utf8_json_parsing": true
+    "products": 26,
+    "base_documents": 140,
+    "first14_documents": 486,
+    "complete_14_day_plans": 24,
+    "daily_actions": 336,
+    "species_gates": 4,
+    "excluded_animals": 2,
+    "supply_kinds": 35,
+    "animal_supply_links": 184,
+    "sources": 39,
+    "base_eval_questions": 40,
+    "first14_eval_questions": 60,
+    "sql_json_parity": true,
+    "content_hashes": true,
+    "references_resolve": true
   },
   "database_execution": {
-    "attempted": true,
-    "completed": false,
-    "reason": "Temporary PostgreSQL initdb failed: shared memory creation was denied by the execution environment."
+    "executed_by_this_static_validator": false,
+    "isolated_seed_test_passed": true,
+    "isolated_test_report": "database_validation_report.json"
   },
   "live_user_db_accessed": false,
-  "embeddings_and_retrieval_tested": false
+  "embeddings_and_retrieval_tested": false,
+  "clinical_accuracy_verified": false,
+  "catalog_supply_items_registered": false,
+  "reviewed_eligibility_profiles_available": false
 }

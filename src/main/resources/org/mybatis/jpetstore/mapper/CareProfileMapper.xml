@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+       Copyright 2010-2026 the original author or authors.
+
+       Licensed under the Apache License, Version 2.0 (the "License");
+       you may not use this file except in compliance with the License.
+       You may obtain a copy of the License at
+
+          https://www.apache.org/licenses/LICENSE-2.0
+
+       Unless required by applicable law or agreed to in writing, software
+       distributed under the License is distributed on an "AS IS" BASIS,
+       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+       See the License for the specific language governing permissions and
+       limitations under the License.
+
+-->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.mybatis.jpetstore.mapper.CareProfileMapper">
+  <resultMap id="profile" type="org.mybatis.jpetstore.service.VerifiedCareProfiles$Profile">
+    <constructor>
+      <idArg column="productid" javaType="string"/>
+      <arg column="active" javaType="_boolean"/>
+      <arg column="minimum_care_minutes" javaType="_int"/>
+      <arg column="requires_walking" javaType="_boolean"/>
+      <arg column="requires_pet_free_home" javaType="_boolean"/>
+      <arg column="minimum_width_cm" javaType="decimal"/>
+      <arg column="minimum_depth_cm" javaType="decimal"/>
+      <arg column="evidence_summary" javaType="string"/>
+      <arg column="caution" javaType="string"/>
+      <arg column="source_id" javaType="string"/>
+      <arg column="source_version" javaType="string"/>
+    </constructor>
+  </resultMap>
+
+  <select id="findApprovedProfiles" resultMap="profile" useCache="false">
+    SELECT productid, active, minimum_care_minutes, requires_walking, requires_pet_free_home,
+           minimum_width_cm, minimum_depth_cm, evidence_summary, caution, source_id, source_version
+    FROM adopt_care_profile
+    WHERE active AND approved_at IS NOT NULL AND conditions_supported
+      AND minimum_care_minutes IS NOT NULL AND requires_walking IS NOT NULL AND requires_pet_free_home IS NOT NULL
+      AND source_id ~ '[^[:space:]]' AND source_version ~ '[^[:space:]]'
+      AND evidence_summary ~ '[^[:space:]]' AND caution ~ '[^[:space:]]'
+  </select>
+</mapper>
