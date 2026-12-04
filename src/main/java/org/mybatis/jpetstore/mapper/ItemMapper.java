@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.mybatis.jpetstore.domain.Item;
+import org.mybatis.jpetstore.domain.SupplyCatalogItem;
 
 /**
  * The Interface ItemMapper.
@@ -62,5 +63,7 @@ public interface ItemMapper {
    * @return the item
    */
   Item getItem(String itemId);
+
+  SupplyCatalogItem getSupplyCatalogItem(String itemId);
 
 }

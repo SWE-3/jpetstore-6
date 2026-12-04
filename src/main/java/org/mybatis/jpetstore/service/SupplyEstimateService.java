@@ -1,0 +1,234 @@
+/*
+ *    Copyright 2010-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.mybatis.jpetstore.service;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import javax.servlet.http.HttpSession;
+
+import org.mybatis.jpetstore.domain.AdoptionFlow;
+import org.mybatis.jpetstore.domain.SupplyCatalogItem;
+import org.mybatis.jpetstore.mapper.ItemMapper;
+import org.mybatis.jpetstore.service.ApprovedSupplies.Mapping;
+import org.mybatis.jpetstore.service.ApprovedSupplies.Necessity;
+import org.mybatis.jpetstore.service.ApprovedSupplies.Supply;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+import org.springframework.web.util.WebUtils;
+
+@Service
+public class SupplyEstimateService {
+
+  private final RecommendationService recommendations;
+  private final ItemMapper items;
+  private final Optional<ApprovedSupplies> supplies;
+
+  public SupplyEstimateService(RecommendationService recommendations, ItemMapper items,
+      Optional<ApprovedSupplies> supplies) {
+    this.recommendations = recommendations;
+    this.items = items;
+    this.supplies = supplies;
+  }
+
+  /** Requotes current prices using only the owning session flow and the submitted ownership flags. */
+  public Optional<Estimate> estimate(HttpSession session, UUID revision, String animalProductId, Set<String> ownedIds) {
+    if (!supplies.isPresent() || ownedIds == null) {
+      return Optional.empty();
+    }
+    Set<String> owned = new HashSet<>(ownedIds);
+    AdoptionFlow flow = currentFlow(session);
+    if (flow == null || !flow.matchesSelection(revision, animalProductId)
+        || !recommendations.recommend(flow.getConditions()).contains(animalProductId)) {
+      return Optional.empty();
+    }
+
+    List<Supply> rows = supplies.get().findForAnimal(animalProductId, flow.getConditions());
+    Map<String, Supply> approved = new LinkedHashMap<>();
+    if (rows != null) {
+      for (Supply row : rows) {
+        if (applicable(row, animalProductId) && approved.putIfAbsent(row.id, row) != null) {
+          return Optional.empty();
+        }
+      }
+    }
+    if (approved.isEmpty() || !approved.keySet().containsAll(owned)) {
+      return Optional.empty();
+    }
+
+    List<Line> lines = quoteLines(approved, owned);
+    AdoptionFlow current = currentFlow(session);
+    return current != null && current.matchesSelection(revision, animalProductId)
+        ? Optional.of(new Estimate(revision, animalProductId, lines)) : Optional.empty();
+  }
+
+  private List<Line> quoteLines(Map<String, Supply> approved, Set<String> owned) {
+    Map<String, Optional<SupplyCatalogItem>> snapshots = new HashMap<>();
+    Map<String, SupplyCatalogItem> verified = new HashMap<>();
+    Map<String, Integer> needsByItem = new HashMap<>();
+    for (Supply supply : approved.values()) {
+      Mapping mapping = supply.mapping;
+      if (mapping == null || !StringUtils.hasText(mapping.itemId) || !StringUtils.hasText(mapping.productId)) {
+        continue;
+      }
+      SupplyCatalogItem item = snapshots
+          .computeIfAbsent(mapping.itemId, id -> Optional.ofNullable(items.getSupplyCatalogItem(id))).orElse(null);
+      if (item != null && mapping.itemId.equals(item.itemId) && mapping.productId.equals(item.productId)) {
+        verified.put(supply.id, item);
+        if (!owned.contains(supply.id)) {
+          needsByItem.merge(item.itemId, 1, Integer::sum);
+        }
+      }
+    }
+
+    List<Line> lines = new ArrayList<>();
+    for (Supply supply : approved.values()) {
+      SupplyCatalogItem item = verified.get(supply.id);
+      boolean duplicateItem = item != null && needsByItem.getOrDefault(item.itemId, 0) > 1;
+      lines.add(new Line(supply, item, owned.contains(supply.id), duplicateItem));
+    }
+    return lines;
+  }
+
+  private static boolean applicable(Supply row, String animalProductId) {
+    return row != null && row.approved && Objects.equals(animalProductId, row.animalProductId)
+        && StringUtils.hasText(row.id) && StringUtils.hasText(row.name) && StringUtils.hasText(row.sourceId)
+        && StringUtils.hasText(row.sourceVersion);
+  }
+
+  private static AdoptionFlow currentFlow(HttpSession session) {
+    if (session == null) {
+      return null;
+    }
+    try {
+      synchronized (WebUtils.getSessionMutex(session)) {
+        return (AdoptionFlow) session.getAttribute(AdoptionFlow.SESSION_ATTRIBUTE);
+      }
+    } catch (IllegalStateException e) {
+      return null;
+    }
+  }
+
+  public enum MappingState {
+    UNMAPPED, INVALID, VERIFIED
+  }
+
+  public enum StockState {
+    UNKNOWN, OUT_OF_STOCK, INSUFFICIENT, AVAILABLE
+  }
+
+  public enum CostState {
+    OWNED, QUANTITY_UNKNOWN, QUANTITY_INVALID, ITEM_UNVERIFIED, PRICE_UNKNOWN, PRICE_INVALID, DUPLICATE_ITEM, CALCULATED
+  }
+
+  public static final class Line {
+    public final Supply supply;
+    public final SupplyCatalogItem item;
+    public final boolean owned;
+    public final Integer purchaseQuantity;
+    public final MappingState mappingState;
+    public final StockState stockState;
+    public final CostState costState;
+    public final BigDecimal estimatedAmount;
+
+    private Line(Supply supply, SupplyCatalogItem item, boolean owned, boolean duplicateItem) {
+      this.supply = supply;
+      this.item = item;
+      this.owned = owned;
+      this.purchaseQuantity = owned ? Integer.valueOf(0)
+          : supply.baseQuantity != null && supply.baseQuantity > 0 ? supply.baseQuantity : null;
+      this.mappingState = item != null ? MappingState.VERIFIED
+          : supply.mapping == null ? MappingState.UNMAPPED : MappingState.INVALID;
+      this.stockState = stock(item, purchaseQuantity);
+      this.costState = cost(supply, item, owned, duplicateItem);
+      this.estimatedAmount = costState == CostState.CALCULATED
+          ? item.listPrice.multiply(BigDecimal.valueOf(purchaseQuantity)) : null;
+    }
+  }
+
+  public static final class Estimate {
+    public final UUID flowRevision;
+    public final String animalProductId;
+    public final List<Line> lines;
+    public final BigDecimal calculatedRequiredSubtotal;
+    public final BigDecimal completeTotal;
+
+    private Estimate(UUID revision, String animalProductId, List<Line> lines) {
+      this.flowRevision = revision;
+      this.animalProductId = animalProductId;
+      this.lines = Collections.unmodifiableList(lines);
+      BigDecimal subtotal = null;
+      boolean complete = true;
+      for (Line line : lines) {
+        if (line.owned) {
+          continue;
+        }
+        if (line.supply.necessity == Necessity.REQUIRED && line.estimatedAmount != null) {
+          subtotal = subtotal == null ? line.estimatedAmount : subtotal.add(line.estimatedAmount);
+        } else {
+          complete = false;
+        }
+      }
+      this.calculatedRequiredSubtotal = subtotal;
+      this.completeTotal = complete ? (subtotal == null ? BigDecimal.ZERO : subtotal) : null;
+    }
+  }
+
+  private static StockState stock(SupplyCatalogItem item, Integer quantity) {
+    if (item == null || item.inventoryQuantity == null || item.inventoryQuantity < 0) {
+      return StockState.UNKNOWN;
+    }
+    if (item.inventoryQuantity == 0) {
+      return StockState.OUT_OF_STOCK;
+    }
+    if (quantity == null) {
+      return StockState.UNKNOWN;
+    }
+    return item.inventoryQuantity < quantity ? StockState.INSUFFICIENT : StockState.AVAILABLE;
+  }
+
+  private static CostState cost(Supply supply, SupplyCatalogItem item, boolean owned, boolean duplicateItem) {
+    if (owned) {
+      return CostState.OWNED;
+    }
+    if (supply.baseQuantity == null) {
+      return CostState.QUANTITY_UNKNOWN;
+    }
+    if (supply.baseQuantity <= 0) {
+      return CostState.QUANTITY_INVALID;
+    }
+    if (item == null) {
+      return CostState.ITEM_UNVERIFIED;
+    }
+    if (item.listPrice == null) {
+      return CostState.PRICE_UNKNOWN;
+    }
+    if (item.listPrice.signum() < 0) {
+      return CostState.PRICE_INVALID;
+    }
+    return duplicateItem ? CostState.DUPLICATE_ITEM : CostState.CALCULATED;
+  }
+}
