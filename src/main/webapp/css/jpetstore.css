@@ -37,6 +37,23 @@
   padding: .35rem;
 }
 
+.adopt-content #width,
+.adopt-content #depth,
+.adopt-content #careHours {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.adopt-content #width::-webkit-inner-spin-button,
+.adopt-content #width::-webkit-outer-spin-button,
+.adopt-content #depth::-webkit-inner-spin-button,
+.adopt-content #depth::-webkit-outer-spin-button,
+.adopt-content #careHours::-webkit-inner-spin-button,
+.adopt-content #careHours::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 .adopt-fields, .adopt-animal {
   display: flex;
   flex-wrap: wrap;

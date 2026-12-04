@@ -84,7 +84,9 @@ class ScreenTransitionIT {
     open("/catalog");
     $(By.linkText("JPetAIdopt")).click();
     $(By.cssSelector(".adopt-content h1")).shouldBe(text("생활 조건 입력"));
-    $$(By.cssSelector(".adopt-animal")).findBy(text("Angelfish")).shouldBe(text("Angelfish"));
+    $("input[name='excludedAnimalIds']").shouldNot(exist);
+    $(".adopt-animal").shouldNot(exist);
+    $("input[name='preferredCategoryIds'][value='FISH']").should(exist);
     $(By.id("space")).setValue("거실 한쪽");
     $(By.id("careMinutes")).setValue("many");
     $(By.id("canWalk")).selectOptionByValue("true");
