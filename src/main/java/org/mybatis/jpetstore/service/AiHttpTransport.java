@@ -46,7 +46,7 @@ public class AiHttpTransport {
       if (origin.getHost() == null
           || !("http".equalsIgnoreCase(origin.getScheme()) || "https".equalsIgnoreCase(origin.getScheme()))
           || origin.getRawUserInfo() != null || origin.getRawQuery() != null || origin.getRawFragment() != null
-          || !("".equals(origin.getRawPath()) || "/".equals(origin.getRawPath())) || !path.startsWith("/")
+          || !(origin.getRawPath().isEmpty() || "/".equals(origin.getRawPath())) || !path.startsWith("/")
           || path.startsWith("//") || endpoint.isAbsolute() || endpoint.getRawAuthority() != null
           || endpoint.getRawFragment() != null) {
         throw new IllegalArgumentException();
