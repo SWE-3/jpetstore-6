@@ -30,12 +30,14 @@
       <arg column="minimum_depth_cm" javaType="decimal"/>
       <arg column="evidence_summary" javaType="string"/>
       <arg column="caution" javaType="string"/>
+      <arg column="source_id" javaType="string"/>
+      <arg column="source_version" javaType="string"/>
     </constructor>
   </resultMap>
 
   <select id="findApprovedProfiles" resultMap="profile" useCache="false">
     SELECT productid, active, minimum_care_minutes, requires_walking, requires_pet_free_home,
-           minimum_width_cm, minimum_depth_cm, evidence_summary, caution
+           minimum_width_cm, minimum_depth_cm, evidence_summary, caution, source_id, source_version
     FROM adopt_care_profile
     WHERE active AND approved_at IS NOT NULL AND conditions_supported
       AND minimum_care_minutes IS NOT NULL AND requires_walking IS NOT NULL AND requires_pet_free_home IS NOT NULL

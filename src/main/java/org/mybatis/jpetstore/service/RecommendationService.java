@@ -170,6 +170,14 @@ public class RecommendationService {
       return preferred;
     }
 
+    String getSourceId() {
+      return profile.sourceId;
+    }
+
+    String getSourceVersion() {
+      return profile.sourceVersion;
+    }
+
     public String getEvidence() {
       return profile.evidence;
     }
