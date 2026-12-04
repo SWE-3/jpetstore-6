@@ -28,6 +28,8 @@
     <mvc:annotation-driven />
     <mvc:default-servlet-handler />
 
+    <bean id="multipartResolver" class="org.springframework.web.multipart.support.StandardServletMultipartResolver" />
+
     <context:component-scan base-package="org.mybatis.jpetstore.web.controllers" />
 
     <bean id="messageSource" class="org.springframework.context.support.ReloadableResourceBundleMessageSource">

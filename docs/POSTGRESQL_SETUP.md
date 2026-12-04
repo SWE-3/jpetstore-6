@@ -56,6 +56,8 @@ psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-a
 
 `adopt_care_profile`은 동물 PRODUCTID당 현재 프로필 한 행만 보관한다. 동물 ID는 기존 PRODUCT를 참조한다. 비활성이거나 승인 시각, 출처 ID·버전, 근거 요약, 주의사항, 판정 값이 누락된 행은 추천 대상에서 제외된다. `conditions_supported`는 검토된 필수 조건을 현재 판정기에서 모두 확인할 수 있을 때만 활성화한다. 치수의 NULL은 검토 결과 해당 축에 적용할 최소 기준이 없음을 뜻한다. 실제 동물의 기준, 출처 승인·변경 절차, 개정 이력과 증빙의 관리 방식은 팀 합의 후 확정한다.
 
+코드 pull, WAR 재빌드, 서버 재시작은 이 SQL을 자동 적용하지 않는다. 각 팀원은 앱이 실제 사용하는 DB에 스키마를 한 번 적용해야 한다. 생활 조건 저장 후 추천 화면에서 `relation "adopt_care_profile" does not exist` 오류가 나면 같은 DB·계정으로 `SELECT to_regclass('public.adopt_care_profile');`을 실행해 확인한다. 결과가 NULL이면 위 스키마 파일을 적용하고, 이미 테이블이 있으면 다시 생성하거나 삭제하지 않는다. 빈 테이블 적용 후 승인된 사육 조건이 없으면 추천 없음 안내가 표시되는 것이 정상이다. 테스트용 fixture를 일반 개발 DB에 넣어 추천을 강제로 활성화하지 않는다.
+
 격리 PostgreSQL에서 화면 통합 테스트를 실행할 때만 위 파일 적용 뒤 아래 테스트 전용 SQL을 한 번 적용한다. 합성 데이터이며 WAR와 기본 시드에 포함되지 않는다. 일반 개발 DB와 운영 DB에는 적용하지 않는다.
 
 ```powershell
