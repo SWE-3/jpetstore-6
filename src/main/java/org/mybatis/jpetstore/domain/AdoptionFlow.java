@@ -31,6 +31,7 @@ public final class AdoptionFlow implements Serializable {
   private final String selectedAnimalId;
   private final transient AdoptionPhoto photo;
   private final boolean photoSkipped;
+  private transient PhotoCompositeJob compositeJob;
 
   public AdoptionFlow(LivingConditions conditions) {
     this(conditions, null);
@@ -76,6 +77,15 @@ public final class AdoptionFlow implements Serializable {
 
   public AdoptionFlow skipPhoto() {
     return new AdoptionFlow(conditions, selectedAnimalId, revision, null, true);
+  }
+
+  // The composite service accesses this slot under the same session mutex as flow replacement.
+  public PhotoCompositeJob getCompositeJob() {
+    return compositeJob;
+  }
+
+  public void setCompositeJob(PhotoCompositeJob job) {
+    compositeJob = job;
   }
 
   public UUID getRevision() {
