@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "양육 계획 입력 계약 초안",
+  "description": "사용자별 입력 구조의 초안. 앱 연동 계약 확정 및 검증 구현이 필요하며 RAG 색인에 넣지 않는다. 실제 건강 기록은 공용 시드에 넣지 않는다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["product_id", "adoption_date", "timezone", "owned_supply_ids"],
+  "properties": {
+    "product_id": {"type": "string", "minLength": 1},
+    "adoption_date": {"type": ["string", "null"], "format": "date", "description": "입양 전에는 null. 현지 달력 기준 입양일이 1일차."},
+    "timezone": {"type": "string", "description": "서버에서 유효한 IANA 시간대인지 검사한다."},
+    "owned_supply_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}, "description": "현재 선택 동물에 연결된 용품 ID만 허용한다. 보유 체크로 장바구니를 변경하지 않는다."},
+    "confirmed_species": {"type": ["string", "null"], "description": "학명 등 확인한 종. null이면 종 확인 대상의 일반 계획을 열지 않는다."},
+    "living_conditions": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "care_minutes": {"type": ["integer", "null"], "minimum": 0, "maximum": 1440},
+        "can_walk": {"type": ["boolean", "null"]},
+        "has_pets": {"type": ["boolean", "null"]},
+        "width_cm": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "depth_cm": {"type": ["number", "null"], "exclusiveMinimum": 0}
+      }
+    },
+    "age_months": {"type": ["integer", "null"], "minimum": 0},
+    "vaccination_history_status": {"enum": ["unknown", "record_provided"]},
+    "veterinarian_confirmed_events": {
+      "type": "array", "description": "병원에서 확인한 일정만 입력한다. 일반 RAG 문서에서 날짜를 만들어 채우지 않는다.",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["kind", "date", "confirmation_source"],
+        "properties": {
+          "kind": {"enum": ["vaccination", "checkup", "parasite_prevention", "quarantine_review"]},
+          "date": {"type": "string", "format": "date"},
+          "confirmation_source": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}
