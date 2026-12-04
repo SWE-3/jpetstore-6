@@ -15,17 +15,25 @@
  */
 package org.mybatis.jpetstore.web.controllers;
 
+import java.io.IOException;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
+import javax.servlet.http.Part;
 
 import org.mybatis.jpetstore.domain.AdoptionFlow;
+import org.mybatis.jpetstore.domain.AdoptionPhoto;
 import org.mybatis.jpetstore.domain.Category;
 import org.mybatis.jpetstore.domain.LivingConditions;
 import org.mybatis.jpetstore.domain.Product;
+import org.mybatis.jpetstore.service.AdoptionPhotoValidator;
+import org.mybatis.jpetstore.service.AdoptionPhotoValidator.InvalidPhotoException;
 import org.mybatis.jpetstore.service.LivingConditionsService;
 import org.mybatis.jpetstore.service.RecommendationService;
 import org.mybatis.jpetstore.service.RecommendationService.Result;
@@ -52,23 +60,30 @@ public class LivingConditionsController {
 
   private final LivingConditionsService conditionsService;
   private final RecommendationService recommendations;
+  private final AdoptionPhotoValidator photoValidator;
 
-  public LivingConditionsController(LivingConditionsService conditionsService, RecommendationService recommendations) {
+  public LivingConditionsController(LivingConditionsService conditionsService, RecommendationService recommendations,
+      AdoptionPhotoValidator photoValidator) {
     this.conditionsService = conditionsService;
     this.recommendations = recommendations;
+    this.photoValidator = photoValidator;
   }
 
   @InitBinder("livingConditions")
   void initBinder(WebDataBinder binder) {
-    binder.setAllowedFields("space", "width", "depth", "unit", "careMinutes", "canWalk", "hasPets", "petKinds",
-        "preferredAnimalIds", "excludedAnimalIds", "additionalConditions");
+    binder.setAllowedFields("space", "width", "depth", "unit", "careMinutes", "careHours", "canWalk", "hasPets",
+        "petKinds", "preferredCategoryIds", "preferredAnimalIds", "excludedAnimalIds", "additionalConditions");
     binder.setAutoGrowNestedPaths(false);
   }
 
   @GetMapping({ "", "/", "/conditions" })
   public String showConditions(HttpSession session, Model model) {
     AdoptionFlow flow = (AdoptionFlow) session.getAttribute(AdoptionFlow.SESSION_ATTRIBUTE);
-    model.addAttribute("livingConditions", flow == null ? new LivingConditions() : flow.getConditions());
+    LivingConditions conditions = flow == null ? new LivingConditions() : flow.getConditions();
+    conditions.setWidth(conditions.getWidthCm() == null ? null : conditions.getWidthCm().movePointLeft(2));
+    conditions.setDepth(conditions.getDepthCm() == null ? null : conditions.getDepthCm().movePointLeft(2));
+    conditions.setUnit("m");
+    model.addAttribute("livingConditions", conditions);
     return showForm(session, model, conditionsService.getAnimalOptions());
   }
 
@@ -83,13 +98,52 @@ public class LivingConditionsController {
     }
 
     Map<Category, List<Product>> options = conditionsService.getAnimalOptions();
+    if (request.getParameter("careHours") != null && request.getParameter("careMinutes") != null) {
+      errors.rejectValue("careHours", "ambiguous", "돌봄 시간은 시간 단위로만 입력해 주세요.");
+    }
     conditionsService.validate(livingConditions, errors, options.values());
+    AdoptionFlow previous = flow(session);
+    AdoptionPhoto photo = previous == null ? null : previous.getPhoto();
+    if ("true".equals(request.getParameter("removePhoto"))) {
+      photo = null;
+    }
+    Collection<Part> parts = Collections.emptyList();
+    try {
+      if (request.getContentType() != null && request.getContentType().startsWith("multipart/")) {
+        parts = request.getParts();
+        long files = parts.stream().filter(part -> part.getSubmittedFileName() != null && part.getSize() > 0).count();
+        Part uploaded = request.getPart("photo");
+        if (files > 1 || files == 1 && (uploaded == null || uploaded.getSize() == 0)) {
+          throw new InvalidPhotoException("사진을 한 장 선택해 주세요.");
+        }
+        if (uploaded != null && uploaded.getSize() > 0) {
+          photo = photoValidator.validate(uploaded);
+        }
+      }
+    } catch (InvalidPhotoException e) {
+      errors.reject("photo", e.getMessage());
+    } catch (IOException | ServletException | IllegalStateException | IllegalArgumentException e) {
+      errors.reject("photo", "사진 파일과 용량을 확인하고 다시 선택해 주세요.");
+    } finally {
+      for (Part part : parts) {
+        try {
+          part.delete();
+        } catch (IOException ignored) {
+          // The servlet container also cleans up request parts.
+        }
+      }
+    }
     if (errors.hasErrors()) {
+      model.addAttribute("photoNotice", "입력 오류를 수정해 주세요. 새로 선택한 사진은 다시 선택해야 합니다.");
       return showForm(session, model, options);
     }
     synchronized (WebUtils.getSessionMutex(session)) {
+      if (flow(session) != previous) {
+        redirect.addFlashAttribute("adoptNotice", "다른 화면에서 입력이 변경되었습니다. 현재 조건을 확인해 주세요.");
+        return CONDITIONS;
+      }
       session.setAttribute(AdoptionFlow.SESSION_ATTRIBUTE,
-          new AdoptionFlow(conditionsService.normalize(livingConditions)));
+          new AdoptionFlow(conditionsService.normalize(livingConditions, options)).withPhoto(photo));
     }
     return "redirect:/adopt/recommendations";
   }
@@ -147,6 +201,10 @@ public class LivingConditionsController {
       }
     }
     model.addAttribute("csrfToken", token);
+    AdoptionFlow current = flow(session);
+    model.addAttribute("photo", current == null ? null : current.getPhoto());
+    model.addAttribute("acceptedTypes", photoValidator.getAcceptedTypes());
+    model.addAttribute("maxBytes", photoValidator.getMaxBytes());
     model.addAttribute("animalOptions", options);
     model.addAttribute("adoptPage", true);
     model.addAttribute("spaceLimit", LivingConditionsService.SPACE_LIMIT);

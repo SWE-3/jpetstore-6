@@ -19,13 +19,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+
+import javax.imageio.ImageIO;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,11 +39,14 @@ import org.mybatis.jpetstore.domain.Category;
 import org.mybatis.jpetstore.domain.LivingConditions;
 import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.mapper.ProductMapper;
+import org.mybatis.jpetstore.service.AdoptionPhotoValidator;
 import org.mybatis.jpetstore.service.CatalogService;
 import org.mybatis.jpetstore.service.LivingConditionsService;
 import org.mybatis.jpetstore.service.RecommendationService;
 import org.mybatis.jpetstore.service.VerifiedCareProfiles.Profile;
+import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.mock.web.MockPart;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -57,23 +65,26 @@ class LivingConditionsControllerTest {
   @BeforeEach
   void setUp() throws Exception {
     Category category = new Category();
-    category.setCategoryId("TEST-CAT");
+    category.setCategoryId("CATS");
     category.setName("Test category");
     Product animal = new Product();
     animal.setProductId("TEST-PET");
+    animal.setCategoryId("CATS");
     animal.setName("Test pet");
 
     CatalogService catalog = mock(CatalogService.class);
     when(catalog.getCategoryList()).thenReturn(Collections.singletonList(category));
-    when(catalog.getProductListByCategory("TEST-CAT")).thenReturn(Collections.singletonList(animal));
+    when(catalog.getProductListByCategory("CATS")).thenReturn(Collections.singletonList(animal));
 
     Product other = new Product();
     other.setProductId("OTHER-PET");
     ProductMapper products = mock(ProductMapper.class);
     when(products.getAdoptionProducts()).thenReturn(Arrays.asList(animal, other));
     RecommendationService recommendations = new RecommendationService(products, Optional.of(() -> profiles));
-    mvc = MockMvcBuilders
-        .standaloneSetup(new LivingConditionsController(new LivingConditionsService(catalog), recommendations)).build();
+    mvc = MockMvcBuilders.standaloneSetup(
+        new LivingConditionsController(new LivingConditionsService(catalog), recommendations,
+            new AdoptionPhotoValidator("jpeg,png", 1024, 64, 16)),
+        new AdoptionPhotoController(recommendations, new AdoptionPhotoValidator("jpeg,png", 1024, 64, 16))).build();
     MvcResult page = mvc.perform(get(CONDITIONS)).andReturn();
     session = (MockHttpSession) page.getRequest().getSession(false);
     token = (String) model(page).get("csrfToken");
@@ -169,7 +180,7 @@ class LivingConditionsControllerTest {
 
     assertThat(
         reject(submission("거실", "1441", "true", "false").param("width", "101").param("depth", "0").param("unit", "m"))
-            .getFieldErrors()).extracting("field").contains("careMinutes", "width", "depth");
+            .getFieldErrors()).extracting("field").contains("careHours", "width", "depth");
 
     assertThat(reject(submission("거실", "0", "true", "false").param("width", "10")).hasFieldErrors("depth")).isTrue();
   }
@@ -220,6 +231,110 @@ class LivingConditionsControllerTest {
   private MockHttpServletRequestBuilder submission(String space, String minutes, String walk, String pets) {
     return post(CONDITIONS).session(session).param("csrfToken", token).param("space", space)
         .param("careMinutes", minutes).param("canWalk", walk).param("hasPets", pets);
+  }
+
+  @Test
+  void acceptsHoursAndCategoriesWithoutChangingRecommendationUnits() throws Exception {
+    Profile approved = new Profile(true, 30, false, false, null, null, "Fixture source", "Fixture caution");
+    profiles.put("TEST-PET", approved);
+    profiles.put("OTHER-PET", approved);
+    mvc.perform(hours("0.5").param("width", "1.25").param("depth", "2.5").param("preferredCategoryIds", "CATS"));
+    assertThat(flow().getConditions().getCareMinutes()).isEqualTo(30);
+    assertThat(flow().getConditions().getWidthCm()).isEqualByComparingTo("125");
+    assertThat(flow().getConditions().getPreferredAnimalIds()).containsExactly("TEST-PET");
+    RecommendationService.Result result = (RecommendationService.Result) model(
+        mvc.perform(get(RECOMMENDATIONS).session(session)).andReturn()).get("recommendations");
+    assertThat(result.getCandidates().get(0).getProduct().getProductId()).isEqualTo("TEST-PET");
+    LivingConditions restored = (LivingConditions) model(mvc.perform(get(CONDITIONS).session(session)).andReturn())
+        .get("livingConditions");
+    assertThat(restored.getCareHours()).isEqualByComparingTo("0.5");
+    assertThat(restored.getPreferredCategoryIds()).containsExactly("CATS");
+    assertThat(restored.getAdditionalConditions()).isNull();
+    assertThat(reject(hours("1").param("preferredCategoryIds", "UNKNOWN")).hasFieldErrors("preferredCategoryIds"))
+        .isTrue();
+  }
+
+  @Test
+  void validatesHourBoundariesAndDoesNotRoundCareTimeUp() throws Exception {
+    for (String value : Arrays.asList("0", "24", "0.01", "1.5")) {
+      assertThat(mvc.perform(hours(value)).andReturn().getResponse().getRedirectedUrl()).isEqualTo(RECOMMENDATIONS);
+    }
+    mvc.perform(hours("0.499"));
+    assertThat(flow().getConditions().getCareMinutes()).isEqualTo(29);
+    for (String value : Arrays.asList("-0.001", "24.001", "many", "NaN")) {
+      assertThat(reject(hours(value)).hasFieldErrors("careHours")).isTrue();
+    }
+  }
+
+  @Test
+  void restoresLegacyCentimetersInMeters() throws Exception {
+    mvc.perform(
+        submission("room", "45", "true", "false").param("unit", "cm").param("width", "125").param("depth", "250"));
+    LivingConditions restored = (LivingConditions) model(mvc.perform(get(CONDITIONS).session(session)).andReturn())
+        .get("livingConditions");
+    assertThat(restored.getUnit()).isEqualTo("m");
+    assertThat(restored.getWidth()).isEqualByComparingTo("1.25");
+    assertThat(restored.getDepth()).isEqualByComparingTo("2.5");
+    assertThat(restored.getCareHours()).isEqualByComparingTo("0.75");
+  }
+
+  @Test
+  void uploadsAndPreservesPhotoThroughFirstSelectionThenReplacesAndDeletesIt() throws Exception {
+    mvc.perform(photoSubmission(photo()));
+    assertThat(flow().getPhoto()).isNotNull();
+    String original = "/adopt/photo/original/" + flow().getPhoto().getId();
+    assertThat(mvc.perform(get(original).session(session)).andReturn().getResponse().getStatus()).isEqualTo(200);
+    assertThat(mvc.perform(get(original).session(new MockHttpSession())).andReturn().getResponse().getStatus())
+        .isEqualTo(404);
+    profiles.put("TEST-PET", new Profile(true, 0, false, false, null, null, "Fixture source", "Fixture caution"));
+    mvc.perform(selection(flow(), "TEST-PET", token));
+    assertThat(mvc.perform(get(original).session(session)).andReturn().getResponse().getStatus()).isEqualTo(200);
+    mvc.perform(photoSubmission(photo()));
+    assertThat("/adopt/photo/original/" + flow().getPhoto().getId()).isNotEqualTo(original);
+    assertThat(mvc.perform(get(original).session(session)).andReturn().getResponse().getStatus()).isEqualTo(404);
+    mvc.perform(hours("1").param("removePhoto", "true"));
+    assertThat(flow().getPhoto()).isNull();
+  }
+
+  @Test
+  void rejectsInvalidPhotoAndPreservesPreviousFlow() throws Exception {
+    mvc.perform(photoSubmission(photo()));
+    AdoptionFlow previous = flow();
+    MockPart invalid = photoPart(new byte[] { 1, 2, 3 });
+    assertThat(reject(photoSubmission(invalid)).hasGlobalErrors()).isTrue();
+    assertThat(flow()).isSameAs(previous);
+    assertThat(reject(photoSubmission(photo()).with(request -> {
+      request.setParameter("space", "");
+      return request;
+    })).hasErrors()).isTrue();
+    assertThat(flow()).isSameAs(previous);
+  }
+
+  private MockHttpServletRequestBuilder hours(String hours) {
+    return post(CONDITIONS).session(session).param("csrfToken", token).param("space", "room").param("careHours", hours)
+        .param("canWalk", "false").param("hasPets", "false");
+  }
+
+  private MockHttpServletRequestBuilder photoSubmission(MockPart photo) {
+    return multipart(CONDITIONS).part(photo).session(session).param("csrfToken", token).param("space", "room")
+        .param("careHours", "1").param("canWalk", "false").param("hasPets", "false");
+  }
+
+  private MockPart photo() throws Exception {
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    ImageIO.write(new BufferedImage(4, 4, BufferedImage.TYPE_INT_RGB), "png", bytes);
+    return photoPart(bytes.toByteArray());
+  }
+
+  private MockPart photoPart(byte[] bytes) {
+    MockPart photo = new MockPart("photo", "house.png", bytes) {
+      @Override
+      public void delete() {
+        // The fixture is stored in memory, matching AdoptionPhotoControllerTest.
+      }
+    };
+    photo.getHeaders().setContentType(MediaType.IMAGE_PNG);
+    return photo;
   }
 
   private BindingResult reject(MockHttpServletRequestBuilder request) throws Exception {

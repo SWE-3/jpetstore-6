@@ -29,7 +29,7 @@
   margin-top: .65rem;
 }
 
-.adopt-content input[type="text"], .adopt-content select, .adopt-content textarea {
+.adopt-content input[type="text"], .adopt-content input[type="number"], .adopt-content select, .adopt-content textarea {
   box-sizing: border-box;
   width: 100%;
   max-width: 28rem;
@@ -61,6 +61,42 @@
 .adopt-error {
   display: block;
   color: #9b1c13;
+}
+
+.adopt-content input:disabled {
+  background: #eee;
+  color: #666;
+}
+
+.adopt-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.adopt-category span {
+  display: inline-block;
+  padding: .6rem;
+  border: 2px solid #ccc;
+  border-radius: .4rem;
+}
+
+.adopt-category input:checked ~ span {
+  border-color: #315f46;
+  background: #e8f3eb;
+  font-weight: bold;
+}
+
+.adopt-photo-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 20rem;
+  margin-top: 1rem;
+  object-fit: contain;
+}
+
+.adopt-photo-preview[hidden] {
+  display: none;
 }
 
 @media (max-width: 42rem) {
