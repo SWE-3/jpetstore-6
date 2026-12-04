@@ -255,6 +255,35 @@ class LivingConditionsControllerTest {
   }
 
   @Test
+  void submittingWithoutExclusionsReplacesLegacyExclusionsAfterValidationError() throws Exception {
+    profiles.put("TEST-PET", new Profile(true, 30, false, false, null, null, "Fixture source", "Fixture caution"));
+    mvc.perform(photoSubmission(photo()).param("excludedAnimalIds", "TEST-PET"));
+    AdoptionFlow previous = flow();
+    assertThat(previous.getConditions().getExcludedAnimalIds()).containsExactly("TEST-PET");
+    RecommendationService.Result before = (RecommendationService.Result) model(
+        mvc.perform(get(RECOMMENDATIONS).session(session)).andReturn()).get("recommendations");
+    assertThat(before.contains("TEST-PET")).isFalse();
+
+    mvc.perform(get(CONDITIONS).session(session));
+    assertThat(reject(hours("25")).hasFieldErrors("careHours")).isTrue();
+    assertThat(flow()).isSameAs(previous);
+
+    MvcResult saved = mvc.perform(multipart(CONDITIONS).session(session).param("csrfToken", token)
+        .param("space", "room").param("careHours", "0.5").param("canWalk", "false").param("hasPets", "false")
+        .param("preferredCategoryIds", "CATS")).andReturn();
+    assertThat(saved.getResponse().getRedirectedUrl()).isEqualTo(RECOMMENDATIONS);
+    assertThat(flow().getConditions().getExcludedAnimalIds()).isEmpty();
+    assertThat(flow().getConditions().getPreferredCategoryIds()).containsExactly("CATS");
+    assertThat(flow().getPhoto()).isSameAs(previous.getPhoto());
+    RecommendationService.Result after = (RecommendationService.Result) model(
+        mvc.perform(get(RECOMMENDATIONS).session(session)).andReturn()).get("recommendations");
+    assertThat(after.contains("TEST-PET")).isTrue();
+    LivingConditions restored = (LivingConditions) model(mvc.perform(get(CONDITIONS).session(session)).andReturn())
+        .get("livingConditions");
+    assertThat(restored.getExcludedAnimalIds()).isEmpty();
+  }
+
+  @Test
   void validatesHourBoundariesAndDoesNotRoundCareTimeUp() throws Exception {
     for (String value : Arrays.asList("0", "24", "0.01", "1.5")) {
       assertThat(mvc.perform(hours(value)).andReturn().getResponse().getRedirectedUrl()).isEqualTo(RECOMMENDATIONS);

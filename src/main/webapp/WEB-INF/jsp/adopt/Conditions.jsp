@@ -125,33 +125,6 @@
             <p id="category-status" role="status"></p>
         </fieldset>
 
-        <fieldset>
-            <legend>제외 동물 (선택)</legend>
-            <p>선호 카테고리 안에서도 제외한 동물은 추천하지 않습니다.</p>
-            <form:errors path="preferredAnimalIds" cssClass="adopt-error"/>
-            <form:errors path="excludedAnimalIds" cssClass="adopt-error"/>
-            <c:if test="${empty animalOptions}">
-                <p>현재 선택할 수 있는 동물이 없습니다.</p>
-            </c:if>
-            <c:forEach var="category" items="${animalOptions}" varStatus="group">
-                <details open>
-                    <summary><c:out value="${category.key.name}"/></summary>
-                    <c:forEach var="animal" items="${category.value}" varStatus="row">
-                        <div class="adopt-animal">
-                            <span><c:out value="${animal.name}"/></span>
-                            <div>
-                                <label>
-                                    <form:checkbox path="excludedAnimalIds" value="${animal.productId}"
-                                                   id="exclude-${group.index}-${row.index}"
-                                                   aria-label="${animal.name} 제외"/> 제외
-                                </label>
-                            </div>
-                        </div>
-                    </c:forEach>
-                </details>
-            </c:forEach>
-        </fieldset>
-
         <label for="additionalConditions">추가 생활 조건 (선택)</label>
         <form:textarea path="additionalConditions" rows="4" maxlength="${notesLimit}"
                        placeholder="예: 소음이 적은 동물을 선호합니다. 털 빠짐이 적었으면 좋겠습니다. 야간에는 돌봄이 어렵습니다."/>
