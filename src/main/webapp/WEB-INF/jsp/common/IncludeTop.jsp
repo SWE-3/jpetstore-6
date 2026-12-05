@@ -20,12 +20,15 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
 
 <!DOCTYPE html>
-<html lang="${adoptPage ? 'ko' : 'en'}">
+<html lang="${(adoptPage or homePage) ? 'ko' : 'en'}">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>JPetAIdopt</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/jpetstore.css" media="screen" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/jpetstore.css?v=ui-homepage-1" media="screen" />
+    <c:if test="${homePage}">
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/homepage.css?v=ui-homepage-1" />
+    </c:if>
     <meta http-equiv="Cache-Control" content="max-age=0" />
     <meta http-equiv="Cache-Control" content="no-cache" />
     <meta http-equiv="expires" content="0" />
