@@ -17,10 +17,12 @@ package org.mybatis.jpetstore;
 
 import static com.codeborne.selenide.Browsers.CHROME;
 import static com.codeborne.selenide.CollectionCondition.size;
+import static com.codeborne.selenide.Condition.domAttribute;
 import static com.codeborne.selenide.Condition.empty;
 import static com.codeborne.selenide.Condition.exist;
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.value;
+import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Configuration.baseUrl;
 import static com.codeborne.selenide.Configuration.browser;
 import static com.codeborne.selenide.Configuration.headless;
@@ -88,15 +90,18 @@ class ScreenTransitionIT {
     $(".adopt-animal").shouldNot(exist);
     $("input[name='preferredCategoryIds'][value='FISH']").should(exist);
     $(By.id("space")).setValue("거실 한쪽");
-    $(By.id("careMinutes")).setValue("many");
+    // Bypass the number input only to exercise the server's existing binding-error validation.
+    executeJavaScript("arguments[0].type = 'text';", $(By.id("careHours")));
+    $(By.id("careHours")).setValue("many");
     $(By.id("canWalk")).selectOptionByValue("true");
     $(By.id("hasPets")).selectOptionByValue("false");
     $(By.id("additionalConditions")).setValue("<b>낮에 재택근무</b>");
-    $(By.cssSelector("input[name='preferredAnimalIds']")).setSelected(true);
+    $("input[name='preferredCategoryIds'][value='FISH']").setSelected(true);
     $(By.cssSelector(".adopt-content input[type='submit']")).click();
 
-    $(By.id("careMinutes.errors")).shouldBe(text("정수로 입력"));
-    $(By.id("careMinutes")).shouldHave(value("many")).setValue("45");
+    $(By.id("careHours.errors")).shouldBe(text("0~24 사이의 숫자로 입력"));
+    // Chrome sanitizes a nonnumeric number-input value; verify the server-rendered attribute.
+    $(By.id("careHours")).shouldHave(domAttribute("value", "many")).setValue("0.75");
     $(By.id("space")).shouldHave(value("거실 한쪽"));
     $(By.cssSelector(".adopt-content input[type='submit']")).click();
 
@@ -105,26 +110,42 @@ class ScreenTransitionIT {
     $$(".adopt-content li").findBy(text("검증된 필수 사육 조건")).should(exist);
     $(By.linkText("생활 조건 수정")).click();
     $(By.id("space")).shouldHave(value("거실 한쪽"));
-    $(By.id("careMinutes")).shouldHave(value("45"));
+    $(By.id("careHours")).shouldHave(value("0.75"));
     $(By.id("additionalConditions")).shouldHave(value("<b>낮에 재택근무</b>"));
-    assertThat($(By.cssSelector("input[name='preferredAnimalIds']")).isSelected()).isTrue();
+    assertThat($("input[name='preferredCategoryIds'][value='FISH']").isSelected()).isTrue();
   }
 
   @Test
   void selectsOnlyEligiblePostgresqlCandidatesAndClearsPhotoAfterChangingAnimal(@TempDir Path temp) throws IOException {
     open("/adopt/conditions");
     $(By.id("space")).setValue("Test room");
-    $(By.id("width")).setValue("50");
-    $(By.id("depth")).setValue("40");
-    $(By.id("unit")).selectOptionByValue("cm");
-    $(By.id("careMinutes")).setValue("60");
+    $(By.id("width")).setValue("0.5");
+    $(By.id("depth")).setValue("0.4");
+    $(By.id("unit")).shouldHave(domAttribute("type", "hidden"), value("m"));
+    $(By.id("careHours")).setValue("1");
     $(By.id("canWalk")).selectOptionByValue("false");
     $(By.id("hasPets")).selectOptionByValue("false");
+    $("input[name='preferredCategoryIds'][value='FISH']").setSelected(true);
+    Path image = temp.resolve("test-room.png");
+    ImageIO.write(new BufferedImage(8, 8, BufferedImage.TYPE_INT_RGB), "png", image.toFile());
+    $("#conditionPhoto").uploadFile(image.toFile());
+    $("#conditionPhotoPreview").shouldBe(visible);
+    $("#photo-status").shouldHave(text("사진을 선택했습니다. 조건 저장 시 업로드됩니다."));
+    $(".adopt-content input[type='submit']").click();
+
+    $(By.linkText("생활 조건 수정")).click();
+    $(By.id("width")).shouldHave(value("0.5"));
+    $(By.id("depth")).shouldHave(value("0.4"));
+    $(By.id("unit")).shouldHave(value("m"));
+    $(By.id("careHours")).shouldHave(value("1"));
+    assertThat($("input[name='preferredCategoryIds'][value='FISH']").isSelected()).isTrue();
+    String originalPhoto = $("#conditionPhotoPreview[src*='/adopt/photo/original/']").shouldBe(visible)
+        .getDomAttribute("src");
     $(".adopt-content input[type='submit']").click();
 
     $$(".adopt-content article").shouldHave(size(2));
     $(".adopt-content article", 0).shouldHave(text("Koi"));
-    $(".adopt-content article", 1).shouldHave(text("Angelfish"));
+    $(".adopt-content article", 1).shouldHave(text("Angelfish"), text("하루 돌봄 시간"), text("사육 공간 치수"));
     SelenideElement invalidSelection = $("input[name='animalId'][value='FI-FW-01']");
     executeJavaScript("arguments[0].value = 'NO-ANIMAL';", invalidSelection);
     $(".adopt-content article", 0).$("button").click();
@@ -134,11 +155,17 @@ class ScreenTransitionIT {
     $(".adopt-content article", 1).$("button").click();
     $("a[href$='/adopt/photo']").click();
     $(".adopt-content").shouldHave(text("선택한 동물 · Angelfish"));
-    Path image = temp.resolve("test-room.png");
-    ImageIO.write(new BufferedImage(8, 8, BufferedImage.TYPE_INT_RGB), "png", image.toFile());
+    $(".adopt-content img[src*='/adopt/photo/original/']").shouldBe(visible)
+        .shouldHave(domAttribute("src", originalPhoto));
     $("#devicePhoto").uploadFile(image.toFile());
-    $("#devicePhoto").parent().$("button[type='submit']").click();
-    $(".adopt-content img[src*='/adopt/photo/original/']").should(exist);
+    $("#devicePhoto").closest("form").$("button[type='submit']").click();
+    String replacementPhoto = $(".adopt-content img[src*='/adopt/photo/original/']").shouldBe(visible)
+        .shouldNotHave(domAttribute("src", originalPhoto)).getDomAttribute("src");
+
+    $("a[href$='/adopt/recommendations']").click();
+    $("a[href$='/adopt/photo']").click();
+    $(".adopt-content img[src*='/adopt/photo/original/']").shouldBe(visible)
+        .shouldHave(domAttribute("src", replacementPhoto));
 
     $("a[href$='/adopt/recommendations']").click();
     $(".adopt-content article", 0).$("button").click();
