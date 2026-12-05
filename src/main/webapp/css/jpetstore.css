@@ -221,7 +221,7 @@ input[type="file"] {
 
 .brand-mark { width: 28px; height: 28px; }
 
-#Search { flex: 1 1 28rem; max-width: 33rem; min-width: 0; }
+#Search { flex: 1 1 26rem; max-width: 30rem; min-width: 0; }
 
 #Search form {
   display: flex;
@@ -322,8 +322,19 @@ input[type="file"] {
   padding-block: var(--space-5);
 }
 
-#PoweredBy strong { color: var(--brand); font-size: 1.125rem; }
+#PoweredBy strong { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--brand); font-size: 1.125rem; }
 #PoweredBy p { margin: var(--space-1) 0 0; color: var(--text-muted); font-size: .875rem; }
+.footer-links { display: grid; gap: var(--space-1); align-content: start; }
+.footer-links a, .footer-credit { font-size: .875rem; }
+.footer-credit {
+  flex-basis: 100%;
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  color: var(--text-muted);
+}
+#Banner:empty { display: none; }
+
 #Banner img { max-width: 100%; height: auto; }
 
 /* 기존 JSP의 콘텐츠와 표 구조를 유지한다. */
