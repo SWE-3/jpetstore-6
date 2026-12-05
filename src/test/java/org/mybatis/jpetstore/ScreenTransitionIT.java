@@ -19,6 +19,7 @@ import static com.codeborne.selenide.Browsers.CHROME;
 import static com.codeborne.selenide.CollectionCondition.size;
 import static com.codeborne.selenide.Condition.domAttribute;
 import static com.codeborne.selenide.Condition.empty;
+import static com.codeborne.selenide.Condition.exactText;
 import static com.codeborne.selenide.Condition.exist;
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.value;
@@ -147,13 +148,16 @@ class ScreenTransitionIT {
     $(".adopt-content article", 0).shouldHave(text("Koi"));
     $(".adopt-content article", 1).shouldHave(text("Angelfish"), text("하루 돌봄 시간"), text("사육 공간 치수"));
     SelenideElement invalidSelection = $("input[name='animalId'][value='FI-FW-01']");
+    SelenideElement koi = $$(".adopt-content article h2").findBy(exactText("Koi")).closest("article");
+    SelenideElement angelfish = $$(".adopt-content article h2").findBy(exactText("Angelfish")).closest("article");
     executeJavaScript("arguments[0].value = 'NO-ANIMAL';", invalidSelection);
-    $(".adopt-content article", 0).$("button").click();
+    koi.$("button[type='submit']").click();
     $(".adopt-content [role='status']").shouldHave(text("현재 추천 목록을 확인한 후 다시 선택해 주세요."));
     $("a[href$='/adopt/photo']").shouldNot(exist);
 
-    $(".adopt-content article", 1).$("button").click();
-    $("a[href$='/adopt/photo']").click();
+    $("input[name='animalId'][value='FI-SW-01']").closest("form").$("button[type='submit']").click();
+    angelfish.$("[role='status']").shouldHave(exactText("선택한 동물"));
+    angelfish.$("a[href$='/adopt/photo']").click();
     $(".adopt-content").shouldHave(text("선택한 동물 · Angelfish"));
     $(".adopt-content img[src*='/adopt/photo/original/']").shouldBe(visible)
         .shouldHave(domAttribute("src", originalPhoto));
@@ -163,13 +167,16 @@ class ScreenTransitionIT {
         .shouldNotHave(domAttribute("src", originalPhoto)).getDomAttribute("src");
 
     $("a[href$='/adopt/recommendations']").click();
-    $("a[href$='/adopt/photo']").click();
+    angelfish.$("[role='status']").shouldHave(exactText("선택한 동물"));
+    angelfish.$("a[href$='/adopt/photo']").click();
     $(".adopt-content img[src*='/adopt/photo/original/']").shouldBe(visible)
         .shouldHave(domAttribute("src", replacementPhoto));
 
     $("a[href$='/adopt/recommendations']").click();
-    $(".adopt-content article", 0).$("button").click();
-    $("a[href$='/adopt/photo']").click();
+    $("input[name='animalId'][value='FI-FW-01']").closest("form").$("button[type='submit']").click();
+    // The previous animal's photo link can still exist until the selection redirect completes.
+    koi.$("[role='status']").shouldHave(exactText("선택한 동물"));
+    koi.$("a[href$='/adopt/photo']").click();
     $(".adopt-content").shouldHave(text("선택한 동물 · Koi"));
     $(".adopt-content img[src*='/adopt/photo/original/']").shouldNot(exist);
   }
