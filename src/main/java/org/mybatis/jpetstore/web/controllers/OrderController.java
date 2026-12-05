@@ -22,6 +22,8 @@ import java.util.List;
 import javax.servlet.http.HttpSession;
 
 import org.mybatis.jpetstore.domain.Cart;
+import org.mybatis.jpetstore.domain.CartItem;
+import org.mybatis.jpetstore.domain.LineItem;
 import org.mybatis.jpetstore.domain.Order;
 import org.mybatis.jpetstore.service.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -142,25 +144,51 @@ public class OrderController {
       @RequestParam(value = "shippingAddressRequired", defaultValue = "false") boolean shippingAddressRequired,
       @RequestParam(value = "confirmed", defaultValue = "false") boolean confirmed, HttpSession session, Model model) {
 
-    Order sessionOrder = (Order) session.getAttribute("order");
-
-    // When confirming, use the session order directly - the confirm form only
-    // submits confirmed=true with no other fields, so @ModelAttribute Order is empty
-    if (confirmed) {
-      if (sessionOrder != null) {
-        synchronized (WebUtils.getSessionMutex(session)) {
-          orderService.insertOrder(sessionOrder);
-          session.setAttribute(Cart.SESSION_ATTRIBUTE, new Cart());
-        }
-        model.addAttribute("message", "Thank you, your order has been submitted.");
-        model.addAttribute("order", sessionOrder);
-        return VIEW_ORDER_VIEW;
-      } else {
-        model.addAttribute("message", "An error occurred processing your order (order was null).");
-        return ERROR_VIEW;
+    synchronized (WebUtils.getSessionMutex(session)) {
+      Order sessionOrder = (Order) session.getAttribute("order");
+      if (confirmed) {
+        return confirmOrder(session, model, sessionOrder);
       }
+      return prepareOrder(order, shippingAddressRequired, session, model, sessionOrder);
+    }
+  }
+
+  private String confirmOrder(HttpSession session, Model model, Order order) {
+    if (order == null) {
+      model.addAttribute("message", "An error occurred processing your order (order was null).");
+      return ERROR_VIEW;
     }
 
+    Cart cart = (Cart) session.getAttribute(Cart.SESSION_ATTRIBUTE);
+    if (!matchesCart(order, cart)) {
+      model.addAttribute("message", "Your cart changed. Please review it and start checkout again.");
+      return ERROR_VIEW;
+    }
+
+    orderService.insertOrder(order);
+    session.removeAttribute("order");
+    session.setAttribute(Cart.SESSION_ATTRIBUTE, new Cart());
+    model.addAttribute("message", "Thank you, your order has been submitted.");
+    model.addAttribute("order", order);
+    return VIEW_ORDER_VIEW;
+  }
+
+  private static boolean matchesCart(Order order, Cart cart) {
+    if (cart == null || cart.getNumberOfItems() != order.getLineItems().size()) {
+      return false;
+    }
+    for (LineItem line : order.getLineItems()) {
+      CartItem item = cart.getItemById(line.getItemId());
+      if (item == null || item.getQuantity() != line.getQuantity()
+          || item.getItem().getListPrice().compareTo(line.getUnitPrice()) != 0) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private String prepareOrder(Order order, boolean shippingAddressRequired, HttpSession session, Model model,
+      Order sessionOrder) {
     if (sessionOrder != null) {
       // Only overwrite fields that were actually submitted (non-null).
       // ShippingForm only posts ship fields; NewOrderForm only posts billing/payment fields.

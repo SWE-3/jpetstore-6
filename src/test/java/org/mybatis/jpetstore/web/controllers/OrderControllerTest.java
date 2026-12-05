@@ -22,7 +22,14 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import javax.servlet.http.HttpSession;
 
@@ -31,7 +38,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mybatis.jpetstore.domain.Account;
 import org.mybatis.jpetstore.domain.Cart;
+import org.mybatis.jpetstore.domain.Item;
+import org.mybatis.jpetstore.domain.Order;
 import org.mybatis.jpetstore.service.OrderService;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.ui.ExtendedModelMap;
@@ -169,6 +179,9 @@ class OrderControllerTest {
     assertThat(view).isEqualTo("order/ViewOrder");
     assertThat(model.asMap()).containsEntry("message", "Thank you, your order has been submitted.");
 
+    assertThat(orderController.newOrder(new Order(), false, true, session, new ExtendedModelMap()))
+        .isEqualTo("common/Error");
+
     // Verify insertOrder was called exactly once
     verify(orderService, times(1)).insertOrder(any(org.mybatis.jpetstore.domain.Order.class));
 
@@ -177,6 +190,58 @@ class OrderControllerTest {
     // The session order must NOT have been overwritten with null
     assertThat(sessionOrder.getBillAddress1()).isEqualTo("901 San Antonio Road");
     assertThat(sessionOrder.getBillCity()).isEqualTo("Palo Alto");
+  }
+
+  @Test
+  void rejectsCheckoutWhenCartQuantityChangesAfterOrderWasPrepared() {
+    MockHttpSession session = new MockHttpSession();
+    Cart cart = new Cart();
+    Item item = new Item();
+    item.setItemId("EST-1");
+    item.setListPrice(BigDecimal.TEN);
+    cart.addItem(item, true);
+    session.setAttribute(Cart.SESSION_ATTRIBUTE, cart);
+    Order order = new Order();
+    order.initOrder(new Account(), cart);
+    session.setAttribute("order", order);
+    cart.incrementQuantityByItemId(item.getItemId());
+
+    assertThat(orderController.newOrder(new Order(), false, true, session, new ExtendedModelMap()))
+        .isEqualTo("common/Error");
+    assertThat(session.getAttribute(Cart.SESSION_ATTRIBUTE)).isSameAs(cart);
+    assertThat(cart.getItemById(item.getItemId()).getQuantity()).isEqualTo(2);
+    verify(orderService, times(0)).insertOrder(any(Order.class));
+  }
+
+  @Test
+  void concurrentConfirmationsSubmitOnlyOneOrder() throws Exception {
+    MockHttpSession session = new MockHttpSession();
+    Cart cart = new Cart();
+    Item item = new Item();
+    item.setItemId("EST-1");
+    item.setListPrice(BigDecimal.TEN);
+    cart.addItem(item, true);
+    session.setAttribute(Cart.SESSION_ATTRIBUTE, cart);
+    Order order = new Order();
+    order.initOrder(new Account(), cart);
+    session.setAttribute("order", order);
+
+    CountDownLatch go = new CountDownLatch(1);
+    ExecutorService threads = Executors.newFixedThreadPool(2);
+    try {
+      Callable<String> attempt = () -> {
+        go.await();
+        return orderController.newOrder(new Order(), false, true, session, new ExtendedModelMap());
+      };
+      Future<String> first = threads.submit(attempt);
+      Future<String> second = threads.submit(attempt);
+      go.countDown();
+      assertThat(List.of(first.get(5, TimeUnit.SECONDS), second.get(5, TimeUnit.SECONDS)))
+          .containsExactlyInAnyOrder("order/ViewOrder", "common/Error");
+      verify(orderService).insertOrder(order);
+    } finally {
+      threads.shutdownNow();
+    }
   }
 
   /**
@@ -189,7 +254,7 @@ class OrderControllerTest {
     // The controller must NOT overwrite the billing address stored in the session
     // with these null values, or the subsequent insertOrder will fail with a
     // NOT NULL constraint violation on BILLADDR1.
-    HttpSession session = mock(HttpSession.class);
+    MockHttpSession session = new MockHttpSession();
     Model model = new ExtendedModelMap();
 
     org.mybatis.jpetstore.domain.Order sessionOrder = new org.mybatis.jpetstore.domain.Order();
@@ -204,7 +269,7 @@ class OrderControllerTest {
     sessionOrder.setExpiryDate("12/03");
     sessionOrder.setCardType("Visa");
 
-    when(session.getAttribute("order")).thenReturn(sessionOrder);
+    session.setAttribute("order", sessionOrder);
 
     // Simulate ShippingForm POST: only shipping fields present, billing all null
     org.mybatis.jpetstore.domain.Order shippingFormOrder = new org.mybatis.jpetstore.domain.Order();
