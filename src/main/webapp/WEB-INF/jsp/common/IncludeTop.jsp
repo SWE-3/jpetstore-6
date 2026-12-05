@@ -15,27 +15,17 @@
        limitations under the License.
 
 --%>
-<%@ page contentType="text/html;charset=UTF-8" language="java"%>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
 
 <!DOCTYPE html>
-
-<html lang="en">
-
+<html lang="${adoptPage ? 'ko' : 'en'}">
 <head>
-    <link rel="StyleSheet" href="${pageContext.request.contextPath}/css/jpetstore.css" type="text/css" media="screen" />
-    <meta name="generator" content="HTML Tidy for Linux/x86 (vers 1st November 2002), see www.w3.org" />
-    <title>JPetStore Demo</title>
-    <c:choose>
-        <c:when test="${adoptPage}">
-            <meta charset="UTF-8" />
-            <meta name="viewport" content="width=device-width, initial-scale=1" />
-        </c:when>
-        <c:otherwise>
-            <meta content="text/html; charset=windows-1252" http-equiv="Content-Type" />
-        </c:otherwise>
-    </c:choose>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JPetAIdopt</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/jpetstore.css" media="screen" />
     <meta http-equiv="Cache-Control" content="max-age=0" />
     <meta http-equiv="Cache-Control" content="no-cache" />
     <meta http-equiv="expires" content="0" />
@@ -43,57 +33,67 @@
     <meta http-equiv="Pragma" content="no-cache" />
 </head>
 
-<body class="${adoptPage ? 'adopt-page' : ''}">
+<body class="site-page${adoptPage ? ' adopt-page' : ''}">
 
-    <div id="Header">
-
-        <div id="Logo">
-            <div id="LogoContent"><a href="${pageContext.request.contextPath}/catalog"><img src="${pageContext.request.contextPath}/images/logo-topbar.gif" /></a></div>
-        </div>
-
-        <div id="Menu">
-            <div id="MenuContent">
-                <a href="${pageContext.request.contextPath}/cart"><img align="middle" name="img_cart" src="${pageContext.request.contextPath}/images/cart.gif" /></a>
-                <img align="middle" src="${pageContext.request.contextPath}/images/separator.gif" />
-                <c:choose>
-                    <c:when test="${sessionScope.accountBean == null || !sessionScope.accountBean.authenticated}">
-                        <a href="${pageContext.request.contextPath}/account">Sign In</a>
-                    </c:when>
-                    <c:otherwise>
-                        <a href="${pageContext.request.contextPath}/account/signoff">Sign Out</a>
-                        <img align="middle" src="${pageContext.request.contextPath}/images/separator.gif" />
-                        <a href="${pageContext.request.contextPath}/account/edit">My Account</a>
-                    </c:otherwise>
-                </c:choose>
-                <img align="middle" src="${pageContext.request.contextPath}/images/separator.gif" />
-                <a href="${pageContext.request.contextPath}/help.html">?</a>
-                <img align="middle" src="${pageContext.request.contextPath}/images/separator.gif" />
-                <a href="<c:url value='/adopt/conditions'/>">JPetAIdopt</a>
+    <header id="Header" lang="ko">
+        <div class="site-header-inner">
+            <div id="Logo">
+                <div id="LogoContent">
+                    <a href="${pageContext.request.contextPath}/catalog" aria-label="JPetAIdopt 홈">
+                        <svg class="brand-mark" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false">
+                            <ellipse cx="6.5" cy="12" rx="3" ry="4.2" transform="rotate(-24 6.5 12)" />
+                            <ellipse cx="13" cy="7.5" rx="3" ry="4.2" transform="rotate(-8 13 7.5)" />
+                            <ellipse cx="20" cy="7.5" rx="3" ry="4.2" transform="rotate(8 20 7.5)" />
+                            <ellipse cx="26" cy="12" rx="3" ry="4.2" transform="rotate(24 26 12)" />
+                            <path d="M16 13c-3.4 0-5.1 3.4-8.3 6.2C3.6 22.8 5.4 28 9.4 28c2.4 0 4.1-1.7 6.6-1.7s4.2 1.7 6.6 1.7c4 0 5.8-5.2 1.7-8.8C21.1 16.4 19.4 13 16 13Z" />
+                        </svg>
+                    </a>
+                    <span aria-hidden="true">JPetAIdopt</span>
+                </div>
             </div>
-        </div>
 
-        <div id="Search">
-            <div id="SearchContent">
-                <form method="get" action="${pageContext.request.contextPath}/catalog/searchProducts">
-                    <input type="text" name="keyword" size="14" />
-                    <input type="submit" name="searchProducts" value="Search" />
-                </form>
+            <div id="Search" role="search">
+                <div id="SearchContent">
+                    <form method="get" action="${pageContext.request.contextPath}/catalog/searchProducts">
+                        <input type="text" name="keyword" aria-label="상품 검색" placeholder="상품 이름을 검색하세요" />
+                        <input type="submit" name="searchProducts" value="검색" />
+                    </form>
+                </div>
             </div>
+
+            <nav id="Menu" aria-label="계정 및 장바구니">
+                <div id="MenuContent">
+                    <c:choose>
+                        <c:when test="${sessionScope.accountBean == null || !sessionScope.accountBean.authenticated}">
+                            <a href="${pageContext.request.contextPath}/account" lang="en">Sign In</a>
+                        </c:when>
+                        <c:otherwise>
+                            <a href="${pageContext.request.contextPath}/account/signoff" lang="en">Sign Out</a>
+                            <a href="${pageContext.request.contextPath}/account/edit" lang="en">My Account</a>
+                        </c:otherwise>
+                    </c:choose>
+                    <a class="cart-link" href="${pageContext.request.contextPath}/cart">
+                        <img name="img_cart" src="${pageContext.request.contextPath}/images/cart-jpetaidopt.svg" alt="" width="18" height="18" />
+                        장바구니
+                    </a>
+                    <a class="help-link" href="${pageContext.request.contextPath}/help.html" aria-label="도움말">?</a>
+                </div>
+            </nav>
         </div>
 
-        <div id="QuickLinks">
-            <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=FISH"><img src="${pageContext.request.contextPath}/images/sm_fish.gif" /></a>
-            <img src="${pageContext.request.contextPath}/images/separator.gif" />
-            <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=DOGS"><img src="${pageContext.request.contextPath}/images/sm_dogs.gif" /></a>
-            <img src="${pageContext.request.contextPath}/images/separator.gif" />
-            <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=REPTILES"><img src="${pageContext.request.contextPath}/images/sm_reptiles.gif" /></a>
-            <img src="${pageContext.request.contextPath}/images/separator.gif" />
-            <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=CATS"><img src="${pageContext.request.contextPath}/images/sm_cats.gif" /></a>
-            <img src="${pageContext.request.contextPath}/images/separator.gif" />
-            <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=BIRDS"><img src="${pageContext.request.contextPath}/images/sm_birds.gif" /></a>
-        </div>
-
-    </div>
+        <nav class="site-navigation" aria-label="입양 및 동물 카테고리">
+            <div class="site-navigation-inner">
+                <a class="adopt-link" href="<c:url value='/adopt/conditions'/>" aria-label="JPetAIdopt 입양 지원">JPetAIdopt</a>
+                <div id="QuickLinks">
+                    <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=FISH">어류</a>
+                    <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=DOGS">강아지</a>
+                    <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=REPTILES">파충류</a>
+                    <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=CATS">고양이</a>
+                    <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=BIRDS">조류</a>
+                </div>
+            </div>
+        </nav>
+    </header>
 
     <div id="Content">
         <c:if test="${not empty message}">

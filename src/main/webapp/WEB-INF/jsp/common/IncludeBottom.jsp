@@ -15,22 +15,25 @@
        limitations under the License.
 
 --%>
+<%@ page pageEncoding="UTF-8" %>
 </div>
 
-<div id="Footer">
-
-<div id="PoweredBy">&nbsp;<a href="http://www.mybatis.org">www.mybatis.org</a>
-</div>
-
-<div id="Banner"><c:if test="${sessionScope.accountBean != null }">
-	<c:if test="${sessionScope.accountBean.authenticated}">
-		<c:if test="${sessionScope.accountBean.account.bannerOption}">
-          ${sessionScope.accountBean.account.bannerName}
-        </c:if>
-	</c:if>
-</c:if></div>
-
-</div>
+<footer id="Footer" lang="ko">
+    <div class="site-footer-inner">
+        <div id="PoweredBy">
+            <strong>JPetAIdopt</strong>
+            <p>반려동물 입양 지원과 상품 탐색</p>
+            <p>기반 프로젝트 <a href="http://www.mybatis.org">MyBatis JPetStore</a></p>
+        </div>
+        <div id="Banner"><c:if test="${sessionScope.accountBean != null }">
+            <c:if test="${sessionScope.accountBean.authenticated}">
+                <c:if test="${sessionScope.accountBean.account.bannerOption}">
+                    ${sessionScope.accountBean.account.bannerName}
+                </c:if>
+            </c:if>
+        </c:if></div>
+    </div>
+</footer>
 
 </body>
 </html>
