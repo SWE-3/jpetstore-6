@@ -54,6 +54,9 @@ public class LivingConditionsService {
   public Map<Category, List<Product>> getAnimalOptions() {
     Map<Category, List<Product>> options = new LinkedHashMap<>();
     for (Category category : catalogService.getCategoryList()) {
+      if (!CATEGORY_IDS.contains(category.getCategoryId())) {
+        continue;
+      }
       List<Product> products = catalogService.getProductListByCategory(category.getCategoryId());
       if (!products.isEmpty()) {
         options.put(category, products);
