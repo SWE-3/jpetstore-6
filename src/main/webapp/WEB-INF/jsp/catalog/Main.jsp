@@ -32,7 +32,7 @@
         <img class="home-hero-image" src="<c:url value='/images/home/companions.jpg' />" width="1200" height="800" fetchpriority="high" alt="햇살이 드는 집에서 함께 쉬는 강아지와 고양이" />
     </section>
 
-    <section class="home-section" aria-labelledby="category-title">
+    <section class="home-section" id="animal-categories" aria-labelledby="category-title" tabindex="-1">
         <h2 id="category-title">어떤 반려동물을 만나고 싶으신가요?</h2>
         <p>관심 있는 반려동물의 종류를 둘러보세요.</p>
         <div class="home-categories">

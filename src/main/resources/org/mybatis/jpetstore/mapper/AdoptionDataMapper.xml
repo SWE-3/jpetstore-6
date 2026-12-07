@@ -83,9 +83,34 @@
     ORDER BY a.document_id
   </select>
 
+  <select id="findSupplyListings" resultType="org.mybatis.jpetstore.mapper.AdoptionDataMapper$SupplyListingRow"
+      useCache="false" flushCache="true">
+    SELECT s.supplyid AS "supplyId", s.name AS "supplyName", s.category AS "supplyCategory",
+           animal.category AS "animalCategory", a.specification, i.itemid AS "itemId",
+           sale.productid AS "saleProductId", sale.name AS "productName", sale.descn AS "productDescription",
+           sale.category AS "productCategory"
+    FROM public.adopt_animal_supply a
+    JOIN public.adopt_supply s ON s.supplyid = a.supplyid
+    JOIN product animal ON animal.productid = a.productid
+    LEFT JOIN product sale ON sale.productid = a.sale_productid
+      AND sale.category NOT IN ('FISH', 'DOGS', 'REPTILES', 'CATS', 'BIRDS')
+    LEFT JOIN item i ON i.itemid = a.itemid AND i.productid = sale.productid
+    WHERE a.active AND a.approved_at IS NOT NULL AND a.approved_by ~ '[^[:space:]]'
+      AND a.required IS TRUE AND NOT a.requires_species_confirmation
+      AND animal.category IN ('FISH', 'DOGS', 'REPTILES', 'CATS', 'BIRDS')
+    <if test="itemId != null">
+      AND i.itemid = #{itemId}
+    </if>
+    ORDER BY s.name, s.supplyid, a.productid
+  </select>
+
   <select id="findApprovedSaleStatus" resultType="java.lang.Boolean" useCache="false" flushCache="true">
     SELECT can_sell FROM public.adopt_item_sale_status
     WHERE status_code = #{value} AND active AND approved_at IS NOT NULL
       AND approved_by ~ '[^[:space:]]' AND can_sell IS NOT NULL
+  </select>
+
+  <select id="hasSupplyMapping" resultType="boolean" useCache="false" flushCache="true">
+    SELECT EXISTS (SELECT 1 FROM public.adopt_animal_supply WHERE itemid = #{value})
   </select>
 </mapper>

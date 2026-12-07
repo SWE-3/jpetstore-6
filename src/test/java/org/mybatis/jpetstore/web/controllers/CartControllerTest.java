@@ -29,6 +29,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mybatis.jpetstore.domain.Cart;
 import org.mybatis.jpetstore.domain.Item;
 import org.mybatis.jpetstore.service.CatalogService;
+import org.mybatis.jpetstore.service.SupplyCatalogService;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.ui.Model;
@@ -38,6 +39,9 @@ import org.springframework.ui.Model;
  */
 @ExtendWith(MockitoExtension.class)
 class CartControllerTest {
+
+  @org.mockito.Mock
+  private SupplyCatalogService supplies;
 
   /** The catalog service. */
   @Mock

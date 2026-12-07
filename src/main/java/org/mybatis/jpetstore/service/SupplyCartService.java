@@ -127,7 +127,7 @@ public class SupplyCartService {
       SupplyCatalogItem latest = items.getSupplyCatalogItem(selection.itemId);
       CartItem inCart = cart.getItemById(selection.itemId);
       long combined = (inCart == null ? 0L : inCart.getQuantity()) + selection.quantity.intValue();
-      Code failure = validateCurrent(line, latest, selection, inCart, combined);
+      Code failure = validateCurrent(line.supply.mapping.productId, latest, selection, inCart, combined, salePolicy);
       if (failure != null) {
         return new Result(failure, selection.itemId, latest);
       }
@@ -154,13 +154,13 @@ public class SupplyCartService {
     return result(Code.ADDED);
   }
 
-  private Code validateCurrent(Line line, SupplyCatalogItem latest, Selection selection, CartItem existing,
-      long combined) {
+  static Code validateCurrent(String productId, SupplyCatalogItem latest, Selection selection, CartItem existing,
+      long combined, Optional<ItemSalePolicy> salePolicy) {
     if (latest == null) {
       return Code.ITEM_NOT_FOUND;
     }
-    if (!selection.itemId.equals(latest.itemId) || !StringUtils.hasText(line.supply.mapping.productId)
-        || !line.supply.mapping.productId.equals(latest.productId)) {
+    if (!selection.itemId.equals(latest.itemId) || !StringUtils.hasText(productId)
+        || !productId.equals(latest.productId)) {
       return Code.MAPPING_CHANGED;
     }
     if (latest.listPrice == null || latest.listPrice.signum() < 0) {
@@ -194,7 +194,7 @@ public class SupplyCartService {
     return saleStatus == ItemSalePolicy.Status.NOT_FOR_SALE ? Code.NOT_FOR_SALE : Code.SALE_POLICY_UNCONFIRMED;
   }
 
-  private static boolean sameCatalogItem(Item detail, SupplyCatalogItem latest) {
+  static boolean sameCatalogItem(Item detail, SupplyCatalogItem latest) {
     return detail != null && latest.itemId.equals(detail.getItemId()) && detail.getProduct() != null
         && latest.productId.equals(detail.getProduct().getProductId()) && detail.getListPrice() != null
         && latest.listPrice.compareTo(detail.getListPrice()) == 0 && latest.inventoryQuantity == detail.getQuantity()

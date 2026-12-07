@@ -24,6 +24,7 @@ import org.mybatis.jpetstore.domain.Cart;
 import org.mybatis.jpetstore.domain.CartItem;
 import org.mybatis.jpetstore.domain.Item;
 import org.mybatis.jpetstore.service.CatalogService;
+import org.mybatis.jpetstore.service.SupplyCatalogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -46,6 +47,9 @@ public class CartController {
   /** The catalog service. */
   @Autowired
   private CatalogService catalogService;
+
+  @Autowired
+  private SupplyCatalogService supplies;
 
   /**
    * Get cart.
@@ -103,11 +107,19 @@ public class CartController {
     }
     synchronized (WebUtils.getSessionMutex(session)) {
       Cart cart = getCart(session);
-      if (cart.containsItemId(workingItemId)) {
+      CartItem existing = cart.getItemById(workingItemId);
+      Item item = existing == null ? catalogService.getItem(workingItemId) : existing.getItem();
+      if (item == null) {
+        model.addAttribute("message", "상품 정보를 확인할 수 없습니다.");
+        return ERROR_VIEW;
+      }
+      if (supplies.requiresSupplyValidation(item)) {
+        return "redirect:/catalog/supplies";
+      }
+      if (existing != null) {
         cart.incrementQuantityByItemId(workingItemId);
       } else {
         boolean isInStock = catalogService.isItemInStock(workingItemId);
-        Item item = catalogService.getItem(workingItemId);
         cart.addItem(item, isInStock);
       }
       model.addAttribute("cart", cart);
@@ -168,6 +180,9 @@ public class CartController {
           int quantity = Integer.parseInt(request.getParameter(itemId));
           if (quantity < 1) {
             cart.removeItemById(itemId);
+          } else if (quantity > cartItem.getQuantity() && supplies.requiresSupplyValidation(cartItem.getItem())
+              && supplies.validateIncrease(cartItem, quantity) != null) {
+            model.addAttribute("message", "현재 가격과 재고로 용품 수량을 늘릴 수 없습니다. 용품 목록에서 다시 확인해 주세요.");
           } else {
             cart.setQuantityByItemId(itemId, quantity);
           }

@@ -17,6 +17,8 @@ package org.mybatis.jpetstore.mapper;
 
 import java.util.List;
 
+import org.apache.ibatis.annotations.Param;
+
 public interface AdoptionDataMapper {
 
   boolean hasSupplyTables();
@@ -26,6 +28,23 @@ public interface AdoptionDataMapper {
   boolean hasSaleStatusTable();
 
   List<SupplyRow> findApprovedSupplies(String productId);
+
+  List<SupplyListingRow> findSupplyListings(@Param("itemId") String itemId);
+
+  boolean hasSupplyMapping(String itemId);
+
+  final class SupplyListingRow {
+    public String supplyId;
+    public String supplyName;
+    public String supplyCategory;
+    public String animalCategory;
+    public String specification;
+    public String itemId;
+    public String saleProductId;
+    public String productName;
+    public String productDescription;
+    public String productCategory;
+  }
 
   List<KnowledgeRow> findApprovedKnowledge(String productId);
 
