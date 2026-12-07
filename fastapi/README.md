@@ -55,11 +55,33 @@ Java 웹 설정: `JPETSTORE_AI_BASE_URL=http://localhost:8000`, 연결·읽기 �
 | 모드 | 동작 |
 | --- | --- |
 | `disabled` (기본) | 모든 AI 엔드포인트 `503 UPSTREAM_UNAVAILABLE` 반환, Java의 DB 결과 유지 |
+| `rag` | 양육 계획(FR-05)만 제공. 승인 문서 조립 방식(아래 참고), 설명·합성은 `503` |
 | `stub` | 통합 테스트용 임시 응답. 모든 문구 `[임시 응답]` 접두어, Java 전달 근거만 반환. 실제 추천·계획으로 표시 금지 |
+
+## 양육 계획 `rag` 모드
+
+모델 없이 승인 문서만 조립, 새 문장 생성 금지. 근거 파일은 `AI_RAG_DATA_PATH`(미설정 시 저장소의 `rag-data/jpetstore_first14_rag.jsonl`).
+
+```mermaid
+flowchart LR
+    Q["요청<br/>productId · approvedSourceVersions<br/>문서ID → content SHA-256"] --> L["JSONL 조회<br/>rag-data"]
+    L --> C{"문서별 검증<br/>존재 · 동물 일치 · available<br/>종 확인 불필요 · SHA-256 일치"}
+    C -->|"하나라도 실패"| X["422 INSUFFICIENT_EVIDENCE"]
+    C -->|"통과"| N{"구성 검증<br/>주제 6종 + 1~14일 정확히 1개씩"}
+    N -->|"누락·중복"| X
+    N -->|"통과"| P["plan 조립"]
+    P --> R1["preparation = overview · setup · routine"]
+    P --> R2["professionalChecks = preventive · urgent"]
+    P --> R3["days = 1~14일 daily_action"]
+    P --> R4["sourceVersions = 사용 문서 · follow_up 제외"]
+```
+
+- `follow_up`은 응답 구조에 대응 필드가 없어 제외
+- 근거 자료는 시연용(`is_demo`, `verified_for_production=false`), 운영 승인 데이터 아님
 
 ## 선택 제한값
 
-`AI_MAX_CANDIDATES`, `AI_MAX_TEXT_CHARS`, `AI_MAX_IMAGE_BYTES`. 미설정 시 제한 없음, 실측 후 확정.
+`AI_MAX_CANDIDATES`, `AI_MAX_TEXT_CHARS`, `AI_MAX_IMAGE_BYTES`. 미설정 시 제한 없음, 실측 후 확정. `AI_RAG_DATA_PATH`는 `rag` 모드 근거 파일 경로.
 
 ## 테스트
 
@@ -71,7 +93,7 @@ cd fastapi && python -m pytest -q
 
 ## 미구현
 
-- 실제 텍스트 모델·RAG 연결(근거 ID·버전 매핑 포함)
+- 추천 설명(FR-02)용 텍스트 모델, 벡터 검색 RAG
 - 이미지 합성 모델, 종별 합성 지시
 - 인증 헤더
 - Dockerfile·compose 서비스

@@ -5,9 +5,11 @@
 """Runtime settings read from environment variables only."""
 import os
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Optional
 
-MODES = ("disabled", "stub")
+MODES = ("disabled", "stub", "rag")
+DEFAULT_RAG_DATA = Path(__file__).resolve().parents[2] / "rag-data" / "jpetstore_first14_rag.jsonl"
 
 
 def _optional_positive_int(name: str) -> Optional[int]:
@@ -26,6 +28,7 @@ class Settings:
     max_candidates: Optional[int]
     max_text_chars: Optional[int]
     max_image_bytes: Optional[int]
+    rag_data_path: Optional[Path] = None
 
 
 def load_settings() -> Settings:
@@ -37,4 +40,5 @@ def load_settings() -> Settings:
         max_candidates=_optional_positive_int("AI_MAX_CANDIDATES"),
         max_text_chars=_optional_positive_int("AI_MAX_TEXT_CHARS"),
         max_image_bytes=_optional_positive_int("AI_MAX_IMAGE_BYTES"),
+        rag_data_path=Path(os.environ.get("AI_RAG_DATA_PATH", "").strip() or DEFAULT_RAG_DATA),
     )
