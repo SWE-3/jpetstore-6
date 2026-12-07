@@ -143,9 +143,10 @@ ROLLBACK;
         # Keep diagnostics private because native errors can contain connection information.
         $ErrorActionPreference = 'Continue'
         $PSNativeCommandUseErrorActionPreference = $false
-        $probeOutput = @(& $psqlPath -X -w -q -A -t "--host=$($Endpoint.HostName)" "--port=$($Endpoint.Port)" `
+        # 표준 입력으로 SQL을 전달해 마지막 ROLLBACK 앞의 SELECT 결과를 받는다.
+        $probeOutput = @($schemaQuery | & $psqlPath -X -w -q -A -t "--host=$($Endpoint.HostName)" "--port=$($Endpoint.Port)" `
             "--dbname=$($Endpoint.Database)" "--username=$($Settings['JPETSTORE_DB_USER'])" `
-            -v ON_ERROR_STOP=1 -c $schemaQuery 2>&1)
+            -v ON_ERROR_STOP=1 2>&1)
         # libpq reports startup failures as text. Keep unrecognized failures separate from authentication.
         if ($LASTEXITCODE -ne 0) {
             $diagnostic = $probeOutput -join "`n"
