@@ -64,7 +64,7 @@ function Get-DatabaseEndpoint {
     }
 }
 
-function Test-DatabaseConnection {
+function Assert-DatabaseSchema {
     param([hashtable]$Endpoint, [hashtable]$Settings)
 
     $tcp = [Net.Sockets.TcpClient]::new()
@@ -93,8 +93,7 @@ function Test-DatabaseConnection {
     }
 
     if (-not $psqlPath) {
-        Write-Host '  TCP 연결을 확인했습니다. DB 인증을 검사하려면 psql을 설치하거나 PATH에 추가하세요.'
-        return
+        throw [LocalRunException]::new('PostgreSQL 스키마 점검에 psql이 필요합니다. PostgreSQL 클라이언트 도구를 설치하거나 psql.exe를 PATH에 추가하세요.')
     }
 
     # JDBC-specific options can alter the connection in ways psql cannot reproduce.
@@ -102,19 +101,37 @@ function Test-DatabaseConnection {
     if ($Endpoint.Options -match '^sslmode=(disable|allow|prefer|require|verify-ca|verify-full)$') {
         $sslMode = $Matches[1]
     } elseif ($Endpoint.Options) {
-        Write-Host '  TCP 연결을 확인했습니다. 이 DB URL은 psql로 동일한 방식의 인증을 확인할 수 없습니다.'
-        return
+        throw [LocalRunException]::new('이 JDBC URL 옵션은 psql 사전 점검에서 지원하지 않습니다. docs/POSTGRESQL_SETUP.md에서 지원 옵션과 수동 점검 절차를 확인하세요.')
     }
     if ($Endpoint.Database -match '[=:/\x00-\x1f]') {
-        Write-Host '  TCP 연결을 확인했습니다. 이 데이터베이스 이름은 psql 사전 검사에서 지원하지 않습니다.'
-        return
+        throw [LocalRunException]::new('이 데이터베이스 이름은 psql 사전 점검에서 지원하지 않습니다. docs/POSTGRESQL_SETUP.md에서 수동 점검 절차를 확인하세요.')
     }
+
+    # Use the login role's search path, as the MyBatis queries use unqualified names.
+    $schemaQuery = @'
+BEGIN READ ONLY;
+SET LOCAL statement_timeout = '5s';
+SELECT 'schema-check:' || COALESCE(string_agg(required.name, ',' ORDER BY required.name), '')
+FROM (VALUES
+    ('account'), ('bannerdata'), ('category'), ('inventory'), ('item'), ('lineitem'),
+    ('orders'), ('orderstatus'), ('product'), ('profile'), ('sequence'), ('signon'),
+    ('supplier'), ('adopt_care_profile')
+) AS required(name)
+WHERE NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_class AS relation
+    WHERE relation.oid = pg_catalog.to_regclass(required.name)
+      AND relation.relkind IN ('r', 'p')
+      AND relation.relpersistence <> 't'
+);
+ROLLBACK;
+'@
 
     $probeEnvironment = @{
         PGPASSWORD = $Settings['JPETSTORE_DB_PASSWORD']
         PGCONNECT_TIMEOUT = '5'
         PGHOSTADDR = $null
         PGSERVICE = $null
+        PGOPTIONS = $null
         PGSSLMODE = $sslMode
     }
     $saved = @{}
@@ -126,18 +143,46 @@ function Test-DatabaseConnection {
         # Keep diagnostics private because native errors can contain connection information.
         $ErrorActionPreference = 'Continue'
         $PSNativeCommandUseErrorActionPreference = $false
-        & $psqlPath -X -w -q "--host=$($Endpoint.HostName)" "--port=$($Endpoint.Port)" `
+        $probeOutput = @(& $psqlPath -X -w -q -A -t "--host=$($Endpoint.HostName)" "--port=$($Endpoint.Port)" `
             "--dbname=$($Endpoint.Database)" "--username=$($Settings['JPETSTORE_DB_USER'])" `
-            -v ON_ERROR_STOP=1 -c 'SELECT 1' *> $null
+            -v ON_ERROR_STOP=1 -c $schemaQuery 2>&1)
+        # libpq reports startup failures as text. Keep unrecognized failures separate from authentication.
         if ($LASTEXITCODE -ne 0) {
-            throw [LocalRunException]::new('PostgreSQL 연결 또는 인증 검사에 실패했습니다. DB 이름·계정·비밀번호, 접속 허용 설정과 TLS 설정을 확인하세요.')
+            $diagnostic = $probeOutput -join "`n"
+            if ($diagnostic -match 'password authentication failed|authentication failed for user|no pg_hba\.conf entry|pg_hba\.conf rejects connection|인증 실패|인증에 실패|pg_hba\.conf.+(항목|거부)') {
+                throw [LocalRunException]::new('PostgreSQL 인증 또는 접속 권한 확인에 실패했습니다. .env의 DB 계정·비밀번호와 서버의 접속 허용 규칙을 확인하세요.')
+            }
+            if ($diagnostic -match 'Connection refused|timeout expired|could not connect to server|server closed the connection unexpectedly') {
+                throw [LocalRunException]::new('PostgreSQL 서버에 접속할 수 없습니다. 서버 상태와 .env의 호스트·포트를 확인하세요.')
+            }
+            throw [LocalRunException]::new('PostgreSQL 연결 또는 스키마 조회를 완료하지 못했습니다. DB 이름, TLS·계정 설정과 서버 로그를 확인하세요.')
         }
     } finally {
         foreach ($name in $saved.Keys) {
             [Environment]::SetEnvironmentVariable($name, $saved[$name], 'Process')
         }
     }
-    Write-Host '  PostgreSQL 연결 및 SELECT 1을 확인했습니다.'
+    $schemaResult = @($probeOutput | Where-Object { $_ -is [string] -and $_ -cmatch '^schema-check:[a-z_,]*$' })
+    if ($schemaResult.Count -ne 1) {
+        throw [LocalRunException]::new('PostgreSQL 스키마 점검 결과를 확인할 수 없습니다. psql 설치 상태를 확인하세요.')
+    }
+
+    $missing = $schemaResult[0].Substring('schema-check:'.Length)
+    if ($missing -eq '') {
+        Write-Host '  PostgreSQL 연결 및 필수 테이블 14개를 확인했습니다.'
+        return
+    }
+
+    $guidance = if ($missing -eq 'adopt_care_profile') {
+        '대상 DB와 검색 경로에서 product가 확인되고 adopt_care_profile이 실제로 없다면 src/main/resources/database/jpetstore-postgresql-adopt-care-profile.sql만 수동 적용하세요.'
+    } else {
+        '기본 테이블 정의는 src/main/resources/database/jpetstore-postgresql-schema.sql에 있습니다. 새 빈 DB는 가이드의 초기화 순서를 따르세요. 기존 DB는 검색 경로와 권한부터 확인하고, 실제 누락이면 백업 후 DB 담당자가 누락 객체와 의존성을 검토해 승인한 복구 SQL만 적용하세요.'
+    }
+    if ($missing -ne 'adopt_care_profile' -and ($missing -split ',') -contains 'adopt_care_profile') {
+        $guidance += ' 기본 스키마와 카탈로그가 준비된 뒤 src/main/resources/database/jpetstore-postgresql-adopt-care-profile.sql을 적용하세요.'
+    }
+    $missingTables = ($missing -split ',') -join ', '
+    throw [LocalRunException]::new("PostgreSQL 필수 테이블 누락 또는 검색 경로에서 확인 불가 ($missingTables).`n$guidance`n적용 명령과 복구 절차는 docs/POSTGRESQL_SETUP.md를 확인하세요.")
 }
 
 function Assert-PortAvailable {
@@ -189,8 +234,8 @@ try {
         [Environment]::SetEnvironmentVariable($name, $settings[$name], 'Process')
     }
 
-    Write-Host '[2/5] PostgreSQL 연결 확인'
-    Test-DatabaseConnection -Endpoint $endpoint -Settings $settings
+    Write-Host '[2/5] PostgreSQL 연결 및 필수 스키마 확인'
+    Assert-DatabaseSchema -Endpoint $endpoint -Settings $settings
 
     Write-Host "[3/5] $httpPort 포트 확인"
     Assert-PortAvailable -Port $httpPort
