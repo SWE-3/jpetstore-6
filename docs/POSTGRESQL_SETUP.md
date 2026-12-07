@@ -26,12 +26,14 @@ $env:PGUSER = '<초기화 계정>'
 psql -X -c 'SELECT current_database(), current_user, current_schema(), version()'
 ```
 
-새 빈 DB에서 스키마를 한 번 만들고 성공한 다음 초기 데이터를 별도로 적용한다. 두 파일은 각각 트랜잭션으로 실행되며 `ON_ERROR_STOP`은 오류가 발생하면 스크립트 실행을 중단한다.
+새 빈 DB에서 기본 스키마, 개발용 시드, FR-02 사육 조건 스키마 순으로 적용한다. 각 파일은 트랜잭션으로 실행되며 `ON_ERROR_STOP`은 오류가 발생하면 해당 파일의 실행을 중단한다. 각 단계가 성공한 뒤 다음 명령을 실행한다.
 
 ```powershell
 psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-schema.sql
 # 첫 명령이 성공한 뒤 실행
 psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-dataload.sql
+# 카탈로그 준비가 끝난 뒤 실행
+psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-adopt-care-profile.sql
 ```
 
 기존 테이블이 있으면 스키마 생성이 실패하고 해당 트랜잭션이 롤백된다. 개발용 시드는 동일 PK를 건너뛰며 기존 가격·재고·주문 번호를 덮어쓰지 않는다. 시드에는 기존 데모 로그인 계정이 포함되어 있으므로 로컬 개발 및 격리 테스트에만 사용한다. 실제 회원·주문 데이터나 별도 환경의 팀 데이터 이관은 백업, ID 충돌 및 주문 번호 검토가 필요한 별도 작업이다.
@@ -56,7 +58,7 @@ psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-a
 
 `adopt_care_profile`은 동물 PRODUCTID당 현재 프로필 한 행만 보관한다. 동물 ID는 기존 PRODUCT를 참조한다. 비활성이거나 승인 시각, 출처 ID·버전, 근거 요약, 주의사항, 판정 값이 누락된 행은 추천 대상에서 제외된다. `conditions_supported`는 검토된 필수 조건을 현재 판정기에서 모두 확인할 수 있을 때만 활성화한다. 치수의 NULL은 검토 결과 해당 축에 적용할 최소 기준이 없음을 뜻한다. 실제 동물의 기준, 출처 승인·변경 절차, 개정 이력과 증빙의 관리 방식은 팀 합의 후 확정한다.
 
-코드 pull, WAR 재빌드, 서버 재시작은 이 SQL을 자동 적용하지 않는다. 각 팀원은 앱이 실제 사용하는 DB에 스키마를 한 번 적용해야 한다. 생활 조건 저장 후 추천 화면에서 `relation "adopt_care_profile" does not exist` 오류가 나면 같은 DB·계정으로 `SELECT to_regclass('public.adopt_care_profile');`을 실행해 확인한다. 결과가 NULL이면 위 스키마 파일을 적용하고, 이미 테이블이 있으면 다시 생성하거나 삭제하지 않는다. 빈 테이블 적용 후 승인된 사육 조건이 없으면 추천 없음 안내가 표시되는 것이 정상이다. 테스트용 fixture를 일반 개발 DB에 넣어 추천을 강제로 활성화하지 않는다.
+코드 pull, WAR 재빌드, 서버 재시작은 이 SQL을 자동 적용하지 않는다. 각 팀원은 앱이 실제 사용하는 DB에 스키마를 한 번 적용해야 한다. 같은 DB·계정으로 `SHOW search_path;`와 `SELECT to_regclass('product'), to_regclass('adopt_care_profile');`을 실행하면 Mapper가 이름으로 찾을 수 있는 객체를 확인할 수 있다. 누락이 확인되면 [필수 테이블 누락 복구](#필수-테이블-누락-복구) 절차를 따른다. 빈 테이블 적용 후 승인된 사육 조건이 없으면 추천 없음 안내가 표시되는 것이 정상이다. 테스트용 fixture를 일반 개발 DB에 넣어 추천을 강제로 활성화하지 않는다.
 
 격리 PostgreSQL에서 화면 통합 테스트를 실행할 때만 위 파일 적용 뒤 아래 테스트 전용 SQL을 한 번 적용한다. 합성 데이터이며 WAR와 기본 시드에 포함되지 않는다. 일반 개발 DB와 운영 DB에는 적용하지 않는다.
 
@@ -83,10 +85,20 @@ if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
 다른 디렉터리에서도 호출 연산자와 따옴표로 감싼 스크립트 경로를 사용할 수 있습니다. 예를 들어 `& 'C:\개발 작업\jpetstore-6\run-local.ps1'`처럼 실행합니다. 스크립트는 자신의 위치에서 `.env`를 읽으며 빈 줄과 주석을 건너뜁니다. 작은따옴표 또는 큰따옴표 안의 달러 기호와 공백을 보존합니다. 인용된 값에서 `\\`와 사용 중인 따옴표 앞의 역슬래시는 이스케이프로 처리합니다.
 
 - **환경변수 오류** — 루트의 `.env`에 세 필수 값을 입력하고 짝이 맞는 따옴표를 사용합니다. 비밀번호를 콘솔이나 이슈에 붙여 넣지 않습니다.
-- **DB 연결 오류** — PostgreSQL 서비스나 컨테이너와 JDBC 호스트·포트를 확인합니다. TCP는 연결되지만 인증이 실패하면 DB 이름, 계정, 비밀번호 및 PostgreSQL 접속 허용과 TLS 설정을 확인합니다. `psql`이 있으면 일반 JDBC URL에서 읽기 전용 `SELECT 1`을 실행합니다. `psql`이 없거나 JDBC 전용 옵션을 동일하게 재현할 수 없으면 TCP 결과를 표시합니다. 스크립트는 DB를 생성하거나 초기화하지 않습니다.
+- **DB 연결 및 인증 오류** — 서버에 접속할 수 없으면 PostgreSQL 서비스나 컨테이너와 JDBC 호스트·포트를 확인합니다. 인증 또는 접속 권한 오류가 표시되면 `.env`의 계정·비밀번호와 서버의 접속 허용 규칙을 확인합니다. 그 외 연결 실패는 DB 이름과 TLS 설정도 확인합니다.
+- **필수 테이블 점검** — `psql.exe`를 PATH에 추가하거나 Windows PostgreSQL 기본 설치 경로에 설치합니다. 자동 실행은 JDBC URL에 옵션이 없거나 `sslmode` 단독 옵션이 있는 경우를 지원합니다. 앱 계정의 검색 경로에서 기본 테이블 13개와 `adopt_care_profile`을 읽기 전용으로 확인한 뒤 Maven을 실행합니다. 테이블 존재 여부를 확인하며 컬럼, 데이터, 테이블별 권한은 별도로 확인합니다. JDBC 설정을 재현할 수 없는 환경에서는 같은 DB·계정·검색 경로를 JDBC 클라이언트에서 사용해 스크립트의 `schemaQuery`를 실행하고, 결과가 `schema-check:`이면 아래 수동 실행 절차를 따릅니다.
 - **포트 충돌** — 표시된 PID와 프로세스를 확인합니다. 해당 앱의 콘솔에서 Ctrl+C 또는 서비스 관리 도구로 정상 종료한 뒤 재실행합니다.
 - **빌드 또는 서버 오류** — 프로젝트 Maven Wrapper는 빌드와 테스트가 성공한 뒤에만 Tomcat을 실행합니다. 시작 로그를 확인하고 `http://localhost:8080/jpetstore/`에 접속합니다. 실행 창에서 Ctrl+C로 종료합니다.
 - **실행 정책** — 조직 정책이 허용한다면 해당 프로세스에만 적용되는 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\run-local.ps1"` 명령을 사용할 수 있습니다. 그룹 정책으로 제한되는 환경에서는 관리자에게 확인하거나 아래 수동 명령을 사용합니다.
+
+#### 필수 테이블 누락 복구
+
+1. 먼저 `.env`가 프로젝트 DB를 가리키는지 확인합니다. 같은 앱 계정으로 `SHOW search_path;`를 실행하고, `psql`의 `\dt *.*`로 대상 테이블이 다른 스키마에 이미 있는지 확인합니다. 테이블이 있으면 DB 담당자와 앱 계정의 검색 경로, 대상 스키마의 `USAGE` 권한, 테이블 권한을 확인합니다.
+2. `adopt_care_profile`만 실제로 없고 `product`가 준비되어 있으면 [FR-02 사육 조건 스키마 적용](#fr-02-사육-조건-스키마-적용)의 SQL 파일만 실행합니다. 적용 계정의 생성 대상과 앱 계정의 검색 경로가 같은 스키마를 가리키는지 확인합니다.
+3. 새 빈 프로젝트 DB임을 확인했다면 [데이터베이스 생성 및 초기화](#데이터베이스-생성-및-초기화)의 순서대로 기본 스키마, 개발용 시드, 사육 조건 스키마를 수동 적용합니다.
+4. 기존 DB의 기본 테이블이 실제로 누락됐다면 전체 초기화 파일을 다시 실행하지 않습니다. 저장소에는 부분 복구용 SQL이 없습니다. DB 담당자가 백업을 확보하고 `jpetstore-postgresql-schema.sql`의 누락 테이블 정의, FK·인덱스, 원래 데이터 및 주문 번호 복원 필요성을 확인한 뒤, 검토한 복구 SQL을 격리 DB에서 검증하고 적용합니다.
+
+자동 실행 스크립트는 위 SQL을 적용하거나 시드를 적재하지 않습니다.
 
 ### PowerShell, Maven과 로컬 Tomcat
 
