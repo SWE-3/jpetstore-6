@@ -85,6 +85,52 @@ public class SupplyEstimateService {
         ? Optional.of(new Estimate(revision, animalProductId, lines)) : Optional.empty();
   }
 
+  /** Quotes one unit of each required item plus explicit user additions; no husbandry quantity is inferred. */
+  public Optional<Estimate> quoteUnitPrices(HttpSession session, UUID revision, String animalProductId,
+      Set<String> ownedIds, Map<String, Integer> additionalQuantities) {
+    if (ownedIds == null || additionalQuantities == null) {
+      return Optional.empty();
+    }
+    Set<String> owned = new HashSet<>(ownedIds);
+    Map<String, Integer> additions = new HashMap<>(additionalQuantities);
+    Optional<Estimate> estimate = estimate(session, revision, animalProductId, owned);
+    if (!estimate.isPresent()) {
+      return Optional.empty();
+    }
+    List<Line> required = new ArrayList<>();
+    Set<String> allowed = new HashSet<>();
+    Map<String, Integer> needsByItem = new HashMap<>();
+    for (Line line : estimate.get().lines) {
+      if (line.supply.necessity == Necessity.REQUIRED) {
+        required.add(line);
+        allowed.add(line.supply.id);
+        if (!line.owned && line.item != null) {
+          needsByItem.merge(line.item.itemId, 1, Integer::sum);
+        }
+      }
+    }
+    if (required.isEmpty() || !allowed.containsAll(owned) || !allowed.containsAll(additions.keySet())) {
+      return Optional.empty();
+    }
+    for (Map.Entry<String, Integer> addition : additions.entrySet()) {
+      Integer quantity = addition.getValue();
+      if (quantity == null || quantity < 0 || quantity == Integer.MAX_VALUE
+          || owned.contains(addition.getKey()) && quantity > 0) {
+        return Optional.empty();
+      }
+    }
+
+    List<Line> lines = new ArrayList<>();
+    for (Line line : required) {
+      boolean duplicate = line.item != null && needsByItem.getOrDefault(line.item.itemId, 0) > 1;
+      int quantity = 1 + additions.getOrDefault(line.supply.id, 0);
+      lines.add(new Line(line.supply, line.item, line.owned, duplicate, quantity));
+    }
+    AdoptionFlow current = currentFlow(session);
+    return current != null && current.matchesSelection(revision, animalProductId)
+        ? Optional.of(new Estimate(revision, animalProductId, lines)) : Optional.empty();
+  }
+
   private List<Line> quoteLines(Map<String, Supply> approved, Set<String> owned) {
     Map<String, Optional<SupplyCatalogItem>> snapshots = new HashMap<>();
     Map<String, SupplyCatalogItem> verified = new HashMap<>();
@@ -152,20 +198,69 @@ public class SupplyEstimateService {
     public final MappingState mappingState;
     public final StockState stockState;
     public final CostState costState;
+    public final BigDecimal unitPrice;
     public final BigDecimal estimatedAmount;
 
     private Line(Supply supply, SupplyCatalogItem item, boolean owned, boolean duplicateItem) {
+      this(supply, item, owned, duplicateItem, supply.baseQuantity);
+    }
+
+    private Line(Supply supply, SupplyCatalogItem item, boolean owned, boolean duplicateItem, Integer quantity) {
       this.supply = supply;
       this.item = item;
       this.owned = owned;
-      this.purchaseQuantity = owned ? Integer.valueOf(0)
-          : supply.baseQuantity != null && supply.baseQuantity > 0 ? supply.baseQuantity : null;
+      this.purchaseQuantity = owned ? Integer.valueOf(0) : quantity != null && quantity > 0 ? quantity : null;
       this.mappingState = item != null ? MappingState.VERIFIED
           : supply.mapping == null ? MappingState.UNMAPPED : MappingState.INVALID;
       this.stockState = stock(item, purchaseQuantity);
-      this.costState = cost(supply, item, owned, duplicateItem);
+      this.costState = cost(quantity, item, owned, duplicateItem);
+      this.unitPrice = item != null && item.listPrice != null && item.listPrice.signum() >= 0 ? item.listPrice : null;
       this.estimatedAmount = costState == CostState.CALCULATED
           ? item.listPrice.multiply(BigDecimal.valueOf(purchaseQuantity)) : null;
+    }
+
+    public String getSupplyId() {
+      return supply.id;
+    }
+
+    public String getSupplyName() {
+      return supply.name;
+    }
+
+    public String getSpecification() {
+      return supply.specification;
+    }
+
+    public String getItemId() {
+      return item == null ? null : item.itemId;
+    }
+
+    public boolean isOwned() {
+      return owned;
+    }
+
+    public BigDecimal getUnitPrice() {
+      return unitPrice;
+    }
+
+    public Integer getPurchaseQuantity() {
+      return purchaseQuantity;
+    }
+
+    public BigDecimal getEstimatedAmount() {
+      return estimatedAmount;
+    }
+
+    public MappingState getMappingState() {
+      return mappingState;
+    }
+
+    public StockState getStockState() {
+      return stockState;
+    }
+
+    public CostState getCostState() {
+      return costState;
     }
   }
 
@@ -175,12 +270,14 @@ public class SupplyEstimateService {
     public final List<Line> lines;
     public final BigDecimal calculatedRequiredSubtotal;
     public final BigDecimal completeTotal;
+    public final List<String> unpricedSupplyIds;
 
     private Estimate(UUID revision, String animalProductId, List<Line> lines) {
       this.flowRevision = revision;
       this.animalProductId = animalProductId;
       this.lines = Collections.unmodifiableList(lines);
       BigDecimal subtotal = null;
+      List<String> unpriced = new ArrayList<>();
       boolean complete = true;
       for (Line line : lines) {
         if (line.owned) {
@@ -190,10 +287,28 @@ public class SupplyEstimateService {
           subtotal = subtotal == null ? line.estimatedAmount : subtotal.add(line.estimatedAmount);
         } else {
           complete = false;
+          unpriced.add(line.supply.id);
         }
       }
       this.calculatedRequiredSubtotal = subtotal;
       this.completeTotal = complete ? (subtotal == null ? BigDecimal.ZERO : subtotal) : null;
+      this.unpricedSupplyIds = Collections.unmodifiableList(unpriced);
+    }
+
+    public List<Line> getLines() {
+      return lines;
+    }
+
+    public BigDecimal getCalculatedRequiredSubtotal() {
+      return calculatedRequiredSubtotal;
+    }
+
+    public BigDecimal getCompleteTotal() {
+      return completeTotal;
+    }
+
+    public List<String> getUnpricedSupplyIds() {
+      return unpricedSupplyIds;
     }
   }
 
@@ -210,14 +325,14 @@ public class SupplyEstimateService {
     return item.inventoryQuantity < quantity ? StockState.INSUFFICIENT : StockState.AVAILABLE;
   }
 
-  private static CostState cost(Supply supply, SupplyCatalogItem item, boolean owned, boolean duplicateItem) {
+  private static CostState cost(Integer quantity, SupplyCatalogItem item, boolean owned, boolean duplicateItem) {
     if (owned) {
       return CostState.OWNED;
     }
-    if (supply.baseQuantity == null) {
+    if (quantity == null) {
       return CostState.QUANTITY_UNKNOWN;
     }
-    if (supply.baseQuantity <= 0) {
+    if (quantity <= 0) {
       return CostState.QUANTITY_INVALID;
     }
     if (item == null) {

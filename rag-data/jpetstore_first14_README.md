@@ -82,7 +82,7 @@ WHERE metadata @> jsonb_build_object(
 - 추천 목록은 `essential_supplies.json`의 `animal_supplies`에서 선택 동물의 연결만 사용합니다. 모든 연결은 `required=true`이며 수량 필드는 없습니다. `setup` 문서는 환경 설명도 포함하므로 그 문장의 모든 물건을 필수 구매품으로 자동 변환하지 않습니다.
 - `supply_id`는 준비물 종류의 식별자입니다. 실제 판매 상품 ID와 구분합니다. 원문 근거 또는 외부 출처 URL, 종 확인 조건을 함께 보존합니다.
 - 현재 목록은 검토 대기인 필수 후보입니다. `required=true`는 후보 분류이며 사육 전문가의 승인 완료를 뜻하지 않습니다. 이미 가진 적합한 용품은 새로 구매할 필요가 없습니다. 제외 2종에는 연결을 만들지 않았습니다.
-- 모든 `item_id`는 `null`, `price_status`는 `unpriced`입니다. 가격이 없다는 뜻이며 무료나 0원이라는 뜻이 아닙니다. 팀의 판매 용품 시드가 준비되면 유효한 ITEM과 연결하고 현재 DB 단가를 조회합니다. 수량이 없는 현 단계에서 총 구매액이나 기본 수량 1을 자동 생성하지 않습니다.
+- 모든 `item_id`는 `null`, `price_status`는 `unpriced`입니다. 가격이 없다는 뜻이며 무료나 0원이라는 뜻이 아닙니다. 팀의 판매 용품 시드가 준비되면 유효한 ITEM과 연결하고 현재 DB 단가를 조회합니다. 준비물 데이터에 양육 기준 수량을 임의로 추가하지 않습니다. 2026-12-07 사용자 지시에 따른 가격 표시는 필수 상품 단가를 한 번씩 합산하고 사용자가 추가한 개수의 단가를 더합니다. 연결 상품이나 가격이 없으면 완전한 총액을 만들지 않고 확인된 금액과 미산정 항목을 구분합니다. Java 연동은 docs/FR-06_SUPPLY_ESTIMATE_JAVA.md의 quoteUnitPrices 계약을 사용합니다.
 - 개의 산책 장비·잠자리와 고양이 이동장·모래 보완은 [RSPCA 준비 안내](https://www.rspca.org.uk/adviceandwelfare/pets/dogs/health/puppycare), [Cats Protection 준비 안내](https://www.cats.org.uk/help-and-advice/getting-a-cat/preparing-for-a-cat)를 참고했습니다. 페이지 내용 확인과 종·개체별 임상 승인은 별개입니다. 해외 안내의 법적 요건을 한국 요건으로 전용하지 않습니다.
 
 ### 추천 조건과 PR #11 연결

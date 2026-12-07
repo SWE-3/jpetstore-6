@@ -43,6 +43,7 @@ import org.mybatis.jpetstore.service.SupplyCartService.Code;
 import org.mybatis.jpetstore.service.SupplyCartService.Request;
 import org.mybatis.jpetstore.service.SupplyCartService.Selection;
 import org.mybatis.jpetstore.service.SupplyEstimateService;
+import org.mybatis.jpetstore.service.SupplyEstimateService.Estimate;
 import org.mybatis.spring.SqlSessionFactoryBean;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.mock.web.MockHttpSession;
@@ -82,6 +83,12 @@ class SupplyCatalogPostgresqlIT {
       AdoptionFlow flow = new AdoptionFlow(new LivingConditions()).withSelectedAnimal(animal);
       MockHttpSession webSession = new MockHttpSession();
       webSession.setAttribute(AdoptionFlow.SESSION_ATTRIBUTE, flow);
+      Estimate quote = estimates.quoteUnitPrices(webSession, flow.getRevision(), animal, Collections.emptySet(),
+          Collections.singletonMap(approved.id, 2)).get();
+      assertThat(quote.getLines().get(0).getUnitPrice()).isEqualByComparingTo(item.listPrice);
+      assertThat(quote.getLines().get(0).getPurchaseQuantity()).isEqualTo(3);
+      assertThat(quote.getCompleteTotal()).isEqualByComparingTo("49.50");
+      assertThat(webSession.getAttribute(Cart.SESSION_ATTRIBUTE)).isNull();
       Request request = new Request(UUID.randomUUID(), flow.getRevision(), animal,
           Collections.singletonList(new Selection(approved.id, item.itemId, BigDecimal.ONE, item.listPrice)));
       assertThat(supplyCart.add(webSession, request).code).isEqualTo(Code.ADDED);
