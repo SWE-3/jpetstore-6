@@ -1,6 +1,6 @@
 # FR-06 준비물 및 예상 비용의 Java 내부 연동
 
-PRD v1.1 FR-06과 TRD v0.2 §4.6에 따라 선택 동물의 승인 준비물과 현재 판매 ITEM을 대조한다. 준비물은 매핑이나 가격이 없어도 조회 결과에 남는다. 공개 Controller와 UI는 아직 연결되지 않았다. 승인 운영 공급자는 PostgresqlApprovedSupplies로 구현했으며 [승인 데이터 연결](APPROVED_ADOPTION_DATA.md)에 따라 검토 데이터를 준비한다.
+PRD v1.1 FR-06과 TRD v0.2 §4.6에 따라 선택 동물의 승인 준비물과 현재 판매 ITEM을 대조한다. 준비물은 매핑이나 가격이 없어도 조회 결과에 남는다. 승인 운영 공급자는 PostgresqlApprovedSupplies로 구현했으며 [승인 데이터 연결](APPROVED_ADOPTION_DATA.md)에 따라 검토 데이터를 준비한다.
 
 ## 데이터 담당자
 
@@ -21,7 +21,14 @@ PRD v1.1 FR-06과 TRD v0.2 §4.6에 따라 선택 동물의 승인 준비물과 
 - 매핑 누락·불일치와 가격 누락·음수는 계산하지 않는다. 서로 다른 미보유 필수 준비물이 같은 ITEM에 연결되면 기존 중복 규칙대로 두 행을 미산정 처리한다. 선택 품목이 같은 ITEM을 사용한다는 이유만으로 필수 상품 계산을 막지 않는다.
 - 가격·재고는 매 조회마다 다시 읽는다. 품절·판매 상태는 금액과 별도이며 단가 합계가 주문 가능성을 보장하지 않는다. 조회·추가 개수 입력·보유 체크는 Cart를 생성하거나 수정하지 않는다. 실제 Cart 추가는 사용자의 별도 명시적 요청으로 처리한다.
 
-프론트엔드는 반환 객체의 JavaBean 속성 `lines`, `completeTotal`, `calculatedRequiredSubtotal`, `unpricedSupplyIds`를 사용할 수 있다. 각 행은 `supplyId`, `supplyName`, `specification`, `itemId`, `owned`, `unitPrice`, `purchaseQuantity`, `estimatedAmount`, `mappingState`, `stockState`, `saleStatusCode`, `costState`를 제공한다. 공개 Controller·View·폼의 경로와 필드 연결은 프론트엔드 담당자와 협의해 적용하며 이번 변경에서 임의로 추가하지 않는다.
+프론트엔드는 반환 객체의 JavaBean 속성 `lines`, `completeTotal`, `calculatedRequiredSubtotal`, `unpricedSupplyIds`를 사용할 수 있다. 각 행은 `supplyId`, `supplyName`, `specification`, `itemId`, `owned`, `unitPrice`, `purchaseQuantity`, `estimatedAmount`, `mappingState`, `stockState`, `saleStatusCode`, `costState`를 제공한다.
+
+## 현재 MVC 화면 연결
+
+- 사진 화면의 준비물 확인 링크는 `GET /adopt/supplies`로 이어진다. 현재 세션의 선택과 추천 적격성을 확인한 뒤 `adopt/Supplies`에서 기본 예상 비용을 표시한다. FR-05 공개 화면이 연결되면 정식 화면 전환을 협의한다.
+- 같은 경로의 POST는 기존 `revision`과 `csrfToken`, 체크한 `ownedIds` 목록, `additionalQuantity.<준비물 ID>` 필드를 받는다. 동물 ID는 세션에서 읽고 금액은 서비스가 재산정한다. 검증된 값은 해당 응답에서 표시한다.
+- 잘못된 항목이나 수량은 HTTP 400과 재입력 안내를 표시하고 유효한 현재 선택에 한해 기본 예상 비용으로 복구한다. 세션 또는 선택이 유효하지 않으면 생활 조건이나 추천 화면으로 돌아간다.
+- 판매 상태는 기존 승인 정책을 조회한다. `DMI-` 시연 상품의 규격·가격·재고에는 시연용 표시를 붙인다. 승인 목록이 비어 있으면 비용 산정이 불가능하다고 안내한다.
 
 ## 기존 기준 수량 계산 및 FR-07 인계
 
