@@ -185,7 +185,7 @@ Java는 다섯 식별자 일치 확인 후 이미지를 디코딩해 형식(JPEG
   "depthCm": 60.0,
   "canWalk": true,
   "hasPets": false,
-  "approvedSourceVersions": { "care-knowledge-DOG-03": "2026-12-01" }
+  "approvedSourceVersions": { "FI-FW-01:first14:overview": "<content SHA-256 64자리>" }
 }
 ```
 
@@ -205,7 +205,7 @@ Java는 다섯 식별자 일치 확인 후 이미지를 디코딩해 형식(JPEG
       { "number": 14, "actions": ["..."] }
     ],
     "professionalChecks": ["예방접종 일정은 수의사와 확인하세요."],
-    "sourceVersions": { "care-knowledge-DOG-03": "2026-12-01" }
+    "sourceVersions": { "FI-FW-01:first14:overview": "<content SHA-256 64자리>" }
   }
 }
 ```
@@ -242,7 +242,7 @@ Java는 다섯 식별자 일치 확인 후 이미지를 디코딩해 형식(JPEG
 | 1 | 사진 전송 방식 | A안 확정, 지연 시 C안 전환 |
 | 2 | 인증 방식 | 1안으로 시작, 필요 시 2안(Java 전송 계층 수정) |
 | 3 | 제한값: `candidates` 최대 수, `reason`/`cautions` 길이, 사진·응답 바이트, 읽기 타임아웃(합성은 텍스트보다 길게) | 실측 후 확정. 임의 수치를 코드에 박지 않는다. |
-| 4 | 승인 근거 ID·버전 ↔ RAG 문서 ID 매핑(first14 `dataset_id`·`product_ids`) | 김현지·이윤호 |
+| 4 | ~~승인 근거 ID·버전 ↔ RAG 문서 ID 매핑~~ | 해결: §10 참고. 문서 ID = `demo_rag.document.id`, 버전 = `content_sha256` |
 | 5 | 종별 외형·시설 지시의 소유와 저장 위치 | 김현지·이윤호 |
 | 6 | 양육 계획 입력 확장(입양일·시간대·보유 용품·병원 확인 일정) | 필요 시 `v1` 호환 필드로 추가 |
 | 7 | 합성 이미지 보관·삭제와 외부 AI 서비스 전송 동의 문구 | 팀·프론트엔드 |
@@ -253,3 +253,31 @@ Java는 다섯 식별자 일치 확인 후 이미지를 디코딩해 형식(JPEG
 - Java는 `JPETSTORE_AI_*` 환경변수 4종이 없으면 AI 호출 없이 DB 결과만 사용한다. FastAPI 없이도 웹은 정상 동작한다.
 - FastAPI는 DB 연결 없이 실행되어야 하며 모델·RAG 키 등은 환경변수로만 받는다. 샘플 요청·응답은 계약 테스트용으로 공유한다(정상, 잘못된 참조, 지연, 근거 부족).
 - 계약을 변경하면 문서 버전을 올리고 Java 어댑터·계약 테스트를 함께 수정한다. 호환되지 않는 변경은 `/v2`로 올린다.
+
+## 10. 협의 항목 결정 요약
+
+Java 연동 협의 항목별 결정. 상세 규칙은 앞선 절 참고.
+
+| 관련 기능 | 협의 내용 | 결정 |
+| --- | --- | --- |
+| 공통 | FastAPI 서버 | 로컬 `http://localhost:8000`, 실행 `uvicorn app.main:app --port 8000`, Java 설정 `JPETSTORE_AI_BASE_URL`. 서비스 모드 `AI_SERVICE_MODE`(`disabled` 기본, `stub`)는 `fastapi/README.md` 참고 |
+| 공통 | 엔드포인트 | `GET /health`, `POST /v1/recommendations/explain`, `POST /v1/composites`, `POST /v1/care-plans/generate` |
+| 공통 | 인증 방식 | 초기 인증 없음, 내부망 격리 전제(외부 포트 비공개). 필요 시 `Authorization: Bearer` 추가(Java 전송 계층 수정 필요) |
+| FR-02 | 추천 설명 API | §3. 후보 판정은 Java, 설명·주의사항 생성은 FastAPI |
+| FR-04 | 사진 합성 API | §4.2. 식별자 5종 + 원본 사진 base64 JSON |
+| FR-04 | 합성 결과 | §4.3. 식별자 에코 + 결과 이미지 base64, 동기 수신 |
+| FR-04 | 작업 상태 | FastAPI 상태 미보관. `READY`→`RUNNING`→`SUCCEEDED`/`FAILED`는 Java 관리, 상태 조회 API 없음. 모델 지연 시 비동기 폴링 API 별도 협의 |
+| FR-05 | 양육 계획 API | §5. `preparation`, `days`(1~14), `professionalChecks`, `sourceVersions` |
+| FR-05 | RAG 근거 정보 | 요청 `approvedSourceVersions` = `{문서ID: content SHA-256}`(`demo_rag.document` 기준), 응답 `plan.sourceVersions`는 그 부분집합 |
+| 공통 | 처리 방식 | 동기 HTTP |
+| 공통 | 예외 처리 | §2.1 오류 본문·코드. 자동 재시도 없음, 사용자 재시도 시 Java가 새 `requestId` 발급 |
+
+### 잠정 수치(실측 후 조정)
+
+`AiHttpTransport`는 읽기 타임아웃을 요청 종류와 무관하게 하나만 사용.
+
+| 환경변수 | 잠정값 |
+| --- | --- |
+| `JPETSTORE_AI_CONNECT_TIMEOUT_MS` | 3000 |
+| `JPETSTORE_AI_READ_TIMEOUT_MS` | 60000 (합성 기준, 설명·계획은 더 짧음) |
+| `JPETSTORE_AI_MAX_RESPONSE_BYTES` | 합성 이미지 한도의 4/3배 이상(base64 오버헤드), 이미지 한도는 FR-03 기준 |
