@@ -35,7 +35,7 @@
 ## 이윤호 · 데이터
 
 - 실제 사육 조건은 `adopt_care_profile`의 승인 조건을 충족해야 후보에 반영된다. 양육 지식은 `ApprovedCarePlanSources`에 별도로 연결한다. first14 RAG 자료의 종과 일차, 문서 메타데이터를 승인된 근거 ID·버전에 어떻게 매핑할지 AI 담당자와 합의한다.
-- 승인 준비물은 동물 PRODUCTID, 준비물 ID, 승인·출처 정보, 필수/선택, 기준 수량, 판매 PRODUCTID·ITEMID 매핑을 공급한다. 수량을 관리하지 않는 데이터 문서와 기준 수량을 요구하는 PRD·TRD 사이의 차이를 해결해야 한다.
+- 승인 준비물은 동물 PRODUCTID, 준비물 ID, 승인·출처 정보, 필수/선택, 판매 PRODUCTID·ITEMID 매핑을 공급한다. 사용자 지시의 필수 상품 단가 합계와 추가 개수 계산은 `quoteUnitPrices`를 사용하며 양육 기준 수량이 없어도 된다. 기존 기준 수량 기반 `estimate`는 별도로 유지한다. 표시 수량을 사육에 필요한 권장 수량으로 해석하지 않는다.
 - 판매 상태 코드의 의미, 기준 상품 선정, 복수 매핑과 중복 ITEM, 보유 수량 및 재고 부족 표시 정책을 합의한다. 미확정 수량이나 가격은 미확정 상태를 유지한다. 통합 테스트에 사용하는 판매 코드와 준비물은 격리 fixture다.
 
 ## 신혁관 · Java 백엔드
@@ -45,6 +45,16 @@
 3. 실제 승인 데이터와 AI가 연결된 환경에서 오류 복구·타임아웃·재전송·사진 삭제·브라우저·주문까지 다시 검증한다. 다중 인스턴스에서의 세션, 이미지 및 멱등 키 보존과 세션을 넘는 주문 재고 경합 정책은 별도 운영 검증이 필요하다.
 
 ## 통합 검증 재실행
+
+### 2026-12-07 단가·총액 작업 우선순위
+
+1. 데이터 담당자: `care_eligibility_drafts.json`의 26종 초안 중 검토된 조건부터 승인하고 `adopt_care_profile`에 적용할 데이터 SQL을 공급한다. 현재 저장소 초안은 승인 0건이며 코드가 값을 추정해 활성화하지 않는다.
+2. Java 백엔드: 필수 상품 단가 한 번 + 사용자 추가 개수의 단가, 보유품 제외, 미산정 행과 부분 합계·완전 총액을 반환하는 `quoteUnitPrices`를 구현했다. 기존 수량 기반 계산과 Cart 변경 경로는 유지한다.
+3. 데이터 담당자: 필수 용품 후보 35종류·동물별 연결 184건의 적합성·근거를 승인하고 판매 PRODUCTID·ITEMID와 연결한다. 현재 후보의 ITEM 매핑은 모두 비어 있으며 승인 공급자도 아직 없다. 이 상태에서 무료나 예상 가격을 만들지 않는다.
+4. 프론트엔드와 백엔드: FR-06 인계 문서의 JavaBean 속성으로 상품 단가·추가 개수·행 금액을 표시하고 맨 아래 `completeTotal`을 총액으로 연결한다. 총액이 미확정이면 `calculatedRequiredSubtotal`과 `unpricedSupplyIds`를 표시한다. 공개 경로·폼·CSRF와 오류 표시 계약을 합의한 뒤 연결한다.
+5. 데이터·Java 담당자: ITEM 판매 코드의 의미를 합의해 `ItemSalePolicy`를 공급한다. 판매 상태가 미확정인 경우 Cart 추가를 허용하지 않는 현재 동작을 유지한다. AI 담당자는 양육 문서와 승인된 근거 ID·버전의 연결을 별도로 공급한다.
+
+FR-06은 운영 데이터·공개 화면 연결이 남아 있어 부분 구현으로 유지한다. P0 Java 진행률은 기존 7.5/10(75%)이며 이 계산 보강만으로 완료 점수를 올리지 않는다.
 
 [PostgreSQL 가이드](POSTGRESQL_SETUP.md)에 따라 새 격리 DB에 기본 스키마·시드·사육 조건 스키마와 `src/test/resources/database/adopt-care-profile-fixture.sql`을 적용한다. 격리 DB 전용 환경변수와 함께 `JPETSTORE_P0_DISPOSABLE_DB=true`를 설정하고 `mvn verify -Ptomcat9`를 실행한다. `-Dit.test=AdoptionFlowPostgresqlIT,SupplyCatalogPostgresqlIT`로 PostgreSQL 통합 사례만 선택할 수 있다.
 

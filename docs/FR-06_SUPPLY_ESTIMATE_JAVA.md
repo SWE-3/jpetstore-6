@@ -6,9 +6,24 @@ PRD v1.1 FR-06과 TRD v0.2 §4.6에 따라 선택 동물의 승인 준비물과 
 
 `ApprovedSupplies.findForAnimal`은 PRODUCTID 및 검증된 생활 조건에 적용 가능한 승인 준비물을 제공하는 내부 계약이다. 항목에는 준비물 ID·이름·규격, 동물 PRODUCTID, 승인 여부·출처 ID·버전이 필요하다. 필수·선택·미정 상태와 양의 정수 기준 수량은 승인된 값이 있는 경우에만 제공한다. 기준 판매 ITEM 매핑은 준비물 ID에서 판매 PRODUCTID와 ITEMID의 쌍으로 전달한다. 임의의 대체 상품을 고르지 않는다.
 
-최신 `essential_supplies.json`은 검토 대기, ITEM 미매핑, 미산정 가격 상태다. README의 필수만 추천·추천 수량 미관리 방침과 PRD·TRD의 기준 수량·예상 비용 요구가 함께 남아 있다. 운영 승인·출처, 선택 품목의 비용 포함 범위, 기준 수량과 복수 상품·중복 ITEM 규칙은 팀에서 확정한다. 공급자 없는 운영 시작은 허용하되 추정 금액은 반환하지 않는다.
+최신 `essential_supplies.json`은 검토 대기, ITEM 미매핑, 미산정 가격 상태다. 2026-12-07 사용자 지시에 따라 준비물 표시는 필수 상품의 단가를 한 번씩 합산하고, 사용자가 추가한 개수만큼 단가를 더한다. 사육에 필요한 기준 수량을 추정하거나 원본 데이터에 추가하지 않는다. 운영 승인·출처와 복수 상품·중복 ITEM 규칙은 팀에서 확정한다. 공급자 없는 운영 시작은 허용하되 추정 금액은 반환하지 않는다.
 
-## 프론트엔드·FR-07 인계
+## 단가와 하단 합계 계산 (2026-12-07 사용자 지시)
+
+`quoteUnitPrices(session, revision, animalProductId, ownedIds, additionalQuantities)`는 현재 세션의 선택 동물·추천 적격성·승인된 준비물 관계를 재검증하고 현재 DB 단가로 계산한다. 기존 `estimate`와 장바구니 계약은 유지한다. 이 절의 계산은 양육 기준 수량과 별개인 상품 가격 표시 방식이다.
+
+- 승인된 `REQUIRED` 준비물만 반환한다. `OPTIONAL`, `UNDECIDED`, 미승인·다른 동물의 항목은 표시·합계 대상이 아니다.
+- 미보유 필수 상품의 표시 수량은 `1 + 추가 개수`다. 추가 개수를 보내지 않거나 0을 보내면 기본 단가만 합산한다. 추가 개수는 현재 동물의 필수 준비물 ID별 0 이상의 정수이며, 결과가 int 범위를 넘으면 거부한다. 음수·null·다른 동물·선택 품목 ID도 거부한다.
+- 보유 항목은 표시 수량 0으로 합계에서 제외한다. 보유 체크와 양수 추가 개수를 함께 제출하면 모순된 입력으로 거부한다. 추가 구매가 필요하면 보유 체크를 해제한 뒤 추가 개수를 선택한다.
+- 각 행의 `unitPrice`는 확인된 ITEM의 현재 DB 단가다. `purchaseQuantity`는 표시 수량, `estimatedAmount`는 단가 × 표시 수량이다. 데이터의 `baseQuantity`는 이 메서드에서 사용하지 않는다.
+- `completeTotal != null`이면 화면 하단에 **총액**으로 표시한다. `completeTotal == null`이면 총액을 0으로 대체하지 않고 **미산정 항목 있음**을 표시한다. `calculatedRequiredSubtotal`이 있으면 **확인된 금액 합계**로 따로 표시하고, `unpricedSupplyIds`의 미산정 행을 함께 안내한다. 모든 항목이 미산정이면 부분 합계도 null이다.
+- 모든 승인 필수 항목을 보유한 경우 총액은 0이다. 승인 공급자·목록 자체가 없거나 세션·선택·입력이 유효하지 않으면 `Optional.empty`이며, 무료나 빈 구매 목록이라는 뜻이 아니다.
+- 매핑 누락·불일치와 가격 누락·음수는 계산하지 않는다. 서로 다른 미보유 필수 준비물이 같은 ITEM에 연결되면 기존 중복 규칙대로 두 행을 미산정 처리한다. 선택 품목이 같은 ITEM을 사용한다는 이유만으로 필수 상품 계산을 막지 않는다.
+- 가격·재고는 매 조회마다 다시 읽는다. 품절·판매 상태는 금액과 별도이며 단가 합계가 주문 가능성을 보장하지 않는다. 조회·추가 개수 입력·보유 체크는 Cart를 생성하거나 수정하지 않는다. 실제 Cart 추가는 사용자의 별도 명시적 요청으로 처리한다.
+
+프론트엔드는 반환 객체의 JavaBean 속성 `lines`, `completeTotal`, `calculatedRequiredSubtotal`, `unpricedSupplyIds`를 사용할 수 있다. 각 행은 `supplyId`, `supplyName`, `specification`, `itemId`, `owned`, `unitPrice`, `purchaseQuantity`, `estimatedAmount`, `mappingState`, `stockState`, `costState`를 제공한다. 공개 Controller·View·폼의 경로와 필드 연결은 프론트엔드 담당자와 협의해 적용하며 이번 변경에서 임의로 추가하지 않는다.
+
+## 기존 기준 수량 계산 및 FR-07 인계
 
 - 향후 Controller가 현재 HttpSession·CSRF 및 기존 MVC 계약을 검증한 후 `SupplyEstimateService.estimate`에 흐름 리비전, 선택 PRODUCTID, 보유 준비물 ID 집합을 넘긴다. 보유 체크는 해당 규격·수량 필요를 이미 충족했다는 표시다. 부분 보유 수량과 가격 입력은 받지 않는다. 상태를 서버 세션이나 Cart에 저장하지 않고 조회 시 다시 산정한다.
 - 결과에는 준비물, 검증된 ITEM 정보, 구매 필요 수량, 매핑·재고·비용 상태가 있다. 매핑이 비었거나 잘못되면 연결 가능 ITEM은 반환하지 않는다. 재고가 없으면 부족·품절 상태를 구분한다. ITEM의 원래 판매 상태 코드를 전달하고 코드별 해석과 품목 제외 정책은 합의 후 적용한다.
