@@ -66,6 +66,25 @@ class SupplyCartServiceTest {
   private SupplyEstimateService estimates;
   private SupplyCartService service;
 
+  @Test
+  void anUnconfirmedDatabaseSaleCodeDoesNotBecomeAConfirmedSalesBan() {
+    ItemSalePolicy unconfirmed = new ItemSalePolicy() {
+      @Override
+      public boolean canSell(String code) {
+        return false;
+      }
+
+      @Override
+      public Status statusOf(String code) {
+        return Status.UNCONFIRMED;
+      }
+    };
+    SupplyCartService guarded = new SupplyCartService(estimates, items, Optional.of(unconfirmed));
+    assertThat(guarded.add(session, request(line("one", "ITEM1", "1", "10"))).code)
+        .isEqualTo(Code.SALE_POLICY_UNCONFIRMED);
+    assertThat(cart()).isNull();
+  }
+
   @BeforeEach
   void setUp() {
     session.setAttribute(AdoptionFlow.SESSION_ATTRIBUTE, flow);

@@ -19,4 +19,12 @@ package org.mybatis.jpetstore.service;
 public interface ItemSalePolicy {
 
   boolean canSell(String statusCode);
+
+  default Status statusOf(String statusCode) {
+    return canSell(statusCode) ? Status.SELLABLE : Status.NOT_FOR_SALE;
+  }
+
+  enum Status {
+    UNCONFIRMED, SELLABLE, NOT_FOR_SALE
+  }
 }

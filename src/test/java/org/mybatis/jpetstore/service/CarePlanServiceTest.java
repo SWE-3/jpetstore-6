@@ -25,6 +25,7 @@ import java.math.BigDecimal;
 import java.net.SocketTimeoutException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -65,6 +66,27 @@ class CarePlanServiceTest {
   private final RecommendationService recommendations = mock(RecommendationService.class);
   private final ApprovedCarePlanSources sources = productId -> APPROVED;
   private CarePlanService service;
+
+  @Test
+  void withdrawnOrReplacedApprovalCannotPublishOrKeepAnOldPlan() {
+    Map<String, String> current = new HashMap<>(APPROVED);
+    service = new CarePlanService(conditionsService, recommendations, Optional.of(productId -> current));
+    Request first = start().get();
+    current.clear();
+    assertThat(service.complete(session, response(first, plan(days(), APPROVED)))).isFalse();
+    assertThat(status().failure).isEqualTo(Failure.UNAVAILABLE);
+    current.putAll(APPROVED);
+    Request retry = service.retry(session, first.requestId).get();
+    assertThat(service.complete(session, response(retry, plan(days(), APPROVED)))).isTrue();
+    assertThat(service.find(session, UUID.randomUUID(), ANIMAL)).isEmpty();
+    assertThat(service.find(session, flow().getRevision(), "OTHER")).isEmpty();
+    assertThat(status().state).isEqualTo(State.SUCCEEDED);
+    current.put("source-fixture", "v2");
+    assertThat(status().state).isEqualTo(State.FAILED);
+    assertThat(status().failure).isEqualTo(Failure.UNAVAILABLE);
+    assertThat(status().plan).isNull();
+    assertThat(flow().getSelectedAnimalId()).isEqualTo(ANIMAL);
+  }
 
   @BeforeEach
   void setUp() {

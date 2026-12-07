@@ -1,12 +1,12 @@
 # FR-06 준비물 및 예상 비용의 Java 내부 연동
 
-PRD v1.1 FR-06과 TRD v0.2 §4.6에 따라 선택 동물의 승인 준비물과 현재 판매 ITEM을 대조한다. 준비물은 매핑이나 가격이 없어도 조회 결과에 남는다. 공개 Controller, UI 및 운영 공급자는 아직 연결되지 않았다.
+PRD v1.1 FR-06과 TRD v0.2 §4.6에 따라 선택 동물의 승인 준비물과 현재 판매 ITEM을 대조한다. 준비물은 매핑이나 가격이 없어도 조회 결과에 남는다. 공개 Controller와 UI는 아직 연결되지 않았다. 승인 운영 공급자는 PostgresqlApprovedSupplies로 구현했으며 [승인 데이터 연결](APPROVED_ADOPTION_DATA.md)에 따라 검토 데이터를 준비한다.
 
 ## 데이터 담당자
 
 `ApprovedSupplies.findForAnimal`은 PRODUCTID 및 검증된 생활 조건에 적용 가능한 승인 준비물을 제공하는 내부 계약이다. 항목에는 준비물 ID·이름·규격, 동물 PRODUCTID, 승인 여부·출처 ID·버전이 필요하다. 필수·선택·미정 상태와 양의 정수 기준 수량은 승인된 값이 있는 경우에만 제공한다. 기준 판매 ITEM 매핑은 준비물 ID에서 판매 PRODUCTID와 ITEMID의 쌍으로 전달한다. 임의의 대체 상품을 고르지 않는다.
 
-최신 `essential_supplies.json`은 검토 대기, ITEM 미매핑, 미산정 가격 상태다. 2026-12-07 사용자 지시에 따라 준비물 표시는 필수 상품의 단가를 한 번씩 합산하고, 사용자가 추가한 개수만큼 단가를 더한다. 사육에 필요한 기준 수량을 추정하거나 원본 데이터에 추가하지 않는다. 운영 승인·출처와 복수 상품·중복 ITEM 규칙은 팀에서 확정한다. 공급자 없는 운영 시작은 허용하되 추정 금액은 반환하지 않는다.
+최신 `essential_supplies.json`은 검토 대기, ITEM 미매핑, 미산정 가격 상태다. 2026-12-07 사용자 지시에 따라 준비물 표시는 필수 상품의 단가를 한 번씩 합산하고, 사용자가 추가한 개수만큼 단가를 더한다. 사육에 필요한 기준 수량을 추정하거나 원본 데이터에 추가하지 않는다. 운영 승인·출처와 복수 상품·중복 ITEM 규칙은 팀에서 확정한다. 테이블 미설치나 승인 자료 없는 운영 시작은 허용하되 추정 금액은 반환하지 않는다.
 
 ## 단가와 하단 합계 계산 (2026-12-07 사용자 지시)
 
@@ -21,7 +21,7 @@ PRD v1.1 FR-06과 TRD v0.2 §4.6에 따라 선택 동물의 승인 준비물과 
 - 매핑 누락·불일치와 가격 누락·음수는 계산하지 않는다. 서로 다른 미보유 필수 준비물이 같은 ITEM에 연결되면 기존 중복 규칙대로 두 행을 미산정 처리한다. 선택 품목이 같은 ITEM을 사용한다는 이유만으로 필수 상품 계산을 막지 않는다.
 - 가격·재고는 매 조회마다 다시 읽는다. 품절·판매 상태는 금액과 별도이며 단가 합계가 주문 가능성을 보장하지 않는다. 조회·추가 개수 입력·보유 체크는 Cart를 생성하거나 수정하지 않는다. 실제 Cart 추가는 사용자의 별도 명시적 요청으로 처리한다.
 
-프론트엔드는 반환 객체의 JavaBean 속성 `lines`, `completeTotal`, `calculatedRequiredSubtotal`, `unpricedSupplyIds`를 사용할 수 있다. 각 행은 `supplyId`, `supplyName`, `specification`, `itemId`, `owned`, `unitPrice`, `purchaseQuantity`, `estimatedAmount`, `mappingState`, `stockState`, `costState`를 제공한다. 공개 Controller·View·폼의 경로와 필드 연결은 프론트엔드 담당자와 협의해 적용하며 이번 변경에서 임의로 추가하지 않는다.
+프론트엔드는 반환 객체의 JavaBean 속성 `lines`, `completeTotal`, `calculatedRequiredSubtotal`, `unpricedSupplyIds`를 사용할 수 있다. 각 행은 `supplyId`, `supplyName`, `specification`, `itemId`, `owned`, `unitPrice`, `purchaseQuantity`, `estimatedAmount`, `mappingState`, `stockState`, `saleStatusCode`, `costState`를 제공한다. 공개 Controller·View·폼의 경로와 필드 연결은 프론트엔드 담당자와 협의해 적용하며 이번 변경에서 임의로 추가하지 않는다.
 
 ## 기존 기준 수량 계산 및 FR-07 인계
 

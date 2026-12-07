@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+       Copyright 2010-2026 the original author or authors.
+
+       Licensed under the Apache License, Version 2.0 (the "License");
+       you may not use this file except in compliance with the License.
+       You may obtain a copy of the License at
+
+          https://www.apache.org/licenses/LICENSE-2.0
+
+       Unless required by applicable law or agreed to in writing, software
+       distributed under the License is distributed on an "AS IS" BASIS,
+       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+       See the License for the specific language governing permissions and
+       limitations under the License.
+
+-->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.mybatis.jpetstore.mapper.AdoptionDataMapper">
+  <select id="hasSupplyTables" resultType="boolean" useCache="false" flushCache="true">
+    SELECT to_regclass('public.adopt_supply') IS NOT NULL
+      AND to_regclass('public.adopt_animal_supply') IS NOT NULL
+  </select>
+  <select id="hasKnowledgeTables" resultType="boolean" useCache="false" flushCache="true">
+    SELECT to_regclass('public.adopt_care_source') IS NOT NULL
+      AND to_regclass('demo_rag.document') IS NOT NULL
+  </select>
+  <select id="hasSaleStatusTable" resultType="boolean" useCache="false" flushCache="true">
+    SELECT to_regclass('public.adopt_item_sale_status') IS NOT NULL
+  </select>
+
+  <resultMap id="supplyRow" type="org.mybatis.jpetstore.mapper.AdoptionDataMapper$SupplyRow">
+    <constructor>
+      <arg column="productid" javaType="string"/>
+      <arg column="supplyid" javaType="string"/>
+      <arg column="name" javaType="string"/>
+      <arg column="specification" javaType="string"/>
+      <arg column="source_id" javaType="string"/>
+      <arg column="source_version" javaType="string"/>
+      <arg column="required" javaType="java.lang.Boolean"/>
+      <arg column="base_quantity" javaType="java.lang.Integer"/>
+      <arg column="sale_productid" javaType="string"/>
+      <arg column="itemid" javaType="string"/>
+    </constructor>
+  </resultMap>
+  <select id="findApprovedSupplies" resultMap="supplyRow" useCache="false" flushCache="true">
+    SELECT a.productid, a.supplyid, s.name, a.specification, a.source_id, a.source_version,
+           a.required, a.base_quantity, a.sale_productid, a.itemid
+    FROM public.adopt_animal_supply a JOIN public.adopt_supply s ON s.supplyid = a.supplyid
+    WHERE a.productid = #{value} AND a.required IS TRUE AND a.active
+      AND a.approved_at IS NOT NULL AND a.approved_by ~ '[^[:space:]]'
+      AND NOT a.requires_species_confirmation
+    ORDER BY a.supplyid
+  </select>
+
+  <resultMap id="knowledgeRow" type="org.mybatis.jpetstore.mapper.AdoptionDataMapper$KnowledgeRow">
+    <constructor>
+      <arg column="document_id" javaType="string"/>
+      <arg column="productid" javaType="string"/>
+      <arg column="source_version" javaType="string"/>
+      <arg column="content_hash" javaType="string"/>
+      <arg column="content" javaType="string"/>
+      <arg column="topic" javaType="string"/>
+      <arg column="day" javaType="java.lang.Integer"/>
+    </constructor>
+  </resultMap>
+  <select id="findApprovedKnowledge" resultMap="knowledgeRow" useCache="false" flushCache="true">
+    SELECT a.document_id, a.productid, a.source_version,
+           d.metadata->>'content_sha256' AS content_hash, d.content, a.topic, a.day
+    FROM public.adopt_care_source a JOIN demo_rag.document d ON d.id = a.document_id
+    WHERE a.productid = #{value} AND a.active
+      AND a.approved_at IS NOT NULL AND a.approved_by ~ '[^[:space:]]'
+      AND NOT a.requires_species_confirmation AND a.care_flow_status = 'available'
+      AND a.dataset_id = 'jpetstore-first14-care-v1'
+      AND d.metadata->>'dataset_id' = a.dataset_id
+      AND d.metadata->>'content_sha256' = a.source_version
+      AND d.metadata->>'topic' = a.topic
+      AND (d.metadata->>'day') IS NOT DISTINCT FROM a.day::text
+      AND d.metadata->'requires_confirmed_species' = to_jsonb(a.requires_species_confirmation)
+      AND d.metadata->>'care_flow_status' = a.care_flow_status
+      AND d.metadata->'product_ids' @> jsonb_build_array(a.productid)
+    ORDER BY a.document_id
+  </select>
+
+  <select id="findApprovedSaleStatus" resultType="java.lang.Boolean" useCache="false" flushCache="true">
+    SELECT can_sell FROM public.adopt_item_sale_status
+    WHERE status_code = #{value} AND active AND approved_at IS NOT NULL
+      AND approved_by ~ '[^[:space:]]' AND can_sell IS NOT NULL
+  </select>
+</mapper>
