@@ -1,0 +1,121 @@
+# Copyright 2010-2026 the original author or authors.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy at https://www.apache.org/licenses/LICENSE-2.0
+"""FR-02 recommendation explanations from OpenAI, strictly limited to the evidence Java sent.
+
+Java owns the candidate set. The model only writes `reason` and `cautions`; productId filtering, source versions and
+all structure checks are done here, so nothing the model adds outside the request can reach the response.
+Request content, the API key and provider error bodies are never logged or returned.
+"""
+import json
+from typing import Dict, List
+
+from .config import Settings
+from .errors import ApiError
+from .schemas import Explanation, ExplainRequest, ExplainResponse
+
+SYSTEM_PROMPT = (
+    "당신은 반려동물 입양 안내 보조입니다. 입력 JSON의 후보별 evidence와 matchedConditions에 적힌 내용만 사용해 "
+    "한국어로 추천 이유(reason)와 주의사항(cautions)을 작성합니다. 규칙: "
+    "1) 입력에 없는 사육 정보, 수치, 가격, 건강·의료 판단을 만들지 않습니다. "
+    "2) 수치는 입력에 있는 값 그대로만 인용합니다. "
+    "3) 후보에 없는 동물을 언급하거나 추천 순위를 바꾸지 않습니다. "
+    "4) 확실하지 않은 내용은 주의사항에 '추가 확인 필요'로 적습니다. "
+    "5) 후보마다 정확히 하나의 항목을 반환하고 productId는 입력 값 그대로 사용합니다. "
+    "6) 간결한 한국어로 작성합니다."
+)
+
+SCHEMA = {
+    "name": "explanations",
+    "strict": True,
+    "schema": {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["explanations"],
+        "properties": {
+            "explanations": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": ["productId", "reason", "cautions"],
+                    "properties": {
+                        "productId": {"type": "string"},
+                        "reason": {"type": "string"},
+                        "cautions": {"type": "array", "items": {"type": "string"}},
+                    },
+                },
+            }
+        },
+    },
+}
+
+
+def _payload(req: ExplainRequest) -> str:
+    return json.dumps({
+        "livingConditions": {"careMinutes": req.care_minutes, "widthCm": req.width_cm, "depthCm": req.depth_cm,
+                             "canWalk": req.can_walk, "hasPets": req.has_pets},
+        "candidates": [{"productId": c.product_id, "matchedConditions": c.matched_conditions, "evidence": c.evidence}
+                       for c in req.candidates],
+    }, ensure_ascii=False)
+
+
+def _complete(settings: Settings, user_content: str) -> str:
+    """One OpenAI call, returning the raw JSON text. Provider errors are mapped without leaking details."""
+    import openai
+
+    client = openai.OpenAI(api_key=settings.openai_api_key, timeout=settings.llm_timeout_seconds, max_retries=0)
+    try:
+        result = client.chat.completions.create(
+            model=settings.openai_model,
+            messages=[{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user_content}],
+            response_format={"type": "json_schema", "json_schema": SCHEMA},
+        )
+        return result.choices[0].message.content or ""
+    except openai.APITimeoutError:
+        raise ApiError("UPSTREAM_TIMEOUT")
+    except openai.RateLimitError:
+        raise ApiError("RATE_LIMITED")
+    except openai.OpenAIError:
+        raise ApiError("UPSTREAM_ERROR")
+
+
+def _clean(text) -> str:
+    return text.strip() if isinstance(text, str) else ""
+
+
+def explain(settings: Settings, req: ExplainRequest) -> ExplainResponse:
+    if not settings.openai_api_key or not settings.openai_model:
+        raise ApiError("UPSTREAM_UNAVAILABLE", req.request_id)
+    try:
+        raw = _complete(settings, _payload(req))
+    except ApiError as err:
+        raise ApiError(err.code, req.request_id)
+    try:
+        items = json.loads(raw)["explanations"]
+        if not isinstance(items, list):
+            raise ValueError
+    except (ValueError, KeyError, TypeError):
+        raise ApiError("UPSTREAM_ERROR", req.request_id)
+
+    candidates = {c.product_id: c for c in req.candidates}
+    limit = settings.max_text_chars
+    result: Dict[str, Explanation] = {}
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        pid, reason = item.get("productId"), _clean(item.get("reason"))
+        cautions: List[str] = [_clean(c) for c in item.get("cautions", []) if _clean(c)] \
+            if isinstance(item.get("cautions"), list) else []
+        if pid not in candidates or pid in result or not reason:
+            continue
+        if limit is not None and (len(reason) > limit or any(len(c) > limit for c in cautions)):
+            continue
+        cand = candidates[pid]
+        result[pid] = Explanation(product_id=pid, reason=reason, cautions=cautions,
+                                  source_versions={cand.source_id: cand.source_version})
+    if not result:
+        raise ApiError("UPSTREAM_ERROR", req.request_id)
+    ordered = [result[c.product_id] for c in req.candidates if c.product_id in result]
+    return ExplainResponse(request_id=req.request_id, flow_revision=req.flow_revision, explanations=ordered)
