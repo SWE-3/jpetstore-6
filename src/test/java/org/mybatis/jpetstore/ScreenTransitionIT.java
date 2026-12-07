@@ -68,7 +68,7 @@ class ScreenTransitionIT {
     browser = CHROME;
     headless = true;
     timeout = TimeUnit.SECONDS.toMillis(10);
-    baseUrl = "http://127.0.0.1:8080/jpetstore";
+    baseUrl = System.getProperty("jpetstore.test.baseUrl", "http://127.0.0.1:8080/jpetstore");
   }
 
   /**
@@ -210,7 +210,8 @@ class ScreenTransitionIT {
     $(By.cssSelector("#Catalog h2")).shouldBe(text("Shopping Cart"));
 
     // Add a item to the cart
-    quickCategoryLink("BIRDS").click();
+    animalBrowseLink().click();
+    homeCategoryLink("BIRDS").click();
     $(By.linkText("AV-CB-01")).click();
     $(By.linkText("EST-18")).click();
     $(By.linkText("Add to Cart")).click();
@@ -412,31 +413,27 @@ class ScreenTransitionIT {
   }
 
   /**
-   * Test quick links.
+   * 공통 헤더에서 용품 화면과 메인 동물 목록 사이를 이동한다.
    */
   @Test
-  void testQuickLinks() {
+  void testCatalogNavigation() {
     enterCatalogAsGuest();
 
-    // Move to Fish category
-    quickCategoryLink("FISH").click();
-    $(By.cssSelector("#Catalog h2")).shouldBe(text("Fish"));
-
-    // Move to Dogs category
-    quickCategoryLink("DOGS").click();
-    $(By.cssSelector("#Catalog h2")).shouldBe(text("Dogs"));
-
-    // Move to Reptiles category
-    quickCategoryLink("REPTILES").click();
-    $(By.cssSelector("#Catalog h2")).shouldBe(text("Reptiles"));
-
-    // Move to Cats category
-    quickCategoryLink("CATS").click();
-    $(By.cssSelector("#Catalog h2")).shouldBe(text("Cats"));
-
-    // Move to Birds category
-    quickCategoryLink("BIRDS").click();
-    $(By.cssSelector("#Catalog h2")).shouldBe(text("Birds"));
+    $$(".site-navigation-inner a").shouldHave(size(3));
+    animalBrowseLink().shouldHave(domAttribute("href", "#animal-categories")).click();
+    com.codeborne.selenide.Selenide.Wait().until(driver -> Boolean.TRUE
+        .equals(executeJavaScript("return location.hash === '#animal-categories' && window.scrollY > 0")));
+    $(By.linkText("동물 용품")).click();
+    $("#supplies-title").shouldHave(exactText("반려동물 용품"));
+    $(By.linkText("강아지")).shouldBe(visible).click();
+    $(By.linkText("강아지")).shouldHave(domAttribute("aria-current", "true"));
+    $(".supply-search input[type=search]").setValue("검색결과가없는용품");
+    $(".supply-search button").click();
+    $(".supply-empty").shouldHave(exactText("조건에 맞는 용품이 없습니다."));
+    animalBrowseLink().click();
+    $("#animal-categories").shouldBe(visible);
+    homeCategoryLink("FISH").click();
+    $("#Catalog h2").shouldHave(exactText("Fish"));
   }
 
   @Test
@@ -478,8 +475,8 @@ class ScreenTransitionIT {
     return $(".home-categories a[href$='/catalog/viewCategory?categoryId=" + categoryId + "']");
   }
 
-  private static SelenideElement quickCategoryLink(String categoryId) {
-    return $("#QuickLinks a[href$='/catalog/viewCategory?categoryId=" + categoryId + "']");
+  private static SelenideElement animalBrowseLink() {
+    return $(".site-navigation-inner a[href$='#animal-categories']");
   }
 
   private static void verifyCategoryAndReturn(SelenideElement link, String categoryName) {

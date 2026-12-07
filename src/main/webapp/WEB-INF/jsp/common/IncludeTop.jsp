@@ -20,12 +20,12 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
 
 <!DOCTYPE html>
-<html lang="${(adoptPage or homePage) ? 'ko' : 'en'}">
+<html lang="${(adoptPage or homePage or suppliesPage) ? 'ko' : 'en'}">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>JPetAIdopt</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/jpetstore.css?v=ui-homepage-1" media="screen" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/jpetstore.css?v=supply-catalog-1" media="screen" />
     <c:if test="${homePage}">
         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/homepage.css?v=ui-homepage-1" />
     </c:if>
@@ -84,16 +84,12 @@
             </nav>
         </div>
 
-        <nav class="site-navigation" aria-label="입양 및 동물 카테고리">
+        <nav class="site-navigation" aria-label="입양 및 카탈로그">
             <div class="site-navigation-inner">
-                <a class="adopt-link" href="<c:url value='/adopt/conditions'/>" aria-label="JPetAIdopt 입양 지원">JPetAIdopt</a>
-                <div id="QuickLinks">
-                    <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=FISH">어류</a>
-                    <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=DOGS">강아지</a>
-                    <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=REPTILES">파충류</a>
-                    <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=CATS">고양이</a>
-                    <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=BIRDS">조류</a>
-                </div>
+                <c:set var="animalBrowseUrl" value="${pageContext.request.contextPath}/catalog" />
+                <a class="adopt-link" href="${pageContext.request.contextPath}/adopt/conditions" aria-label="JPetAIdopt 입양 지원" aria-current="${adoptPage ? 'true' : 'false'}">JPetAIdopt</a>
+                <a href="${homePage ? '' : animalBrowseUrl}#animal-categories" aria-current="${homePage ? 'true' : 'false'}">동물 살펴보기</a>
+                <a href="${pageContext.request.contextPath}/catalog/supplies" aria-current="${suppliesPage ? 'page' : 'false'}">동물 용품</a>
             </div>
         </nav>
     </header>

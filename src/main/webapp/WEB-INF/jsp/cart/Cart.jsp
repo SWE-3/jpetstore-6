@@ -45,15 +45,18 @@
 
                 <c:forEach var="cartItem" items="${cart.cartItemList}">
                     <tr>
-                        <td><a href="${pageContext.request.contextPath}/catalog/viewItem?itemId=${cartItem.item.itemId}">${cartItem.item.itemId}</a></td>
-                        <td>${cartItem.item.product.productId}</td>
-                        <td>${cartItem.item.attribute1} ${cartItem.item.attribute2} ${cartItem.item.attribute3} ${cartItem.item.attribute4}
-                            ${cartItem.item.attribute5} ${cartItem.item.product.name}</td>
+                        <c:url var="cartItemUrl" value="/catalog/viewItem"><c:param name="itemId" value="${cartItem.item.itemId}" /></c:url>
+                        <c:url var="removeItemUrl" value="/cart/removeItem"><c:param name="workingItemId" value="${cartItem.item.itemId}" /></c:url>
+                        <td><a href="<c:out value='${cartItemUrl}'/>"><c:out value="${cartItem.item.itemId}" /></a></td>
+                        <td><c:out value="${cartItem.item.product.productId}" /></td>
+                        <td><c:out value="${cartItem.item.attribute1}" /> <c:out value="${cartItem.item.attribute2}" />
+                            <c:out value="${cartItem.item.attribute3}" /> <c:out value="${cartItem.item.attribute4}" />
+                            <c:out value="${cartItem.item.attribute5}" /> <c:out value="${cartItem.item.product.name}" /></td>
                         <td>${cartItem.inStock}</td>
-                        <td><input type="text" size="3" name="${cartItem.item.itemId}" value="${cartItem.quantity}" /></td>
+                        <td><input type="text" size="3" name="<c:out value='${cartItem.item.itemId}'/>" value="${cartItem.quantity}" /></td>
                         <td>$<fmt:formatNumber value="${cartItem.item.listPrice}" pattern="#,##0.00" /></td>
                         <td>$<fmt:formatNumber value="${cartItem.total}" pattern="#,##0.00" /></td>
-                        <td><a class="Button" href="${pageContext.request.contextPath}/cart/removeItem?workingItemId=${cartItem.item.itemId}">Remove</a></td>
+                        <td><a class="Button" href="<c:out value='${removeItemUrl}'/>">Remove</a></td>
                     </tr>
                 </c:forEach>
                 <tr>
