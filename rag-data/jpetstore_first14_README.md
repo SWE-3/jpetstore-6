@@ -115,3 +115,7 @@ python3 scripts/validate_rag_data.py --refresh --self-test
 새 격리 PostgreSQL 클러스터에서 기본·first14 시드를 두 번 실행해 626건 유지, JSONL과 DB 내용 일치, 기존 PRODUCT·ITEM·INVENTORY 보존, 카탈로그 누락 시 트랜잭션 롤백을 확인했습니다. 실제 사용자 DB는 사용하지 않았습니다. DB 보고서의 SQL 해시가 바뀌면 격리 DB 검증을 다시 수행해야 합니다.
 
 남은 작업은 판매 용품 등록·ITEM 연결, 필수 후보·추천 조건의 담당자 검토와 승인, 계획 입력 검증·화면·서비스 연동, 실제 임베딩·검색 품질 평가입니다. 원래 문서의 `source_review_status`는 제공자가 기록한 상태입니다. 이번 작업에서 37개 기존 출처 전체의 내용이나 의료적 정확성을 재검증한 것은 아니며 `source_registry.json`의 검토 상태를 확인해야 합니다.
+
+## PostgreSQL 승인 연결
+
+원본 문서를 자동 승인하지 않고 문서 ID·본문 해시·적용 범위에 대한 별도 검토를 관리한다. `scripts/prepare_adoption_data.py`로 비활성 검토 SQL을 준비하고 [승인 데이터 연결 가이드](../docs/APPROVED_ADOPTION_DATA.md)를 따른다. PostgresqlApprovedCarePlanSources와 PostgresqlApprovedSupplies가 승인 후 데이터를 공급한다. 기존 문서·프로필 JSON의 내용은 변경하지 않는다.

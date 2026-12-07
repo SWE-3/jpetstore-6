@@ -16,6 +16,7 @@
 package org.mybatis.jpetstore.service;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -82,7 +83,14 @@ public class CarePlanService {
   public Optional<Status> find(HttpSession session, UUID revision, String productId) {
     return inSession(session, flow -> {
       Attempt attempt = current(session, flow);
-      return attempt != null && flow.matchesSelection(revision, productId) ? attempt.status : null;
+      if (attempt == null || !flow.matchesSelection(revision, productId)) {
+        return null;
+      }
+      if (attempt.status.state == State.SUCCEEDED && !approvedNow(productId, attempt.status.plan.sourceVersions)) {
+        store(session, attempt.request, State.FAILED, null, Failure.UNAVAILABLE);
+        attempt = current(session, flow);
+      }
+      return attempt.status;
     });
   }
 
@@ -96,9 +104,10 @@ public class CarePlanService {
         return false;
       }
       Plan checked = validate(response.plan, attempt.request);
-      store(session, attempt.request, checked == null ? State.FAILED : State.SUCCEEDED, checked,
-          checked == null ? Failure.INVALID_RESPONSE : null);
-      return checked != null;
+      boolean approved = checked != null && approvedNow(response.productId, checked.sourceVersions);
+      Failure failure = checked == null ? Failure.INVALID_RESPONSE : approved ? null : Failure.UNAVAILABLE;
+      store(session, attempt.request, approved ? State.SUCCEEDED : State.FAILED, approved ? checked : null, failure);
+      return approved;
     }).orElse(false);
   }
 
@@ -114,6 +123,12 @@ public class CarePlanService {
       store(session, attempt.request, State.FAILED, null, failure);
       return true;
     }).orElse(false);
+  }
+
+  private boolean approvedNow(String productId, Map<String, String> versions) {
+    Map<String, String> current = sources.map(provider -> provider.findApprovedSourceVersions(productId))
+        .orElse(Collections.emptyMap());
+    return current != null && current.entrySet().containsAll(versions.entrySet());
   }
 
   private Request reserve(HttpSession session, AdoptionFlow flow, UUID revision, String productId) {

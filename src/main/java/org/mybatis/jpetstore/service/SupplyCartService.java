@@ -187,7 +187,11 @@ public class SupplyCartService {
     if (!salePolicy.isPresent() || !StringUtils.hasText(latest.saleStatusCode)) {
       return Code.SALE_POLICY_UNCONFIRMED;
     }
-    return salePolicy.get().canSell(latest.saleStatusCode) ? null : Code.NOT_FOR_SALE;
+    ItemSalePolicy.Status saleStatus = salePolicy.get().statusOf(latest.saleStatusCode);
+    if (saleStatus == ItemSalePolicy.Status.SELLABLE) {
+      return null;
+    }
+    return saleStatus == ItemSalePolicy.Status.NOT_FOR_SALE ? Code.NOT_FOR_SALE : Code.SALE_POLICY_UNCONFIRMED;
   }
 
   private static boolean sameCatalogItem(Item detail, SupplyCatalogItem latest) {

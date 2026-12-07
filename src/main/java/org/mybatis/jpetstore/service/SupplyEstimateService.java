@@ -235,6 +235,10 @@ public class SupplyEstimateService {
       return item == null ? null : item.itemId;
     }
 
+    public String getSaleStatusCode() {
+      return item == null ? null : item.saleStatusCode;
+    }
+
     public boolean isOwned() {
       return owned;
     }
