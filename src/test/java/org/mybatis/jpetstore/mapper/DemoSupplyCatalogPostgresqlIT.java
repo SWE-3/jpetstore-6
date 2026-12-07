@@ -97,8 +97,6 @@ class DemoSupplyCatalogPostgresqlIT {
     assertThat(originalSnapshot()).isEqualTo(original);
     assertThat(scalar("SELECT count(*) FROM product WHERE category='DEMO-SUP'")).isEqualTo("35");
     assertThat(scalar("SELECT count(*) FROM adopt_animal_supply WHERE active AND itemid IS NOT NULL")).isEqualTo("184");
-    assertThat(scalar("SELECT count(*) FROM adopt_care_profile WHERE active")).isEqualTo("0");
-    assertThat(scalar("SELECT count(*) FROM adopt_care_source WHERE active")).isEqualTo("0");
     ProductMapper products = session.getMapper(ProductMapper.class);
     assertThat(products.getAdoptionProducts()).hasSize(26);
     ItemMapper items = session.getMapper(ItemMapper.class);
@@ -171,7 +169,8 @@ class DemoSupplyCatalogPostgresqlIT {
         + "FROM product p WHERE category <> 'DEMO-SUP'),'items',(SELECT jsonb_agg(to_jsonb(i) ORDER BY itemid) "
         + "FROM item i WHERE itemid NOT LIKE 'DMI-%'),'inventory',(SELECT jsonb_agg(to_jsonb(v) ORDER BY itemid) "
         + "FROM inventory v WHERE itemid NOT LIKE 'DMI-%'),'profiles',(SELECT jsonb_agg(to_jsonb(c) ORDER BY productid) "
-        + "FROM adopt_care_profile c),'sale',(SELECT jsonb_agg(to_jsonb(s) ORDER BY status_code) "
+        + "FROM adopt_care_profile c),'knowledge',(SELECT jsonb_agg(to_jsonb(k) ORDER BY document_id,productid) "
+        + "FROM adopt_care_source k),'sale',(SELECT jsonb_agg(to_jsonb(s) ORDER BY status_code) "
         + "FROM adopt_item_sale_status s WHERE status_code <> 'DM'))::text)");
   }
 
