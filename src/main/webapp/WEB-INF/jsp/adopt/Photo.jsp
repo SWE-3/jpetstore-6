@@ -76,6 +76,7 @@
             <button type="submit">사진과 이미지 합성 건너뛰기</button>
         </form>
     </c:if>
+    <p><a href="<c:url value='/adopt/supplies'/>">필수 준비물 및 예상 비용 확인</a></p>
 </main>
 
 <%@ include file="../common/IncludeBottom.jsp"%>
