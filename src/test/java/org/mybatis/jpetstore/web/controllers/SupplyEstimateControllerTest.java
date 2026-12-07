@@ -28,11 +28,13 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mybatis.jpetstore.domain.AdoptionFlow;
 import org.mybatis.jpetstore.domain.Cart;
+import org.mybatis.jpetstore.domain.Item;
 import org.mybatis.jpetstore.domain.LivingConditions;
 import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.domain.SupplyCatalogItem;
@@ -42,7 +44,9 @@ import org.mybatis.jpetstore.service.ApprovedSupplies;
 import org.mybatis.jpetstore.service.ApprovedSupplies.Mapping;
 import org.mybatis.jpetstore.service.ApprovedSupplies.Necessity;
 import org.mybatis.jpetstore.service.ApprovedSupplies.Supply;
+import org.mybatis.jpetstore.service.ItemSalePolicy;
 import org.mybatis.jpetstore.service.RecommendationService;
+import org.mybatis.jpetstore.service.SupplyCartService;
 import org.mybatis.jpetstore.service.SupplyEstimateService;
 import org.mybatis.jpetstore.service.SupplyEstimateService.Estimate;
 import org.mybatis.jpetstore.service.VerifiedCareProfiles.Profile;
@@ -55,11 +59,13 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 class SupplyEstimateControllerTest {
 
   private static final String URL = "/adopt/supplies";
+  private static final String CART_URL = "/adopt/cart/items";
   private static final String TOKEN = "fixture-token";
   private static final String ANIMAL = "fixture-animal";
   private final MockHttpSession session = new MockHttpSession();
   private AdoptionFlow flow;
   private final ApprovedSupplies supplies = mock(ApprovedSupplies.class);
+  private final ItemMapper items = mock(ItemMapper.class);
   private MockMvc mvc;
 
   @BeforeEach
@@ -75,14 +81,14 @@ class SupplyEstimateControllerTest {
     LivingConditions conditions = new LivingConditions();
     conditions.setCareMinutes(30);
     flow = new AdoptionFlow(conditions).withSelectedAnimal(ANIMAL).skipPhoto();
-    ItemMapper items = mock(ItemMapper.class);
-    when(items.getSupplyCatalogItem("item"))
-        .thenReturn(new SupplyCatalogItem("item", "product", new BigDecimal("10.00"), "fixture-sale", 2));
+    catalog("item", "10.00", "fixture-sale", 2);
     when(supplies.findForAnimal(any(), any()))
         .thenReturn(List.of(supply("food", ANIMAL, true, new Mapping("item", "product")),
             supply("foreign", "another", true, null), supply("unapproved", ANIMAL, false, null)));
-    mvc = MockMvcBuilders.standaloneSetup(new SupplyEstimateController(recommendations,
-        new SupplyEstimateService(recommendations, items, Optional.of(supplies)), "fixture-sale"::equals)).build();
+    SupplyEstimateService estimates = new SupplyEstimateService(recommendations, items, Optional.of(supplies));
+    ItemSalePolicy salePolicy = "fixture-sale"::equals;
+    mvc = MockMvcBuilders.standaloneSetup(new SupplyEstimateController(recommendations, estimates, salePolicy,
+        new SupplyCartService(estimates, items, Optional.of(salePolicy)))).build();
     session.setAttribute(AdoptionFlow.SESSION_ATTRIBUTE, flow);
     session.setAttribute(LivingConditionsController.CSRF_ATTRIBUTE, TOKEN);
   }
@@ -144,6 +150,138 @@ class SupplyEstimateControllerTest {
         .andExpect(redirectedUrl("/adopt/recommendations"));
     mvc.perform(post(URL).session(session).param("csrfToken", TOKEN).param("revision", "stale"))
         .andExpect(redirectedUrl("/adopt/recommendations"));
+  }
+
+  @Test
+  void addsOnlySelectedQuantityAndReplayingThePostDoesNotAddAgain() throws Exception {
+    addSecondSupply();
+    Cart cart = new Cart();
+    cart.addItem(item("existing", "20.00", "fixture-sale", 5), true);
+    session.setAttribute(Cart.SESSION_ATTRIBUTE, cart);
+    String key = UUID.randomUUID().toString();
+
+    for (String notice : List.of("선택한 준비물", "이미 반영된 요청")) {
+      MvcResult result = mvc.perform(
+          cartSubmission(key, "food", "item", "10.00").param("additionalQuantity.food", "1").param("ownedIds", "bed"))
+          .andExpect(redirectedUrl("/cart")).andReturn();
+      assertThat(result.getFlashMap().get("supplyCartNotice").toString()).contains(notice);
+    }
+    assertThat(cart.getNumberOfItems()).isEqualTo(2);
+    assertThat(cart.getItemById("item").getQuantity()).isEqualTo(2);
+    assertThat(cart.getItemById("existing").getQuantity()).isEqualTo(1);
+    assertThat(cart.containsItemId("bed-item")).isFalse();
+
+    mvc.perform(cartSubmission(key, "food", "item", "10.00")).andExpect(status().isConflict());
+    assertThat(cart.getItemById("item").getQuantity()).isEqualTo(2);
+  }
+
+  @Test
+  void keepsPreviouslyConfirmedPricesForOtherItemsAndRequiresAFreshRequestId() throws Exception {
+    addSecondSupply();
+    catalog("item", "12.50", "fixture-sale", 2);
+    catalog("bed-item", "8.75", "fixture-sale", 10);
+    String original = UUID.randomUUID().toString();
+    MvcResult first = mvc
+        .perform(cartSubmission(original, "food", "item", "10.00").param("cartSupplyIds", "bed")
+            .param("cartItem.bed", "bed-item").param("cartPrice.bed", "8.00"))
+        .andExpect(status().isConflict()).andReturn();
+    Map<String, Object> firstModel = first.getModelAndView().getModel();
+    assertThat(firstModel.get("cartErrorItem")).isEqualTo("item");
+    assertThat((List<?>) firstModel.get("cartConfirmation")).hasSize(2);
+    String firstRetry = firstModel.get("cartRequestId").toString();
+    assertThat(firstRetry).isNotEqualTo(original);
+    assertThat(session.getAttribute(Cart.SESSION_ATTRIBUTE)).isNull();
+    mvc.perform(cartSubmission(original, "food", "item", "12.50").param("cartSupplyIds", "bed")
+        .param("cartItem.bed", "bed-item").param("cartPrice.bed", "8.00")).andExpect(status().isConflict());
+
+    MvcResult second = mvc
+        .perform(cartSubmission(firstRetry, "food", "item", "12.50").param("cartSupplyIds", "bed")
+            .param("cartItem.bed", "bed-item").param("cartPrice.bed", "8.00"))
+        .andExpect(status().isConflict()).andReturn();
+    Map<String, Object> secondModel = second.getModelAndView().getModel();
+    assertThat(secondModel.get("cartErrorItem")).isEqualTo("bed-item");
+    assertThat(session.getAttribute(Cart.SESSION_ATTRIBUTE)).isNull();
+
+    mvc.perform(cartSubmission(secondModel.get("cartRequestId").toString(), "food", "item", "12.50")
+        .param("cartSupplyIds", "bed").param("cartItem.bed", "bed-item").param("cartPrice.bed", "8.75"))
+        .andExpect(redirectedUrl("/cart"));
+    Cart cart = (Cart) session.getAttribute(Cart.SESSION_ATTRIBUTE);
+    assertThat(cart.getSubTotal()).isEqualByComparingTo("21.25");
+  }
+
+  @Test
+  void rejectsMissingSelectionOwnedItemsForgedValuesAndStaleForms() throws Exception {
+    mvc.perform(post(CART_URL)).andExpect(redirectedUrl("/adopt/conditions"));
+    mvc.perform(post(CART_URL).session(session)).andExpect(status().isForbidden());
+    mvc.perform(post(CART_URL).session(session).param("csrfToken", TOKEN).param("revision", "stale"))
+        .andExpect(redirectedUrl("/adopt/recommendations"));
+    mvc.perform(post(CART_URL).session(session).param("csrfToken", TOKEN)
+        .param("revision", flow.getRevision().toString()).param("cartRequestId", UUID.randomUUID().toString()))
+        .andExpect(status().isBadRequest());
+    String key = UUID.randomUUID().toString();
+    mvc.perform(cartSubmission(key, "food", "item", "10.00").param("ownedIds", "food"))
+        .andExpect(status().isBadRequest());
+    mvc.perform(cartSubmission(key, "food", "item", "10.00").param("additionalQuantity.food", "2147483647"))
+        .andExpect(status().isBadRequest());
+    mvc.perform(cartSubmission(key, "food", "item", "-10.00")).andExpect(status().isBadRequest());
+    mvc.perform(cartSubmission(key, "food", "different-item", "10.00")).andExpect(status().isConflict());
+    mvc.perform(cartSubmission(UUID.randomUUID().toString(), "foreign", "item", "10.00"))
+        .andExpect(status().isConflict());
+    assertThat(session.getAttribute(Cart.SESSION_ATTRIBUTE)).isNull();
+  }
+
+  @Test
+  void validatesStockAndSaleStatusBeforeChangingAnExistingCart() throws Exception {
+    Cart cart = new Cart();
+    cart.addItem(item("item", "10.00", "fixture-sale", 2), true);
+    session.setAttribute(Cart.SESSION_ATTRIBUTE, cart);
+    MvcResult shortage = mvc
+        .perform(
+            cartSubmission(UUID.randomUUID().toString(), "food", "item", "10.00").param("additionalQuantity.food", "1"))
+        .andExpect(status().isConflict()).andReturn();
+    assertThat(shortage.getModelAndView().getModel().get("cartError").toString()).contains("재고가 부족");
+    assertCartFailure("fixture-sale", 0, "품절");
+    assertCartFailure("fixture-blocked", 4, "판매할 수 없는");
+    assertCartFailure(null, 4, "아직 확정되지");
+    assertThat(cart.getItemById("item").getQuantity()).isEqualTo(1);
+  }
+
+  private void assertCartFailure(String saleCode, int stock, String message) throws Exception {
+    catalog("item", "10.00", saleCode, stock);
+    MvcResult result = mvc.perform(cartSubmission(UUID.randomUUID().toString(), "food", "item", "10.00"))
+        .andExpect(status().isConflict()).andReturn();
+    assertThat(result.getModelAndView().getModel().get("cartError").toString()).contains(message);
+  }
+
+  private void addSecondSupply() {
+    when(supplies.findForAnimal(any(), any()))
+        .thenReturn(List.of(supply("food", ANIMAL, true, new Mapping("item", "product")),
+            supply("bed", ANIMAL, true, new Mapping("bed-item", "product"))));
+    catalog("bed-item", "8.00", "fixture-sale", 10);
+  }
+
+  private void catalog(String id, String price, String status, int quantity) {
+    when(items.getSupplyCatalogItem(id))
+        .thenReturn(new SupplyCatalogItem(id, "product", new BigDecimal(price), status, quantity));
+    when(items.getCurrentCartItem(id)).thenReturn(item(id, price, status, quantity));
+  }
+
+  private static Item item(String id, String price, String status, int quantity) {
+    Product product = new Product();
+    product.setProductId("product");
+    Item item = new Item();
+    item.setItemId(id);
+    item.setProduct(product);
+    item.setListPrice(new BigDecimal(price));
+    item.setStatus(status);
+    item.setQuantity(quantity);
+    return item;
+  }
+
+  private MockHttpServletRequestBuilder cartSubmission(String key, String supplyId, String itemId, String price) {
+    return post(CART_URL).session(session).param("csrfToken", TOKEN).param("revision", flow.getRevision().toString())
+        .param("cartRequestId", key).param("cartSupplyIds", supplyId).param("cartItem." + supplyId, itemId)
+        .param("cartPrice." + supplyId, price);
   }
 
   private MockHttpServletRequestBuilder submission() {

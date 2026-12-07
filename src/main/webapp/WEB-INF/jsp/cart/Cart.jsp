@@ -15,6 +15,7 @@
        limitations under the License.
 
 --%>
+<%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
 
 <div id="BackLink"><a href="${pageContext.request.contextPath}/catalog">Return to Main Menu</a></div>
@@ -24,6 +25,9 @@
     <div id="Cart">
 
         <h2>Shopping Cart</h2>
+        <c:if test="${not empty supplyCartNotice}">
+            <p role="status" lang="ko"><c:out value="${supplyCartNotice}"/></p>
+        </c:if>
         <form method="post" action="${pageContext.request.contextPath}/cart/update">
             <table>
                 <tr>
