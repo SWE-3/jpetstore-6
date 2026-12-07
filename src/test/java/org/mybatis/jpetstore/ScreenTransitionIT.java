@@ -187,14 +187,7 @@ class ScreenTransitionIT {
   @Test
   void testOrder() {
 
-    // Open the home page
-    open("/");
-    assertThat(title()).isEqualTo("JPetStore Demo");
-    $(By.cssSelector("#Content h2")).shouldBe(text("Welcome to JPetStore 6"));
-
-    // Move to the top page
-    $(By.linkText("Enter the Store")).click();
-    $(By.id("WelcomeContent")).shouldBe(empty);
+    enterCatalogAsGuest();
 
     // Move to sign in page & sign
     $(By.linkText("Sign In")).click();
@@ -217,25 +210,26 @@ class ScreenTransitionIT {
     $(By.cssSelector("#Catalog h2")).shouldBe(text("Shopping Cart"));
 
     // Add a item to the cart
-    $(By.cssSelector("#QuickLinks a:nth-of-type(5)")).click();
+    quickCategoryLink("BIRDS").click();
     $(By.linkText("AV-CB-01")).click();
     $(By.linkText("EST-18")).click();
     $(By.linkText("Add to Cart")).click();
-    $(By.cssSelector("#Cart tr:nth-of-type(4) td")).shouldBe(text("Sub Total: $199.00"));
+    $("#Cart td[colspan='7']").shouldHave(exactText("Sub Total: $199.00"));
 
     // Update quantity
     $(By.name("EST-20")).setValue("10");
     $(By.name("updateCartQuantities")).click();
-    $(By.cssSelector("#Catalog tr td:nth-of-type(7)")).shouldBe(text("$55.00"));
-    $(By.cssSelector("#Cart tr:nth-of-type(4) td")).shouldBe(text("Sub Total: $248.50"));
+    $("#Cart input[name='EST-20']").closest("tr").$("td:nth-of-type(7)").shouldHave(exactText("$55.00"));
+    $("#Cart td[colspan='7']").shouldHave(exactText("Sub Total: $248.50"));
 
     // Remove item
-    $(By.cssSelector("#Cart tr:nth-of-type(3) td:nth-of-type(8) a")).click();
-    $(By.cssSelector("#Cart tr:nth-of-type(3) td")).shouldBe(text("Sub Total: $55.00"));
+    $("#Cart a[href$='/cart/removeItem?workingItemId=EST-18']").shouldHave(exactText("Remove")).click();
+    $("#Cart td[colspan='7']").shouldHave(exactText("Sub Total: $55.00"));
 
     // Checkout cart items
     $(By.linkText("Proceed to Checkout")).click();
-    assertThat(title()).isEqualTo("JPetStore Demo");
+    $$("#Catalog th").findBy(exactText("Payment Details")).shouldBe(visible);
+    assertThat(title()).isEqualTo("JPetAIdopt");
 
     // Changing shipping address
     $(By.name("shippingAddressRequired")).click();
@@ -262,7 +256,8 @@ class ScreenTransitionIT {
 
     // Show order detail
     $(By.linkText(orderId)).click();
-    assertThat(extractOrderId($(By.cssSelector("#Catalog table tr")).text())).isEqualTo(orderId);
+    SelenideElement orderHeading = $("#Catalog table tr th").shouldHave(text("Order #" + orderId));
+    assertThat(extractOrderId(orderHeading.text())).isEqualTo(orderId);
 
     // Sign out
     $(By.linkText("Sign Out")).click();
@@ -275,13 +270,7 @@ class ScreenTransitionIT {
    */
   @Test
   void testUpdateProfile() {
-    // Open the home page
-    open("/");
-    assertThat(title()).isEqualTo("JPetStore Demo");
-
-    // Move to the top page
-    $(By.linkText("Enter the Store")).click();
-    $(By.id("WelcomeContent")).shouldBe(empty);
+    enterCatalogAsGuest();
 
     // Move to sign in page & sign
     $(By.linkText("Sign In")).click();
@@ -300,7 +289,7 @@ class ScreenTransitionIT {
     $(By.name("editAccount")).click();
     $(By.cssSelector("#Catalog h3")).shouldBe(text("User Information"));
     $$(By.cssSelector("#Catalog table td")).get(1).shouldBe(text("j2ee"));
-    $(By.name("phone")).shouldBe(value("555-555-5556"));
+    $(By.name("phone")).shouldHave(domAttribute("value", "555-555-5556"));
   }
 
   /**
@@ -308,13 +297,7 @@ class ScreenTransitionIT {
    */
   @Test
   void testRegistrationUser() {
-    // Open the home page
-    open("/");
-    assertThat(title()).isEqualTo("JPetStore Demo");
-
-    // Move to the top page
-    $(By.linkText("Enter the Store")).click();
-    $(By.id("WelcomeContent")).shouldBe(empty);
+    enterCatalogAsGuest();
 
     // Move to sign in page & sign
     $(By.linkText("Sign In")).click();
@@ -360,16 +343,10 @@ class ScreenTransitionIT {
    */
   @Test
   void testSelectItems() {
-    // Open the home page
-    open("/");
-    assertThat(title()).isEqualTo("JPetStore Demo");
-
-    // Move to the top page
-    $(By.linkText("Enter the Store")).click();
-    $(By.id("WelcomeContent")).shouldBe(empty);
+    enterCatalogAsGuest();
 
     // Move to category
-    $(By.cssSelector("#SidebarContent a")).click();
+    homeCategoryLink("FISH").click();
     $(By.cssSelector("#Catalog h2")).shouldBe(text("Fish"));
 
     // Move to items
@@ -400,16 +377,10 @@ class ScreenTransitionIT {
   @Test
   void testViewCart() {
 
-    // Open the home page
-    open("/");
-    assertThat(title()).isEqualTo("JPetStore Demo");
-
-    // Move to the top page
-    $(By.linkText("Enter the Store")).click();
-    $(By.id("WelcomeContent")).shouldBe(empty);
+    enterCatalogAsGuest();
 
     // Move to cart
-    $(By.name("img_cart")).click();
+    $("#MenuContent a.cart-link").shouldHave(exactText("장바구니")).click();
     $(By.cssSelector("#Catalog h2")).shouldBe(text("Shopping Cart"));
 
   }
@@ -420,57 +391,24 @@ class ScreenTransitionIT {
   @Test
   void testViewHelp() {
 
-    // Open the home page
-    open("/");
-    assertThat(title()).isEqualTo("JPetStore Demo");
-
-    // Move to the top page
-    $(By.linkText("Enter the Store")).click();
-    $(By.id("WelcomeContent")).shouldBe(empty);
+    enterCatalogAsGuest();
 
     // Move to help
-    $(By.linkText("?")).click();
-    $(By.cssSelector("#Content h1")).shouldBe(text("JPetStore Demo"));
+    $("#MenuContent a.help-link").shouldHave(domAttribute("aria-label", "도움말"), exactText("?")).click();
+    $("#Content h1").shouldHave(exactText("JPetStore Demo"));
 
   }
 
-  /**
-   * Test sidebar content on top page.
-   */
   @Test
-  void testSidebarContentOnTopPage() {
-    // Open the home page
-    open("/");
-    assertThat(title()).isEqualTo("JPetStore Demo");
+  void testCategoryCardsOnCatalogHome() {
+    enterCatalogAsGuest();
 
-    // Move to the top page
-    $(By.linkText("Enter the Store")).click();
-    $(By.id("WelcomeContent")).shouldBe(empty);
-
-    // Move to Fish category
-    $(By.cssSelector("#SidebarContent a:nth-of-type(1)")).click();
-    $(By.cssSelector("#Catalog h2")).shouldBe(text("Fish"));
-    $(By.linkText("Return to Main Menu")).click();
-
-    // Move to Dogs category
-    $(By.cssSelector("#SidebarContent a:nth-of-type(2)")).click();
-    $(By.cssSelector("#Catalog h2")).shouldBe(text("Dogs"));
-    $(By.linkText("Return to Main Menu")).click();
-
-    // Move to Cats category
-    $(By.cssSelector("#SidebarContent a:nth-of-type(3)")).click();
-    $(By.cssSelector("#Catalog h2")).shouldBe(text("Cats"));
-    $(By.linkText("Return to Main Menu")).click();
-
-    // Move to Reptiles category
-    $(By.cssSelector("#SidebarContent a:nth-of-type(4)")).click();
-    $(By.cssSelector("#Catalog h2")).shouldBe(text("Reptiles"));
-    $(By.linkText("Return to Main Menu")).click();
-
-    // Move to Birds category
-    $(By.cssSelector("#SidebarContent a:nth-of-type(5)")).click();
-    $(By.cssSelector("#Catalog h2")).shouldBe(text("Birds"));
-    $(By.linkText("Return to Main Menu")).click();
+    $("#category-title").shouldHave(exactText("어떤 반려동물을 만나고 싶으신가요?"));
+    verifyCategoryAndReturn(homeCategoryLink("FISH").shouldHave(exactText("어류 →")), "Fish");
+    verifyCategoryAndReturn(homeCategoryLink("DOGS").shouldHave(exactText("강아지 →")), "Dogs");
+    verifyCategoryAndReturn(homeCategoryLink("CATS").shouldHave(exactText("고양이 →")), "Cats");
+    verifyCategoryAndReturn(homeCategoryLink("REPTILES").shouldHave(exactText("파충류 →")), "Reptiles");
+    verifyCategoryAndReturn(homeCategoryLink("BIRDS").shouldHave(exactText("조류 →")), "Birds");
   }
 
   /**
@@ -478,102 +416,77 @@ class ScreenTransitionIT {
    */
   @Test
   void testQuickLinks() {
-    // Open the home page
-    open("/");
-    assertThat(title()).isEqualTo("JPetStore Demo");
-
-    // Move to the top page
-    $(By.linkText("Enter the Store")).click();
-    $(By.id("WelcomeContent")).shouldBe(empty);
+    enterCatalogAsGuest();
 
     // Move to Fish category
-    $(By.cssSelector("#QuickLinks a:nth-of-type(1)")).click();
+    quickCategoryLink("FISH").click();
     $(By.cssSelector("#Catalog h2")).shouldBe(text("Fish"));
 
     // Move to Dogs category
-    $(By.cssSelector("#QuickLinks a:nth-of-type(2)")).click();
+    quickCategoryLink("DOGS").click();
     $(By.cssSelector("#Catalog h2")).shouldBe(text("Dogs"));
 
     // Move to Reptiles category
-    $(By.cssSelector("#QuickLinks a:nth-of-type(3)")).click();
+    quickCategoryLink("REPTILES").click();
     $(By.cssSelector("#Catalog h2")).shouldBe(text("Reptiles"));
 
     // Move to Cats category
-    $(By.cssSelector("#QuickLinks a:nth-of-type(4)")).click();
+    quickCategoryLink("CATS").click();
     $(By.cssSelector("#Catalog h2")).shouldBe(text("Cats"));
 
     // Move to Birds category
-    $(By.cssSelector("#QuickLinks a:nth-of-type(5)")).click();
+    quickCategoryLink("BIRDS").click();
     $(By.cssSelector("#Catalog h2")).shouldBe(text("Birds"));
   }
 
-  /**
-   * Test main image content on top page.
-   */
   @Test
-  void testMainImageContentOnTopPage() {
-    // Open the home page
-    open("/");
-    assertThat(title()).isEqualTo("JPetStore Demo");
+  void testCategoryCardImagesOnCatalogHome() {
+    enterCatalogAsGuest();
 
-    // Move to the top page
-    $(By.linkText("Enter the Store")).click();
-    $(By.id("WelcomeContent")).shouldBe(empty);
-
-    // Move to Birds category
-    $(By.cssSelector("#MainImageContent area:nth-of-type(1)")).click();
-    $(By.cssSelector("#Catalog h2")).shouldBe(text("Birds"));
-    $(By.linkText("Return to Main Menu")).click();
-
-    // Move to Fish category
-    $(By.cssSelector("#MainImageContent area:nth-of-type(2)")).click();
-    $(By.cssSelector("#Catalog h2")).shouldBe(text("Fish"));
-    $(By.linkText("Return to Main Menu")).click();
-
-    // Move to Dogs category
-    $(By.cssSelector("#MainImageContent area:nth-of-type(3)")).click();
-    $(By.cssSelector("#Catalog h2")).shouldBe(text("Dogs"));
-    $(By.linkText("Return to Main Menu")).click();
-
-    // Move to Reptiles category
-    $(By.cssSelector("#MainImageContent area:nth-of-type(4)")).click();
-    $(By.cssSelector("#Catalog h2")).shouldBe(text("Reptiles"));
-    $(By.linkText("Return to Main Menu")).click();
-
-    // Move to Cats category
-    $(By.cssSelector("#MainImageContent area:nth-of-type(5)")).click();
-    $(By.cssSelector("#Catalog h2")).shouldBe(text("Cats"));
-    $(By.linkText("Return to Main Menu")).click();
-
-    // Move to Birds category
-    $(By.cssSelector("#MainImageContent area:nth-of-type(6)")).click();
-    $(By.cssSelector("#Catalog h2")).shouldBe(text("Birds"));
-    $(By.linkText("Return to Main Menu")).click();
+    verifyCategoryAndReturn(homeCategoryLink("BIRDS").$("img"), "Birds");
+    verifyCategoryAndReturn(homeCategoryLink("FISH").$("img"), "Fish");
+    verifyCategoryAndReturn(homeCategoryLink("DOGS").$("img"), "Dogs");
+    verifyCategoryAndReturn(homeCategoryLink("REPTILES").$("img"), "Reptiles");
+    verifyCategoryAndReturn(homeCategoryLink("CATS").$("img"), "Cats");
   }
 
-  /**
-   * Test logo content.
-   */
   @Test
   void testLogoContent() {
-    // Open the home page
+    enterCatalogAsGuest();
+
+    homeCategoryLink("BIRDS").click();
+    $("#Catalog h2").shouldHave(exactText("Birds"));
+
+    $("#LogoContent a").shouldHave(domAttribute("aria-label", "JPetAIdopt 홈")).click();
+    $("#home-title").shouldBe(visible);
+
+    homeCategoryLink("CATS").click();
+    $("#Catalog h2").shouldHave(exactText("Cats"));
+  }
+
+  private static void enterCatalogAsGuest() {
     open("/");
-    assertThat(title()).isEqualTo("JPetStore Demo");
+    $("#entry-title").shouldHave(exactText("반려동물과 함께하는 따뜻한 일상"));
+    assertThat(title()).isEqualTo("JPetAIdopt");
+    $("#store-entry").shouldHave(exactText("JPetAIdopt 시작하기 →")).click();
 
-    // Move to the top page
-    $(By.linkText("Enter the Store")).click();
-    $(By.id("WelcomeContent")).shouldBe(empty);
+    $("#home-title").shouldBe(visible);
+    $("#WelcomeContent").shouldBe(empty);
+  }
 
-    // Move to Birds category
-    $(By.cssSelector("#MainImageContent area:nth-of-type(1)")).click();
-    $(By.cssSelector("#Catalog h2")).shouldBe(text("Birds"));
+  private static SelenideElement homeCategoryLink(String categoryId) {
+    return $(".home-categories a[href$='/catalog/viewCategory?categoryId=" + categoryId + "']");
+  }
 
-    // Move to top by clicking logo
-    $(By.cssSelector("#LogoContent a")).click();
+  private static SelenideElement quickCategoryLink(String categoryId) {
+    return $("#QuickLinks a[href$='/catalog/viewCategory?categoryId=" + categoryId + "']");
+  }
 
-    // Move to Cats category
-    $(By.cssSelector("#MainImageContent area:nth-of-type(5)")).click();
-    $(By.cssSelector("#Catalog h2")).shouldBe(text("Cats"));
+  private static void verifyCategoryAndReturn(SelenideElement link, String categoryName) {
+    link.click();
+    $("#Catalog h2").shouldHave(exactText(categoryName));
+    $(By.linkText("Return to Main Menu")).click();
+    $("#home-title").shouldBe(visible);
   }
 
   /**
