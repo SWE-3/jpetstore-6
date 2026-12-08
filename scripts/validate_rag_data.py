@@ -59,6 +59,7 @@ def validate_first14(rows, profiles):
         require(m["dataset_id"] == "jpetstore-first14-care-v1", "first14 dataset filter")
         require(m["verified_for_production"] is False and m["clinical_review_status"] == "pending", "unreviewed care approval")
         require(m["source_review_status"] == "pending", "claim-level source review is still pending")
+        require(m["topic"] == "excluded" or isinstance(m.get("plan_applies_to"), str) and m.get("plan_applies_to", "excluded").strip(), "missing plan applicability")
         require(m["sources"] and all(s["url"].startswith("https://") for s in m["sources"]), "missing sources")
         if pid in {"FI-FW-01", "FI-FW-02", "FI-BT-01"}:
             require("해수에는" not in r["content"], "marine guidance leaked into freshwater care")
@@ -98,6 +99,7 @@ def validate_supplies(data, documents, statuses, sources):
     supplies = {s["supply_id"] for s in data["supplies"]}
     require(len(supplies) == len(data["supplies"]), "duplicate supply ID")
     require(data["verified_for_production"] is False, "unreviewed supplies approved")
+    require(all(s.get("description_ko", "").strip() for s in data["supplies"]), "missing supply purpose description")
     keys = set()
     for row in data["animal_supplies"]:
         pid, sid = row["product_id"], row["supply_id"]
@@ -113,6 +115,13 @@ def validate_supplies(data, documents, statuses, sources):
             require(pid in doc["metadata"]["product_ids"] and row["evidence_text"] in doc["content"], "supply evidence mismatch")
         else:
             require(row.get("source_url") in sources, "missing external supply source")
+    expected = {(pid, "water_bowl") for pid in ("RP-LG-01", "RP-CG-01", "RP-BD-01")}
+    expected |= {(pid, "hygrometer") for pid in ("RP-LG-01", "RP-BD-01")}
+    expected |= {(pid, "uvb") for pid in ("RP-LG-01", "RP-CG-01")}
+    require(expected <= keys, "reptile essential function omitted")
+    rows = {(r["product_id"], r["supply_id"]): r for r in data["animal_supplies"]}
+    require(all(word in rows[("RP-CG-01", "food")]["specification_note"] for word in ("배합식", "먹이곤충")), "crested gecko diet truncated")
+    require(all(word in rows[("RP-BD-01", "food")]["specification_note"] for word in ("채소", "먹이곤충")), "bearded dragon diet truncated")
     require({pid for pid, _ in keys} == {pid for pid, status in statuses.items() if status != "excluded"}, "supply animal coverage")
 
 
@@ -222,7 +231,30 @@ def self_test():
         except ValueError:
             continue
         raise ValueError("invalid supply fixture was accepted: " + field)
-    print("PASS: 11 invalid fixtures rejected (day coverage, species gate, source review, freshwater isolation, daily care, supply boundaries)")
+    for animal, supply in [("RP-LG-01", "water_bowl"), ("RP-CG-01", "uvb")]:
+        broken = copy.deepcopy(read_json("essential_supplies.json"))
+        broken["animal_supplies"] = [r for r in broken["animal_supplies"] if (r["product_id"], r["supply_id"]) != (animal, supply)]
+        try:
+            validate_supplies(broken, docs, statuses, sources)
+        except ValueError:
+            continue
+        raise ValueError("missing reptile essential accepted")
+    for animal in ("RP-CG-01", "RP-BD-01"):
+        broken = copy.deepcopy(read_json("essential_supplies.json"))
+        next(r for r in broken["animal_supplies"] if r["product_id"] == animal and r["supply_id"] == "food")["specification_note"] = "먹이곤충"
+        try:
+            validate_supplies(broken, docs, statuses, sources)
+        except ValueError:
+            continue
+        raise ValueError("truncated reptile diet accepted")
+    broken = copy.deepcopy(read_json("essential_supplies.json")); broken["supplies"][0]["description_ko"] = ""
+    try:
+        validate_supplies(broken, docs, statuses, sources)
+    except ValueError:
+        pass
+    else:
+        raise ValueError("missing supply description accepted")
+    print("PASS: 16 invalid fixtures rejected (day coverage, species gate, source review, freshwater isolation, daily care, supply boundaries)")
 
 
 def main():

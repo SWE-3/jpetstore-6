@@ -199,7 +199,8 @@ public class SupplyCatalogController {
     return REDIRECT;
   }
 
-  private static final class PageOffers {
+  private static final class PageOffers implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
     private final String category;
     private final String search;
     private final Map<String, Offer> offers = new LinkedHashMap<>();
@@ -210,7 +211,8 @@ public class SupplyCatalogController {
     }
   }
 
-  private static final class Offer {
+  private static final class Offer implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
     private final String productId;
     private final BigDecimal price;
     private boolean applied;

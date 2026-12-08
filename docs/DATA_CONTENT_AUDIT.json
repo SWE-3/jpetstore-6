@@ -1,0 +1,873 @@
+{
+  "audit_date": "2026-12-08",
+  "basis": "PR65 내용 교정 후 저장소 및 로컬 개발 DB 재검증; 원격 master 2fd4529 (PR64 포함) 기준 확인",
+  "counts": {
+    "animal_products": 26,
+    "animal_items": 48,
+    "demo_supply_products": 35,
+    "demo_supply_items": 35,
+    "supply_relations": 195,
+    "base_rag_documents": 140,
+    "first14_documents": 486,
+    "evaluation_questions": 100
+  },
+  "checks": {
+    "json_sql_hash_and_reference_validation": "passed",
+    "live_document_and_profile_match_repository": true,
+    "product_item_mapping": true,
+    "invalid_mapping_count": 0,
+    "animal_photo_file_mappings": 26,
+    "supply_photo_file_mappings": 35,
+    "clinical_review_completed": false,
+    "embeddings_or_vector_retrieval_evaluated": false,
+    "live_database_modified": true,
+    "prices_and_inventory_preserved": true
+  },
+  "approval_state": {
+    "active_care_profiles": 0,
+    "active_care_sources": 0,
+    "active_demo_supply_relations": 195,
+    "outdated_inactive_care_source_versions": 0,
+    "outdated_active_demo_supply_versions": 0
+  },
+  "animals": [
+    {
+      "product_id": "FI-SW-01",
+      "name_en_original": "Angelfish",
+      "name_ko": "엔젤피시",
+      "ui_label": "엔젤피시",
+      "summary": "해수 관상어로 설정한 상품. 같은 영문명으로 담수어도 불리므로 이름만으로 종을 확정할 수 없다.",
+      "assessment": "분류군 수준 일치; 정확한 종 확인 전 세부 계획 제한",
+      "note": ""
+    },
+    {
+      "product_id": "FI-SW-02",
+      "name_en_original": "Tiger Shark",
+      "name_ko": "타이거샤크",
+      "ui_label": "타이거샤크",
+      "summary": "대형 해양 상어를 나타내는 데모 상품.",
+      "assessment": "카탈로그 예시; 일반 가정 추천 제외",
+      "note": "화면과 RAG에 동의어·표기 차이가 있음. 다른 동물로 바뀐 것은 아님."
+    },
+    {
+      "product_id": "FI-FW-01",
+      "name_en_original": "Koi",
+      "name_ko": "비단잉어",
+      "ui_label": "비단잉어",
+      "summary": "흰색·붉은색·검은색 등 다양한 색과 무늬를 지닌 담수 관상어입니다. 성체의 크기를 고려한 넓은 연못과 안정적인 여과·산소 공급이 필요합니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": ""
+    },
+    {
+      "product_id": "FI-FW-02",
+      "name_en_original": "Goldfish",
+      "name_ko": "금붕어",
+      "ui_label": "금붕어",
+      "summary": "몸의 형태와 지느러미, 색상이 다양한 담수 관상어입니다. 품종과 성장 크기에 맞는 수조를 준비하고 여과와 수질을 꾸준히 관리해야 합니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": ""
+    },
+    {
+      "product_id": "K9-BD-01",
+      "name_en_original": "Bulldog",
+      "name_ko": "불도그",
+      "ui_label": "불도그",
+      "summary": "다부진 체형과 짧은 주둥이, 얼굴의 주름이 특징인 반려견입니다. 더위와 무리한 활동을 피하고 호흡 상태와 피부 주름을 살펴야 합니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": ""
+    },
+    {
+      "product_id": "K9-PO-02",
+      "name_en_original": "Poodle",
+      "name_ko": "푸들",
+      "ui_label": "푸들",
+      "summary": "곱슬 털이 특징이며 스탠더드·미니어처·토이 등 크기 구분이 있는 반려견입니다. 규칙적인 빗질과 미용, 체격과 건강에 맞는 산책과 놀이가 필요합니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": ""
+    },
+    {
+      "product_id": "K9-DL-01",
+      "name_en_original": "Dalmation",
+      "name_ko": "달마시안",
+      "ui_label": "달마시안",
+      "summary": "흰 바탕의 털에 검정색이나 갈색 반점이 나타나는 반려견입니다. 산책과 놀이를 위한 시간을 확보하고 개체의 나이와 건강에 맞춰 활동량을 조절해야 합니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": "원본 영문 Dalmation 오탈자. RAG에는 Dalmatian 검색 별칭이 있음."
+    },
+    {
+      "product_id": "K9-RT-01",
+      "name_en_original": "Golden Retriever",
+      "name_ko": "골든 리트리버",
+      "ui_label": "골든 리트리버",
+      "summary": "황금빛 털과 튼튼한 체격을 지닌 리트리버 계열의 반려견입니다. 사람과 함께하는 활동과 놀이, 규칙적인 빗질이 필요하며 성격은 개체마다 다릅니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": ""
+    },
+    {
+      "product_id": "K9-RT-02",
+      "name_en_original": "Labrador Retriever",
+      "name_ko": "래브라도 리트리버",
+      "ui_label": "래브라도 리트리버",
+      "summary": "짧고 촘촘한 털과 튼튼한 체격이 특징인 리트리버 계열의 반려견입니다. 산책과 놀이를 제공하고 식사·간식량과 체형을 함께 관리해야 합니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": ""
+    },
+    {
+      "product_id": "K9-CW-01",
+      "name_en_original": "Chihuahua",
+      "name_ko": "치와와",
+      "ui_label": "치와와",
+      "summary": "작은 체구와 또렷한 눈, 큰 귀가 특징인 반려견입니다. 작은 몸에 맞는 안전한 생활 공간을 마련하고 산책과 놀이, 사회화 기회를 제공해야 합니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": ""
+    },
+    {
+      "product_id": "RP-SN-01",
+      "name_en_original": "Rattlesnake",
+      "name_ko": "방울뱀",
+      "ui_label": "방울뱀",
+      "summary": "독성을 가진 뱀을 나타내는 데모 상품.",
+      "assessment": "카탈로그 예시; 일반 가정 추천 제외",
+      "note": ""
+    },
+    {
+      "product_id": "RP-LI-02",
+      "name_en_original": "Iguana",
+      "name_ko": "이구아나",
+      "ui_label": "이구아나",
+      "summary": "성장과 활동 공간을 고려해야 하는 파충류로 설정.",
+      "assessment": "분류군 수준 일치; 정확한 종 확인 전 세부 계획 제한",
+      "note": ""
+    },
+    {
+      "product_id": "FL-DSH-01",
+      "name_en_original": "Manx",
+      "name_ko": "맹크스",
+      "ui_label": "맹크스",
+      "summary": "둥근 체형과 발달한 뒷다리가 특징이며 꼬리 길이가 다양하게 나타나는 고양이 품종입니다. 꼬리 모양만으로 건강을 판단하지 말고 보행과 배변 상태도 살펴야 합니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": ""
+    },
+    {
+      "product_id": "FL-DLH-02",
+      "name_en_original": "Persian",
+      "name_ko": "페르시안",
+      "ui_label": "페르시안",
+      "summary": "풍성한 장모와 둥근 얼굴이 특징인 고양이 품종입니다. 털이 엉키지 않도록 빗질하고 눈 주변과 호흡 상태를 살펴야 합니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": ""
+    },
+    {
+      "product_id": "AV-CB-01",
+      "name_en_original": "Amazon Parrot",
+      "name_ko": "아마존 앵무",
+      "ui_label": "아마존 앵무",
+      "summary": "소리와 교감, 장기 돌봄을 고려할 앵무류 상품.",
+      "assessment": "분류군 수준 일치; 정확한 종 확인 전 세부 계획 제한",
+      "note": ""
+    },
+    {
+      "product_id": "AV-SB-02",
+      "name_en_original": "Finch",
+      "name_ko": "핀치",
+      "ui_label": "핀치",
+      "summary": "작은 새의 관찰과 움직임을 즐기는 시나리오용 상품.",
+      "assessment": "분류군 수준 일치; 정확한 종 확인 전 세부 계획 제한",
+      "note": ""
+    },
+    {
+      "product_id": "FI-BT-01",
+      "name_en_original": "Betta",
+      "name_ko": "베타",
+      "ui_label": "베타",
+      "summary": "다양한 색과 지느러미 형태를 지닌 열대 담수어로 수면의 공기를 호흡할 수 있습니다. 작은 판매용 컵 대신 여과와 수온 관리가 가능한 수조가 필요하며 수컷끼리 합사하지 않습니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": ""
+    },
+    {
+      "product_id": "FL-RB-01",
+      "name_en_original": "Russian Blue",
+      "name_ko": "러시안 블루",
+      "ui_label": "러시안 블루",
+      "summary": "짧고 조밀한 청회색 이중 털이 특징인 고양이 품종입니다. 안정적인 실내 환경과 놀이를 제공하며 알레르기가 없는 품종으로 보장되지는 않습니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": ""
+    },
+    {
+      "product_id": "FL-RD-01",
+      "name_en_original": "Ragdoll",
+      "name_ko": "랙돌",
+      "ui_label": "랙돌",
+      "summary": "푸른 눈과 큰 체격, 부드러운 반장모가 특징인 고양이 품종입니다. 빗질과 체격에 맞는 생활 공간을 준비하고 접촉을 좋아하는 정도는 개체별로 살펴야 합니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": "화면과 RAG에 동의어·표기 차이가 있음. 다른 동물로 바뀐 것은 아님."
+    },
+    {
+      "product_id": "FL-MC-01",
+      "name_en_original": "Maine Coon",
+      "name_ko": "메인쿤",
+      "ui_label": "메인쿤",
+      "summary": "큰 체격과 덥수룩한 털, 풍성한 꼬리가 특징인 고양이 품종입니다. 성장 후 체격을 고려한 튼튼한 생활 설비와 규칙적인 빗질이 필요합니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": ""
+    },
+    {
+      "product_id": "RP-LG-01",
+      "name_en_original": "Leopard Gecko",
+      "name_ko": "레오파드 게코",
+      "ui_label": "레오파드 게코",
+      "summary": "주로 땅에서 생활하고 해질녘과 새벽에 활동하는 도마뱀붙이입니다. 먹이곤충과 따뜻한 쪽·서늘한 쪽의 은신처, 탈피를 위한 습식 은신처를 준비해야 합니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": ""
+    },
+    {
+      "product_id": "RP-CG-01",
+      "name_en_original": "Crested Gecko",
+      "name_ko": "크레스티드 게코",
+      "ui_label": "크레스티드 게코",
+      "summary": "눈 위에서 등으로 이어지는 볏 모양의 돌기가 특징인 도마뱀붙이입니다. 가지를 오를 수 있는 높은 사육장과 환기·습도 관리, 종에 맞는 식단이 필요합니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": ""
+    },
+    {
+      "product_id": "RP-BD-01",
+      "name_en_original": "Bearded Dragon",
+      "name_ko": "비어디드 드래곤",
+      "ui_label": "비어디드 드래곤",
+      "summary": "턱 아래의 가시 같은 비늘이 수염처럼 보이는 도마뱀입니다. 일광욕 구역과 서늘한 구역, 적절한 UVB 조명을 마련하고 연령에 맞는 채소·먹이곤충 식단을 준비해야 합니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": "화면과 RAG에 동의어·표기 차이가 있음. 다른 동물로 바뀐 것은 아님."
+    },
+    {
+      "product_id": "AV-BG-01",
+      "name_en_original": "Budgerigar",
+      "name_ko": "사랑앵무",
+      "ui_label": "사랑앵무",
+      "summary": "작은 체구와 긴 꼬리를 지닌 앵무류로 사랑앵무라고 불립니다. 비행과 놀이 공간, 교감 기회와 균형 잡힌 식단이 필요하며 씨앗만으로 먹이를 구성하지 않습니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": "화면 잉꼬는 통칭. RAG의 사랑앵무로 표시 통일 권장."
+    },
+    {
+      "product_id": "AV-CT-01",
+      "name_en_original": "Cockatiel",
+      "name_ko": "왕관앵무",
+      "ui_label": "왕관앵무",
+      "summary": "머리의 관모와 긴 꼬리, 휘파람 같은 소리가 특징인 앵무류입니다. 꼬리가 눌리지 않는 활동 공간과 안정적인 횃대, 조용한 휴식 환경이 필요합니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": ""
+    },
+    {
+      "product_id": "AV-CN-01",
+      "name_en_original": "Canary",
+      "name_ko": "카나리아",
+      "ui_label": "카나리아",
+      "summary": "노래와 다양한 깃털 색으로 알려진 작은 새입니다. 수평으로 날 수 있는 공간과 균형 잡힌 식단이 필요하며 모든 개체가 같은 정도로 노래하지는 않습니다.",
+      "assessment": "기본 특징·식단의 큰 방향 일치; 임상 검토 대기",
+      "note": ""
+    }
+  ],
+  "supplies": [
+    {
+      "supply_id": "food",
+      "name_ko": "기존 식단에 맞는 먹이",
+      "category": "feeding",
+      "animal_links": 24,
+      "demo_product_id": "DMP-009",
+      "demo_item_id": "DMI-009",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "종·연령·기존 식단에 맞는 먹이를 준비하는 항목입니다. 사료, 배합식, 채소, 먹이곤충 등 구성은 동물마다 다르며 하나의 공용 사료를 뜻하지 않습니다.",
+      "unverified_reference_photo_hidden": true
+    },
+    {
+      "supply_id": "food_bowl",
+      "name_ko": "먹이 그릇",
+      "category": "feeding",
+      "animal_links": 16,
+      "demo_product_id": "DMP-010",
+      "demo_item_id": "DMI-010",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "종과 체격, 먹이 형태에 맞는 급여 용기입니다. 수조 안의 먹이 공급이나 파충류의 먹이곤충 급여를 반려견용 그릇으로 대체한다는 뜻이 아닙니다.",
+      "unverified_reference_photo_hidden": true
+    },
+    {
+      "supply_id": "water_bowl",
+      "name_ko": "물그릇",
+      "category": "feeding",
+      "animal_links": 19,
+      "demo_product_id": "DMP-032",
+      "demo_item_id": "DMI-032",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "깨끗한 물을 제공하는 그릇입니다. 종과 체격, 접근성에 맞는 재질·깊이·안정성을 확인하고 이미 적합한 그릇이 있으면 새로 구매하지 않습니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "harness",
+      "name_ko": "체격에 맞는 하네스",
+      "category": "walking",
+      "animal_links": 6,
+      "demo_product_id": "DMP-011",
+      "demo_item_id": "DMI-011",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "체격과 움직임에 맞게 조절하고 빠짐을 방지하는 산책 장비입니다. 몸에 맞는지 확인하며 리드줄과 구분합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "lead",
+      "name_ko": "리드줄",
+      "category": "walking",
+      "animal_links": 6,
+      "demo_product_id": "DMP-016",
+      "demo_item_id": "DMI-016",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "산책 중 보호자가 잡는 연결 줄입니다. 하네스와 연결 부위의 호환성·상태를 확인합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "carrier",
+      "name_ko": "이동장 또는 차량 안전장치",
+      "category": "transport",
+      "animal_links": 11,
+      "demo_product_id": "DMP-005",
+      "demo_item_id": "DMI-005",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "안전한 이동을 위한 이동장 또는 차량 고정 장치입니다. 종·성장 크기와 이동 방법에 적합한 제품을 선택합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "cleaning",
+      "name_ko": "배변·청소용품",
+      "category": "hygiene",
+      "animal_links": 6,
+      "demo_product_id": "DMP-006",
+      "demo_item_id": "DMI-006",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "배변과 생활 공간 오염을 관리하는 청소용품입니다. 동물과 접촉하는 표면에 사용할 수 있는 제품인지 확인합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "bed",
+      "name_ko": "안전한 휴식 자리",
+      "category": "housing",
+      "animal_links": 11,
+      "demo_product_id": "DMP-001",
+      "demo_item_id": "DMI-001",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "안전하고 편안하게 쉴 수 있는 자리입니다. 이미 적합한 잠자리가 있으면 별도 침대를 새로 살 필요는 없습니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "brush",
+      "name_ko": "빗질 도구",
+      "category": "grooming",
+      "animal_links": 5,
+      "demo_product_id": "DMP-003",
+      "demo_item_id": "DMI-003",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "털의 엉킴과 오염을 관리하는 빗질 도구입니다. 털 길이·피부 상태에 맞는 도구와 관리 방법을 확인합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "litter_box",
+      "name_ko": "고양이 화장실",
+      "category": "hygiene",
+      "animal_links": 5,
+      "demo_product_id": "DMP-020",
+      "demo_item_id": "DMI-020",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "고양이가 편하게 출입하고 몸을 돌릴 수 있는 화장실입니다. 체격·보행 상태와 배치 장소를 고려합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "litter",
+      "name_ko": "기존에 사용하던 모래",
+      "category": "hygiene",
+      "animal_links": 5,
+      "demo_product_id": "DMP-019",
+      "demo_item_id": "DMI-019",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "고양이 화장실에 사용하는 모래입니다. 초기에는 기존에 사용하던 종류와 반응을 확인하고 갑자기 전부 바꾸지 않습니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "hide",
+      "name_ko": "은신처",
+      "category": "housing",
+      "animal_links": 6,
+      "demo_product_id": "DMP-014",
+      "demo_item_id": "DMI-014",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "동물이 몸을 숨기고 쉴 수 있는 구조물입니다. 종과 사육 환경에 맞는 위치·공간·안전성을 확인합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "scratcher",
+      "name_ko": "스크래처",
+      "category": "housing",
+      "animal_links": 5,
+      "demo_product_id": "DMP-026",
+      "demo_item_id": "DMI-026",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "고양이의 긁기 행동을 위한 시설입니다. 성장 크기를 지탱하는 안정성과 이미 보유한 시설의 적합성을 확인합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "tank",
+      "name_ko": "종·성체 크기에 맞는 수조 또는 연못",
+      "category": "aquarium",
+      "animal_links": 4,
+      "demo_product_id": "DMP-028",
+      "demo_item_id": "DMI-028",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "수중 사육 환경을 담는 수조 또는 연못입니다. 종·성체 크기·사육 마릿수에 맞는 공간과 여과 환경을 먼저 확인합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "filter",
+      "name_ko": "여과 장치",
+      "category": "aquarium",
+      "animal_links": 4,
+      "demo_product_id": "DMP-008",
+      "demo_item_id": "DMI-008",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "수조의 오염물 관리와 안정적인 수질 유지에 사용하는 여과 장치입니다. 수조 크기·유량·여과 방식에 맞는 제품을 확인합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "pump",
+      "name_ko": "순환 펌프",
+      "category": "aquarium",
+      "animal_links": 1,
+      "demo_product_id": "DMP-023",
+      "demo_item_id": "DMI-023",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "물을 순환시키는 장치입니다. 여과기 등에 순환 기능이 이미 포함돼 있으면 중복 구매하지 않습니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "oxygen",
+      "name_ko": "산소 공급 장치",
+      "category": "aquarium",
+      "animal_links": 1,
+      "demo_product_id": "DMP-021",
+      "demo_item_id": "DMI-021",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "수중 산소 공급을 위한 장치입니다. 수조·연못의 기존 여과·폭기 기능과 실제 환경을 함께 확인합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "water_test",
+      "name_ko": "물 검사 키트",
+      "category": "aquarium",
+      "animal_links": 4,
+      "demo_product_id": "DMP-033",
+      "demo_item_id": "DMI-033",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "수조 조건에 맞는 물 검사 키트입니다. 암모니아·아질산·pH 등 필요한 항목과 담수·해수 적용 범위를 확인하며 음용수 검사 키트로 대체 가능하다고 보장하지 않습니다.",
+      "unverified_reference_photo_hidden": true
+    },
+    {
+      "supply_id": "water_treatment",
+      "name_ko": "수돗물 염소·클로라민 처리제",
+      "category": "aquarium",
+      "animal_links": 4,
+      "demo_product_id": "DMP-034",
+      "demo_item_id": "DMI-034",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "수돗물의 염소·클로라민을 처리하는 수조용 제품입니다. 적용 대상과 사용법은 실제 제품 표시를 확인합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "thermometer",
+      "name_ko": "온도 측정기",
+      "category": "environment",
+      "animal_links": 8,
+      "demo_product_id": "DMP-029",
+      "demo_item_id": "DMI-029",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "동물이 생활하는 구역의 온도를 측정하는 기기입니다. 온도를 제어하는 온도조절기나 습도를 측정하는 습도계와 구분합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "salinity",
+      "name_ko": "해수용 염도계",
+      "category": "aquarium",
+      "animal_links": 1,
+      "demo_product_id": "DMP-025",
+      "demo_item_id": "DMI-025",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "해수 조건의 염도를 측정하는 기기입니다. 담수어의 기본 필수품으로 일괄 적용하지 않습니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "quarantine_tank",
+      "name_ko": "여과된 격리 수조·공간",
+      "category": "aquarium",
+      "animal_links": 2,
+      "demo_product_id": "DMP-024",
+      "demo_item_id": "DMI-024",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "새 개체를 기존 개체와 분리 관찰하는 여과된 수조 또는 공간입니다. 기존의 적합한 격리 시설이 있으면 중복 구매하지 않습니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "heater",
+      "name_ko": "히터 또는 종에 맞는 열원",
+      "category": "environment",
+      "animal_links": 5,
+      "demo_product_id": "DMP-013",
+      "demo_item_id": "DMI-013",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "필요한 온도 환경을 유지하는 열원입니다. 수조용 히터와 파충류 사육장의 열원은 서로 대체하지 않으며 실제 환경과 장비 사양을 확인합니다.",
+      "unverified_reference_photo_hidden": true
+    },
+    {
+      "supply_id": "lid",
+      "name_ko": "수조 덮개",
+      "category": "aquarium",
+      "animal_links": 1,
+      "demo_product_id": "DMP-017",
+      "demo_item_id": "DMI-017",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "수조의 탈출·이물 유입 방지 등에 사용하는 덮개입니다. 해당 종에 필요한 환기와 수면 접근을 막지 않는 규격을 확인합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "siphon",
+      "name_ko": "사이펀",
+      "category": "aquarium",
+      "animal_links": 1,
+      "demo_product_id": "DMP-027",
+      "demo_item_id": "DMI-027",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "수조의 찌꺼기 제거와 물 교환에 사용하는 도구입니다. 검역 공간과 기존 개체의 청소 도구는 구분합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "enclosure",
+      "name_ko": "종에 맞는 잠금·환기 사육장",
+      "category": "housing",
+      "animal_links": 4,
+      "demo_product_id": "DMP-007",
+      "demo_item_id": "DMI-007",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "육상 동물의 사육 공간입니다. 종·성체 크기에 맞는 잠금, 환기, 온습도 환경과 배치 공간을 확인합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "thermostat",
+      "name_ko": "온도조절기",
+      "category": "environment",
+      "animal_links": 4,
+      "demo_product_id": "DMP-030",
+      "demo_item_id": "DMI-030",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "사육용 열원을 제어하는 온도조절기입니다. 실내 냉난방 조절기와 같다고 보장하지 않으며 센서 위치와 열원 호환성을 확인합니다.",
+      "unverified_reference_photo_hidden": true
+    },
+    {
+      "supply_id": "heat_guard",
+      "name_ko": "열원 보호 장치",
+      "category": "environment",
+      "animal_links": 4,
+      "demo_product_id": "DMP-012",
+      "demo_item_id": "DMI-012",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "동물이 열원과 직접 접촉하거나 파손된 램프에 다치는 것을 막는 보호 장치입니다. 해당 열원과 사육장에 맞는 구조인지 확인합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "lighting",
+      "name_ko": "종에 맞는 조명",
+      "category": "environment",
+      "animal_links": 2,
+      "demo_product_id": "DMP-018",
+      "demo_item_id": "DMI-018",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "가시광선과 주야 주기 등 필요한 조명 환경을 위한 항목입니다. UVB 기능과 구분하며 적합한 겸용 장비가 있으면 같은 기능을 중복 구매하지 않습니다.",
+      "unverified_reference_photo_hidden": true
+    },
+    {
+      "supply_id": "uvb",
+      "name_ko": "UVB 조명",
+      "category": "environment",
+      "animal_links": 4,
+      "demo_product_id": "DMP-031",
+      "demo_item_id": "DMI-031",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "종·개체에 맞는 UVB 노출을 제공하는 사육용 조명입니다. 일반 조명이나 소독용 자외선 램프를 뜻하지 않으며 제품의 용도·설치 조건·교체 지침을 확인합니다.",
+      "unverified_reference_photo_hidden": true
+    },
+    {
+      "supply_id": "branches",
+      "name_ko": "사육장 가지",
+      "category": "housing",
+      "animal_links": 2,
+      "demo_product_id": "DMP-002",
+      "demo_item_id": "DMI-002",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "사육 공간의 이동·오르기 행동을 위한 가지입니다. 종에 맞는 재료와 구조, 고정 상태를 확인합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "hygrometer",
+      "name_ko": "습도 측정기",
+      "category": "environment",
+      "animal_links": 3,
+      "demo_product_id": "DMP-015",
+      "demo_item_id": "DMI-015",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "동물이 생활하는 구역의 습도를 측정하는 기기입니다. 온도계와 기능을 구분하고 적합한 온습도계가 이미 있으면 중복 구매하지 않습니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "wet_hide",
+      "name_ko": "습식 은신처",
+      "category": "housing",
+      "animal_links": 1,
+      "demo_product_id": "DMP-035",
+      "demo_item_id": "DMI-035",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "국소적으로 적절한 습도를 제공하는 은신처입니다. 일반 은신처와 습도 기능을 구분하고 종에 맞는 환경을 확인합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "cage",
+      "name_ko": "종에 맞는 케이지",
+      "category": "housing",
+      "animal_links": 5,
+      "demo_product_id": "DMP-004",
+      "demo_item_id": "DMI-004",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "조류가 생활하고 이동할 수 있는 케이지입니다. 종·체격에 맞는 공간, 철망 간격, 잠금과 배치 장소를 확인합니다.",
+      "unverified_reference_photo_hidden": false
+    },
+    {
+      "supply_id": "perches",
+      "name_ko": "종에 맞는 횃대",
+      "category": "housing",
+      "animal_links": 5,
+      "demo_product_id": "DMP-022",
+      "demo_item_id": "DMI-022",
+      "name_matches": true,
+      "actual_product_spec_verified": false,
+      "description_ko": "조류가 앉고 이동하는 횃대입니다. 종·체격에 맞는 재료·굵기·고정 상태와 비행 동선을 확인합니다.",
+      "unverified_reference_photo_hidden": false
+    }
+  ],
+  "findings": [
+    {
+      "id": "legacy_product_text",
+      "severity": "review",
+      "affected_ids": [
+        "AV-CB-01",
+        "AV-SB-02",
+        "FL-DSH-01",
+        "FL-DLH-02",
+        "RP-SN-01",
+        "K9-DL-01"
+      ],
+      "proposal": "원본 스냅샷은 보존하고 표시 설명은 검토된 한국어 소개를 재사용. 데이터 담당 검토 후 원본 설명 교정은 별도 적용.",
+      "original_finding": "원본 PRODUCT 설명에 마케팅·가상 문구가 남고 검색 화면은 이 설명을 직접 사용함. 종·개체의 검증된 사실로 RAG에 넣으면 안 됨.",
+      "result": "한국어 소개를 검색 화면·기존 PRODUCT 설명에 반영. 동물 26개 표시명 통일, Dalmatian 오탈자 및 가상 옵션 안전성 오해 문구 교정. 원본 스냅샷은 이력으로 보존.",
+      "status": "corrected"
+    },
+    {
+      "id": "reptile_water_bowl_missing",
+      "severity": "review",
+      "affected_ids": [
+        "RP-LG-01",
+        "RP-CG-01",
+        "RP-BD-01"
+      ],
+      "proposal": "기존 water_bowl 종류에 종에 맞는 물그릇 규격의 연결 후보를 검토. 새 가격·수량·운영 승인을 임의 생성하지 않음.",
+      "evidence": [
+        "RP-LG-01:first14:day-09",
+        "RP-CG-01:first14:day-08",
+        "RP-BD-01:first14:day-05",
+        "https://www.rspca.org.uk/adviceandwelfare/pets/other/leopardgecko",
+        "https://www.rspca.org.uk/adviceandwelfare/pets/other/crestedgecko",
+        "https://www.rspca.org.uk/documents/1494939/0/Bearded%20Dragon%20Care%20Sheet%20%28PDF%20350KB%29.pdf/151bb6df-1c35-a484-6de8-bffed4985abf?t=1556100899951"
+      ],
+      "original_finding": "필수 목록에 water_bowl 연결이 없으나 일차별 관리와 공개 관리 안내에는 물·물그릇 관리가 나옴.",
+      "result": "LG·CG·BD 물그릇 3개 연결 및 초기 준비 설명 추가.",
+      "status": "corrected"
+    },
+    {
+      "id": "reptile_food_spec_incomplete",
+      "severity": "review",
+      "affected_ids": [
+        "RP-CG-01/food",
+        "RP-BD-01/food"
+      ],
+      "proposal": "CG는 기존 종 전용 식단 구성과 제품 용도를 확인하는 문구, BD는 연령에 맞는 채소·먹이곤충 식단을 반영하는 규격으로 검토. 문장·근거 해시 검토 후 담당자가 갱신.",
+      "original_finding": "food 규격이 먹이곤충으로만 축약되어 프로필·routine의 배합식/식단 구성 또는 채소·곤충 구분을 충분히 전달하지 못함.",
+      "result": "CG는 종 전용 배합식과 먹이곤충, BD는 잎채소와 먹이곤충을 구분.",
+      "status": "corrected"
+    },
+    {
+      "id": "reptile_lighting_humidity_gap",
+      "severity": "review",
+      "affected_ids": [
+        "RP-LG-01",
+        "RP-CG-01",
+        "RP-BD-01"
+      ],
+      "proposal": "인용 RSPCA의 조명·습도 측정 요건과 실제 장비 사양을 대조하여 중복 구매 없이 필요한 기능을 명세. 수치·장비를 일괄 필수로 확정하지 않음.",
+      "original_finding": "LG·CG의 조명 명세는 일반 lighting이고 UVB 종류와 연결되지 않음. LG·BD는 습도 관찰을 안내하지만 hygrometer 연결이 없음. 실제 장비가 복합 기능인지도 미정.",
+      "result": "LG·CG UVB, LG·BD 습도계, BD 은신처 추가. 기존 장비 기능 중복 구매 주의 표시. 장모 견·고양이 브러시 3개도 추가.",
+      "status": "corrected"
+    },
+    {
+      "id": "reference_photos_not_product_spec",
+      "severity": "review",
+      "affected_ids": [
+        "food",
+        "food_bowl",
+        "heater",
+        "lighting",
+        "thermostat",
+        "uvb",
+        "water_test"
+      ],
+      "proposal": "실제 SKU별 판매 사진을 받거나 검증된 종별 예시로 교체. 현재 참고 사진 문구와 출처 표시는 보존.",
+      "original_finding": "먹이는 고양이 건사료, heater는 수조 히터, lighting은 수조 조명, thermostat은 사육 전용 아님, uvb는 UVB 출력 미확인, water_test는 음용수 키트의 참고 사진. 종별 실제 판매품이나 기능 검증 사진으로 사용할 수 없음.",
+      "result": "검증되지 않은 공통 사진 7종 표시 차단. 실제 상품 사진 우선 및 이미지 준비 중 안내. 원본/출처 보존.",
+      "status": "corrected"
+    },
+    {
+      "id": "generic_demo_sku",
+      "severity": "review",
+      "affected_ids": [
+        "DMP-009/DMI-009",
+        "DMP-012/DMI-012"
+      ],
+      "proposal": "실제 판매 시 종·연령·사양별 SKU와 재고·판매 상태를 데이터 담당자가 확정. 현재 가상 표시·가격을 실제 판매 승인으로 전환하지 않음.",
+      "original_finding": "food·heater 등 하나의 가상 판매 품목이 여러 동물 종류에 공통 연결됨. 시연 연결은 유효하지만 실제로 같은 사료·열원이 모든 동물에 맞다는 뜻이 아님.",
+      "result": "35종 모두 목적·제한 설명 추가, 가상 상품·가격·재고 표시 유지. 실제 SKU는 담당자가 제공할 때 매핑해야 함.",
+      "status": "demo_description_corrected_real_sku_pending"
+    },
+    {
+      "id": "draft_source_versions_outdated",
+      "severity": "review",
+      "count": 364,
+      "proposal": "내용 검토 후 새 문서 해시를 재확인하여 명시적으로 승인. 검토 SQL 재실행만으로 기존 행이 덮어써지지 않는 것은 안전 설계.",
+      "original_finding": "현재 본문과 해시가 다른 검토용 adopt_care_source 행. 모두 비활성이므로 변경된 자료가 기존 승인으로 제공되지는 않음.",
+      "result": "교정 SQL 적용 후 이전 버전 364건→0건. 비활성·임상 미승인 유지.",
+      "status": "corrected"
+    },
+    {
+      "id": "active_demo_supply_versions_outdated",
+      "severity": "review",
+      "count": 24,
+      "affected_ids": [
+        "FI-SW-01/tank",
+        "FI-FW-01/tank",
+        "FI-FW-01/filter",
+        "FI-FW-01/water_test",
+        "FI-FW-01/thermometer",
+        "FI-FW-01/water_treatment",
+        "FI-FW-01/pump",
+        "FI-FW-01/oxygen",
+        "FI-FW-01/quarantine_tank",
+        "FI-FW-02/tank",
+        "FI-FW-02/filter",
+        "FI-FW-02/water_test",
+        "FI-FW-02/thermometer",
+        "FI-FW-02/water_treatment",
+        "FI-FW-02/siphon",
+        "FI-BT-01/tank",
+        "FI-BT-01/filter",
+        "FI-BT-01/water_test",
+        "FI-BT-01/thermometer",
+        "FI-BT-01/water_treatment",
+        "FI-BT-01/heater",
+        "FI-BT-01/lid",
+        "FI-BT-01/hide",
+        "RP-CG-01/food"
+      ],
+      "proposal": "이전/현재 문서의 변경과 용품 규격을 담당자가 검토한 뒤 갱신. 현재 DB의 승인·가격·재고를 자동 덮어쓰지 않음.",
+      "original_finding": "활성 시연 용품 관계의 source_version이 최신 문서 해시와 다름. 모든 evidence_text는 아직 최신 본문에 존재하나 버전 재검토가 필요.",
+      "result": "교정 SQL 적용 후 이전 버전 24건→0건. 시연 연결만 명시 opt-in으로 유지. 가격·재고·실판매 상태 보존.",
+      "status": "corrected"
+    },
+    {
+      "id": "synthetic_currency_policy",
+      "severity": "review",
+      "affected_ids": [
+        "policy:live-data"
+      ],
+      "proposal": "운영 정책 문서는 확정된 달러 표시·DB 단가 계약으로 별도 검토하고 합성 policy는 개발 전용으로 분리.",
+      "original_finding": "합성 policy는 통화를 임의 확정하지 말라고 하지만 현재 웹 표시 계약은 USD임. 합성 정책을 운영 서비스 정책으로 그대로 색인하면 불일치.",
+      "result": "현재 서비스 USD·소수점 두 자리·DB 가격 조회로 수정. 합성 비교/원본 옵션은 운영 사실에서 제외.",
+      "status": "corrected"
+    },
+    {
+      "id": "clinical_approval_pending",
+      "severity": "review",
+      "proposal": "문서·버전별 출처 대응 및 담당자 검토 후 운영 승인. 임의 접종 날짜·투약량을 만들지 않고 고정 14일 일정은 적응 관리 예시로 유지.",
+      "original_finding": "첫 14일 486건은 source_review_status·clinical_review_status가 pending. 출처 URL을 열 수 있거나 구조 검사가 통과해도 임상 승인 완료가 아님.",
+      "result": "전문 검토 없이 임상 승인을 생성하지 않음. 승인된 사육 조건 0건 유지, 운영 후보 데이터 승인은 데이터 담당 영역.",
+      "status": "requires_external_review"
+    },
+    {
+      "id": "input_schema_not_fastapi_payload",
+      "severity": "information",
+      "affected_ids": [
+        "rag-data/care_plan_input.schema.json",
+        "fastapi/app/schemas.py"
+      ],
+      "proposal": "현재 연동에는 docs/AI_API_SPECIFICATION.md와 실제 DTO 사용. 나이·진료 기록·실제 접종 알림은 현재 수집·연동 완료로 보고하지 않음.",
+      "original_finding": "care_plan_input은 향후 사용자별 계획 입력 초안이며 현재 FastAPI CarePlanRequest의 직접 요청 형식이 아님.",
+      "result": "향후 개체 입력 초안임을 title/$comment에 명시. 실제 FastAPI 요청 계약은 변경하지 않음.",
+      "status": "corrected"
+    },
+    {
+      "id": "product_plan_not_individual_item_plan",
+      "severity": "review",
+      "affected_ids": [
+        "FI-BT-01/EST-29",
+        "FI-BT-01/EST-30",
+        "RP-BD-01/EST-41",
+        "RP-BD-01/EST-42"
+      ],
+      "proposal": "동물별 일반 계획과 개체별 계획을 구분하고 근거의 적용 조건을 검토. 현재 입력에 없는 성별·연령·진료 이력을 AI가 추정하지 않도록 유지.",
+      "original_finding": "계획은 PRODUCT 단위이며 베타의 Male/Female, 비어디드 드래곤의 Juvenile/Adult 등 ITEM 차이와 개체별 종·연령을 자동으로 반영하지 않음. 베타 setup의 수조 예시는 단독 수컷이라는 적용 조건이 본문에만 있음.",
+      "result": "계획 metadata와 overview에 일반 계획 적용 범위·나이/건강/성별 확인 조건을 명시. 베타 수컷 단독 예시를 모든 개체에 일반화하지 않음.",
+      "status": "corrected"
+    }
+  ]
+}

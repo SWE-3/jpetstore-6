@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "양육 계획 입력 계약 초안",
+  "title": "향후 개체별 양육 계획 입력 초안 (현재 FastAPI 요청 DTO와 구분)",
+  "$comment": "현재 서비스는 PRODUCT 단위 일반 안내를 제공하며 이 초안의 개체별 입력을 수집·추정하지 않는다. 현재 외부 요청은 docs/AI_API_SPECIFICATION.md와 FastAPI CarePlanRequest를 따른다.",
   "description": "사용자별 입력 구조의 초안. 앱 연동 계약 확정 및 검증 구현이 필요하며 RAG 색인에 넣지 않는다. 실제 건강 기록은 공용 시드에 넣지 않는다.",
   "type": "object",
   "additionalProperties": false,

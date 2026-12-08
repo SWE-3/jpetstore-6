@@ -171,3 +171,8 @@ CI는 로컬 `.env`와 개발자 계정 대신 기존 PostgreSQL 초기화 액�
 실행용 WAR는 PostgreSQL JDBC를 사용한다. HSQLDB 드라이버는 테스트 범위에 있으며 원본 SQL 세 파일도 보존한다. 애플리케이션 시작 시 SQL을 자동 적용하지 않으므로 재시작해도 기존 DB의 데이터가 유지된다.
 
 PostgreSQL의 스키마는 기존 PK·FK·인덱스·NULL 허용 여부를 유지한다. 가격과 금액은 `decimal(10,2)`이고 주문일 및 주문 상태 날짜는 원본과 같은 `date`다. 주문 목록과 상세를 조회할 때는 JDBC가 기존 Java `LocalDateTime` 필드에 매핑할 수 있도록 주문일을 자정의 `timestamp`로 읽는다. 인용하지 않은 식별자는 PostgreSQL에서 소문자로 처리되므로 기존 Mapper의 대문자 SQL과 함께 사용할 수 있다. 주문 번호는 기존 `sequence` 테이블의 `ordernum` 행을 트랜잭션에서 잠그고 증가시킨다.
+
+
+### 기존 동물·용품·RAG 설명 교정
+
+초기화 없이 기존 자료를 갱신하는 순서와 명시적 opt-in은 [데이터 내용 교정 결과](DATA_CONTENT_AUDIT.md#다른-팀원-db에-적용)를 따른다. 교정 SQL은 알려진 이전 값만 갱신하고 가격·재고·사용자 수정과 임상 승인을 보존한다. 실제 판매 DB에는 시연 SQL을 적용하지 않는다.

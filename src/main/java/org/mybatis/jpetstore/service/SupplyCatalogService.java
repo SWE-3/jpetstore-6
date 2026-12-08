@@ -55,6 +55,10 @@ public class SupplyCatalogService {
           "food_bowl", "harness", "heat_guard", "heater", "hide", "hygrometer", "lead", "lid", "lighting", "litter",
           "litter_box", "oxygen", "perches", "pump", "quarantine_tank", "salinity", "scratcher", "siphon", "tank",
           "thermometer", "thermostat", "uvb", "water_bowl", "water_test", "water_treatment", "wet_hide")));
+  // 종별 제품·성능을 확인하지 못한 참고 사진은 실제 용품 사진처럼 표시하지 않는다.
+  private static final Set<String> UNVERIFIED_PHOTOS = new LinkedHashSet<>(
+      Arrays.asList("food", "food_bowl", "heater", "lighting", "thermostat", "uvb", "water_test"));
+
   private final AdoptionDataMapper data;
   private final ItemMapper items;
   private final Optional<ItemSalePolicy> salePolicy;
@@ -211,18 +215,18 @@ public class SupplyCatalogService {
           return "/images/" + image.group(1);
         }
       }
-      return REFERENCE_PHOTOS.contains(row.supplyId) ? "/images/supply-" + row.supplyId.replace('_', '-') + ".jpg"
-          : null;
+      return REFERENCE_PHOTOS.contains(row.supplyId) && !UNVERIFIED_PHOTOS.contains(row.supplyId)
+          ? "/images/supply-" + row.supplyId.replace('_', '-') + ".jpg" : null;
     }
 
     public String getImageNote() {
       String image = getImage();
+      if (image == null && UNVERIFIED_PHOTOS.contains(row.supplyId)) {
+        return "종별 실제 제품 사진 준비 중 · 설명의 용도와 규격을 확인해 주세요";
+      }
       if (!REFERENCE_PHOTOS.contains(row.supplyId) || image == null
           || !image.equals("/images/supply-" + row.supplyId.replace('_', '-') + ".jpg")) {
         return null;
-      }
-      if ("uvb".equals(row.supplyId)) {
-        return "자외선 램프 형태 예시 · UVB 전용 제품·출력 미확인";
       }
       if ("wet_hide".equals(row.supplyId)) {
         return "덮개형 은신처 설치 예시 · 습도 성능 미확인";

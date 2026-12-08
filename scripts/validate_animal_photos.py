@@ -33,6 +33,9 @@ def main():
     assert mapping and set(re.findall(r'"([A-Z0-9-]+)"', mapping.group(1))) == ids
     names = (ROOT / "src/main/webapp/WEB-INF/jsp/catalog/IncludeBreedNames.jspf").read_text(encoding="utf-8")
     assert set(re.findall(r"'([A-Z0-9-]+)'\s*:", names)) == ids
+    labels = dict(re.findall(r"'([A-Z0-9-]+)'\s*:\s*'([^']+)'", names))
+    assert all(labels[a["product_id"]] == a["name_ko"] for a in animals), "화면과 RAG의 동물 이름 불일치"
+    assert all(p["name_ko"] == next(a["name_ko"] for a in animals if a["product_id"] == p["product_id"]) for p in photos), "사진 출처의 동물 이름 불일치"
     presentation = (ROOT / "src/main/webapp/WEB-INF/jsp/catalog/IncludeBreedPresentation.jspf").read_text(encoding="utf-8")
     assert '/images/animals/${product.productId}.jpg' in presentation
     for p in photos:

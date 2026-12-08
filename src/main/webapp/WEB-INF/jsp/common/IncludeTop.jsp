@@ -68,11 +68,11 @@
                 <div id="MenuContent">
                     <c:choose>
                         <c:when test="${sessionScope.accountBean == null || !sessionScope.accountBean.authenticated}">
-                            <a href="${pageContext.request.contextPath}/account" lang="en">Sign In</a>
+                            <a href="${pageContext.request.contextPath}/account">로그인</a>
                         </c:when>
                         <c:otherwise>
-                            <a href="${pageContext.request.contextPath}/account/signoff" lang="en">Sign Out</a>
-                            <a href="${pageContext.request.contextPath}/account/edit" lang="en">My Account</a>
+                            <a href="${pageContext.request.contextPath}/account/signoff">로그아웃</a>
+                            <a href="${pageContext.request.contextPath}/account/edit">내 정보</a>
                         </c:otherwise>
                     </c:choose>
                     <a class="cart-link" href="${pageContext.request.contextPath}/cart">
@@ -87,7 +87,7 @@
         <nav class="site-navigation" aria-label="입양 및 카탈로그">
             <div class="site-navigation-inner">
                 <c:set var="animalBrowseUrl" value="${pageContext.request.contextPath}/catalog" />
-                <a class="adopt-link" href="${pageContext.request.contextPath}/adopt/conditions" aria-label="JPetAIdopt 입양 지원" aria-current="${adoptPage ? 'true' : 'false'}">JPetAIdopt</a>
+                <a class="adopt-link" href="${pageContext.request.contextPath}/adopt/conditions" aria-label="JPetAIdopt 입양 지원" aria-current="${adoptPage ? 'true' : 'false'}">입양 지원</a>
                 <a href="${homePage ? '' : animalBrowseUrl}#animal-categories" aria-current="${homePage ? 'true' : 'false'}">동물 살펴보기</a>
                 <a href="${pageContext.request.contextPath}/catalog/supplies" aria-current="${suppliesPage ? 'page' : 'false'}">동물 용품</a>
             </div>
