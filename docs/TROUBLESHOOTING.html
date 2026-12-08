@@ -238,15 +238,18 @@ public boolean       complete(HttpSession session, Response response)
 
 public Optional&lt;Request&gt; start(String flowKey, UUID revision, String productId)
 </code></pre>
-<pre class="mermaid">flowchart LR
-    subgraph 지금
+<pre class="mermaid">flowchart TB
+    subgraph now["지금"]
+        direction LR
         C1[Controller] --&gt; S1[Service] --&gt; H1[(HttpSession)]
     end
-    subgraph 개선
-        C2[Controller] --&gt; S2[Service] --&gt; I[AdoptionStateStore&lt;br/&gt;인터페이스]
+    subgraph next["개선"]
+        direction LR
+        C2[Controller] --&gt; S2[Service] --&gt; I["AdoptionStateStore&lt;br/&gt;인터페이스"]
         I --&gt; H2[(세션 구현)]
         I -.추후 교체.-&gt; D[(DB 구현)]
     end
+    now ~~~ next
 </pre>
 <p><strong>비용과 판단</strong></p>
 <div class="table"><table>
