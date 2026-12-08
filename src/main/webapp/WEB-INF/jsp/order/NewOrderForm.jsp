@@ -35,21 +35,21 @@
             <div class="account-fields">
         <div class="account-field"><label for="order-cardType">카드 종류</label><select id="order-cardType" name="cardType">
                         <c:forEach var="type" items="${creditCardTypes}">
-                            <option value="<c:out value=\'${type}\'/>"><c:out value="${type}"/></option>
+                            <option value="<c:out value='${type}'/>"><c:out value="${type}"/></option>
                     </c:forEach>
                     </select></div>
-        <div class="account-field form-wide"><label for="order-creditCard">카드 번호</label><input id="order-creditCard" type="text" name="creditCard" aria-describedby="order-demo" value="<c:out value=\'${order.creditCard}\'/>" /></div>
-        <div class="account-field"><label for="order-expiryDate">유효 기간 (월/연도)</label><input id="order-expiryDate" type="text" name="expiryDate" value="<c:out value=\'${order.expiryDate}\'/>" /></div>
+        <div class="account-field form-wide"><label for="order-creditCard">카드 번호</label><input id="order-creditCard" type="text" name="creditCard" aria-describedby="order-demo" value="<c:out value='${order.creditCard}'/>" /></div>
+        <div class="account-field"><label for="order-expiryDate">유효 기간 (월/연도)</label><input id="order-expiryDate" type="text" name="expiryDate" value="<c:out value='${order.expiryDate}'/>" /></div>
         </div></fieldset>
         <fieldset><legend>청구지</legend><div class="account-fields">
-        <div class="account-field"><label for="order-billToFirstName">이름</label><input id="order-billToFirstName" type="text" name="billToFirstName" value="<c:out value=\'${order.billToFirstName}\'/>" /></div>
-        <div class="account-field"><label for="order-billToLastName">성</label><input id="order-billToLastName" type="text" name="billToLastName" value="<c:out value=\'${order.billToLastName}\'/>" /></div>
-        <div class="account-field form-wide"><label for="order-billAddress1">기본 주소</label><input id="order-billAddress1" type="text" name="billAddress1" value="<c:out value=\'${order.billAddress1}\'/>" /></div>
-        <div class="account-field form-wide"><label for="order-billAddress2">상세 주소</label><input id="order-billAddress2" type="text" name="billAddress2" value="<c:out value=\'${order.billAddress2}\'/>" /></div>
-        <div class="account-field"><label for="order-billCity">도시</label><input id="order-billCity" type="text" name="billCity" value="<c:out value=\'${order.billCity}\'/>" /></div>
-        <div class="account-field"><label for="order-billState">주·도</label><input id="order-billState" type="text" name="billState" value="<c:out value=\'${order.billState}\'/>" /></div>
-        <div class="account-field"><label for="order-billZip">우편번호</label><input id="order-billZip" type="text" name="billZip" value="<c:out value=\'${order.billZip}\'/>" /></div>
-        <div class="account-field"><label for="order-billCountry">국가</label><input id="order-billCountry" type="text" name="billCountry" value="<c:out value=\'${order.billCountry}\'/>" /></div>
+        <div class="account-field"><label for="order-billToFirstName">이름</label><input id="order-billToFirstName" type="text" name="billToFirstName" value="<c:out value='${order.billToFirstName}'/>" /></div>
+        <div class="account-field"><label for="order-billToLastName">성</label><input id="order-billToLastName" type="text" name="billToLastName" value="<c:out value='${order.billToLastName}'/>" /></div>
+        <div class="account-field form-wide"><label for="order-billAddress1">기본 주소</label><input id="order-billAddress1" type="text" name="billAddress1" value="<c:out value='${order.billAddress1}'/>" /></div>
+        <div class="account-field form-wide"><label for="order-billAddress2">상세 주소</label><input id="order-billAddress2" type="text" name="billAddress2" value="<c:out value='${order.billAddress2}'/>" /></div>
+        <div class="account-field"><label for="order-billCity">도시</label><input id="order-billCity" type="text" name="billCity" value="<c:out value='${order.billCity}'/>" /></div>
+        <div class="account-field"><label for="order-billState">주·도</label><input id="order-billState" type="text" name="billState" value="<c:out value='${order.billState}'/>" /></div>
+        <div class="account-field"><label for="order-billZip">우편번호</label><input id="order-billZip" type="text" name="billZip" value="<c:out value='${order.billZip}'/>" /></div>
+        <div class="account-field"><label for="order-billCountry">국가</label><input id="order-billCountry" type="text" name="billCountry" value="<c:out value='${order.billCountry}'/>" /></div>
         <label class="account-option"><input type="checkbox" name="shippingAddressRequired" value="true" /> 다른 배송지 사용</label>
         </div></fieldset>
 

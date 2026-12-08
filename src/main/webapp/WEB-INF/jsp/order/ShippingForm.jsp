@@ -31,14 +31,14 @@
         <input type="hidden" name="confirmed" value="false" />
 
 <fieldset><legend>배송지</legend><div class="account-fields">
-        <div class="account-field"><label for="order-shipToFirstName">이름</label><input id="order-shipToFirstName" type="text" name="shipToFirstName" value="<c:out value=\'${order.shipToFirstName}\'/>" /></div>
-        <div class="account-field"><label for="order-shipToLastName">성</label><input id="order-shipToLastName" type="text" name="shipToLastName" value="<c:out value=\'${order.shipToLastName}\'/>" /></div>
-        <div class="account-field form-wide"><label for="order-shipAddress1">기본 주소</label><input id="order-shipAddress1" type="text" name="shipAddress1" value="<c:out value=\'${order.shipAddress1}\'/>" /></div>
-        <div class="account-field form-wide"><label for="order-shipAddress2">상세 주소</label><input id="order-shipAddress2" type="text" name="shipAddress2" value="<c:out value=\'${order.shipAddress2}\'/>" /></div>
-        <div class="account-field"><label for="order-shipCity">도시</label><input id="order-shipCity" type="text" name="shipCity" value="<c:out value=\'${order.shipCity}\'/>" /></div>
-        <div class="account-field"><label for="order-shipState">주·도</label><input id="order-shipState" type="text" name="shipState" value="<c:out value=\'${order.shipState}\'/>" /></div>
-        <div class="account-field"><label for="order-shipZip">우편번호</label><input id="order-shipZip" type="text" name="shipZip" value="<c:out value=\'${order.shipZip}\'/>" /></div>
-        <div class="account-field"><label for="order-shipCountry">국가</label><input id="order-shipCountry" type="text" name="shipCountry" value="<c:out value=\'${order.shipCountry}\'/>" /></div>
+        <div class="account-field"><label for="order-shipToFirstName">이름</label><input id="order-shipToFirstName" type="text" name="shipToFirstName" value="<c:out value='${order.shipToFirstName}'/>" /></div>
+        <div class="account-field"><label for="order-shipToLastName">성</label><input id="order-shipToLastName" type="text" name="shipToLastName" value="<c:out value='${order.shipToLastName}'/>" /></div>
+        <div class="account-field form-wide"><label for="order-shipAddress1">기본 주소</label><input id="order-shipAddress1" type="text" name="shipAddress1" value="<c:out value='${order.shipAddress1}'/>" /></div>
+        <div class="account-field form-wide"><label for="order-shipAddress2">상세 주소</label><input id="order-shipAddress2" type="text" name="shipAddress2" value="<c:out value='${order.shipAddress2}'/>" /></div>
+        <div class="account-field"><label for="order-shipCity">도시</label><input id="order-shipCity" type="text" name="shipCity" value="<c:out value='${order.shipCity}'/>" /></div>
+        <div class="account-field"><label for="order-shipState">주·도</label><input id="order-shipState" type="text" name="shipState" value="<c:out value='${order.shipState}'/>" /></div>
+        <div class="account-field"><label for="order-shipZip">우편번호</label><input id="order-shipZip" type="text" name="shipZip" value="<c:out value='${order.shipZip}'/>" /></div>
+        <div class="account-field"><label for="order-shipCountry">국가</label><input id="order-shipCountry" type="text" name="shipCountry" value="<c:out value='${order.shipCountry}'/>" /></div>
         </div></fieldset>
 
         <button type="submit" name="newOrder" value="Continue">주문 확인으로</button>
