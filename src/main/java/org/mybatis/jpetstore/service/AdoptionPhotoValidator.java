@@ -45,8 +45,8 @@ public class AdoptionPhotoValidator {
   private final int maxEdge;
 
   public AdoptionPhotoValidator(@Value("${JPETSTORE_PHOTO_FORMATS:jpeg,png}") String allowedFormats,
-      @Value("${JPETSTORE_PHOTO_MAX_BYTES:5242880}") int maxBytes,
-      @Value("${JPETSTORE_PHOTO_MAX_PIXELS:12000000}") long maxPixels,
+      @Value("${JPETSTORE_PHOTO_MAX_BYTES:10485760}") int maxBytes,
+      @Value("${JPETSTORE_PHOTO_MAX_PIXELS:25000000}") long maxPixels,
       @Value("${JPETSTORE_PHOTO_MAX_EDGE:6000}") int maxEdge) {
     for (String value : allowedFormats.split(",")) {
       String format = value.trim().toLowerCase(Locale.ROOT);

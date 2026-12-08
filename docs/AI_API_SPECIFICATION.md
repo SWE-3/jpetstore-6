@@ -365,7 +365,7 @@ flowchart LR
 | `JPETSTORE_AI_BASE_URL` | `http://localhost:8000` | FastAPI 로컬 기본 주소. 경로 없는 http(s) 오리진만 허용 |
 | `JPETSTORE_AI_CONNECT_TIMEOUT_MS` | `3000` | 내부망 연결은 짧아야 하며 실패 시 DB 결과를 바로 유지 |
 | `JPETSTORE_AI_READ_TIMEOUT_MS` | `60000` | 가장 느린 합성 기준. 실측 약 10초(`gpt-image-2`, 품질 `low`)의 여유분. 설명·계획은 이보다 짧음 |
-| `JPETSTORE_AI_MAX_RESPONSE_BYTES` | `8388608` | 합성 결과 base64 수용 한도. 결과 이미지 검증 한도 `JPETSTORE_PHOTO_MAX_BYTES`(기본 5MiB)의 base64 크기 약 6.7MB 이상이어야 함. 실측 결과 약 2.1MB |
+| `JPETSTORE_AI_MAX_RESPONSE_BYTES` | `8388608` | 합성 결과 base64 수용 한도. 결과 이미지 검증 한도 `JPETSTORE_PHOTO_MAX_BYTES`(기본 10MiB)보다 작지만 실측 결과가 약 2.1MB라 유지. 결과가 커지면 상향 필요 |
 
 네 값 모두 필수. 하나라도 비었거나 잘못되면 AI 호출은 실패로 처리되고 DB 결과가 유지됨(웹은 정상 시작).
 
