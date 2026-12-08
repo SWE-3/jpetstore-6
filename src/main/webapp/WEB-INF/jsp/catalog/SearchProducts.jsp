@@ -30,13 +30,8 @@
             <ul class="search-results">
                 <c:forEach var="product" items="${productList}">
                     <li><a href="${pageContext.request.contextPath}/catalog/viewProduct?productId=${product.productId}">
-                        <c:choose>
-                        <c:when test="~{fn:contains(',AV-BG-01,AV-CB-01,AV-CN-01,AV-CT-01,AV-SB-02,FI-BT-01,FI-FW-01,FI-FW-02,FI-SW-01,FI-SW-02,FL-DLH-02,FL-DSH-01,FL-MC-01,FL-RB-01,FL-RD-01,K9-BD-01,K9-CW-01,K9-DL-01,K9-PO-02,K9-RT-01,K9-RT-02,RP-BD-01,RP-CG-01,RP-LG-01,RP-LI-02,RP-SN-01,', fn:concat(fn:concat(',', product.productId), ','))}">
-                            <c:url var="pictureUrl" value="/images/breeds/~{product.productId}.jpg" />
-                        </c:when>
-                        <c:otherwise><c:url var="pictureUrl" value="/images/paw-jpetaidopt.svg" /></c:otherwise>
-                    </c:choose>
-                    <img class="final-pet-image" src="<c:out value='${pictureUrl}'/>" alt="" loading="lazy" />
+                        <%@ include file="IncludeBreedPresentation.jspf" %>
+                    <img class="final-pet-image" src="<c:out value='${breedImageUrl}'/>" alt="" loading="lazy" />" alt="" loading="lazy" />
                         <strong><c:out value="${product.name}" /></strong><small><c:out value="${product.productId}" /></small><span class="search-description"><c:out value="${fn:contains(product.description, '>') ? fn:substringAfter(product.description, '>') : product.description}" /></span>
                     </a></li>
                 </c:forEach>
