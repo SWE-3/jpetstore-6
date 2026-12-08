@@ -23,6 +23,7 @@ public class SavedResult {
   public String owner;
   public String saveKey;
   public String animalName;
+  public String animalId;
   public Timestamp savedAt;
   public String snapshot;
   public String imageType;
@@ -42,5 +43,9 @@ public class SavedResult {
 
   public String getImageType() {
     return imageType;
+  }
+
+  public String getAnimalId() {
+    return animalId;
   }
 }

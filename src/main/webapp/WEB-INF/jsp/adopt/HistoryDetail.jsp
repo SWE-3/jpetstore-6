@@ -16,12 +16,17 @@
 
 --%>
 <%@ page pageEncoding="UTF-8"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 <%@ include file="../common/IncludeTop.jsp"%>
 <main id="Catalog" class="adopt-content care-plan" lang="ko">
 <p><a href="<c:url value='/adopt/history'/>">입양 결과 보관함</a></p>
-<h1><c:out value="${result.animalName}"/> 입양 결과</h1>
+<%@ include file="../catalog/IncludeBreedNames.jspf"%>
+<c:set var="categoryNames" value="${{'FISH':'물고기','DOGS':'강아지','REPTILES':'파충류','CATS':'고양이','BIRDS':'새'}}"/>
+<h1><c:out value="${empty breedNames[snapshot.selectedAnimalId] ? result.animalName : breedNames[snapshot.selectedAnimalId]}"/> 입양 결과</h1>
 <p role="status"><c:out value="${historyNotice}"/></p>
-<p>저장일 <fmt:formatDate value="${result.savedAt}" pattern="yyyy-MM-dd HH:mm"/> · 계획 생성 시각 <c:out value="${snapshot.generatedAt}"/></p>
+<p>저장일 <fmt:formatDate value="${result.savedAt}" pattern="yyyy-MM-dd HH:mm"/> · 계획 생성 시각
+<fmt:parseDate var="generated" value="${fn:substring(snapshot.generatedAt, 0, 19)}" pattern="yyyy-MM-dd'T'HH:mm:ss" timeZone="UTC"/>
+<fmt:formatDate value="${generated}" pattern="yyyy-MM-dd HH:mm"/></p>
 <h2>저장 당시 생활 조건</h2>
 <dl>
 <dt>생활 공간</dt><dd><c:out value="${snapshot.conditions.space}"/></dd>
@@ -31,11 +36,11 @@
 <dt>하루 돌봄 시간(분)</dt><dd><c:out value="${snapshot.conditions.careMinutes}"/></dd>
 <dt>함께 사는 반려동물</dt><dd><c:out value="${snapshot.conditions.petKinds}"/></dd>
 <dt>선호 카테고리</dt><dd><c:if test="${empty snapshot.conditions.preferredCategoryIds}">없음</c:if>
-<c:forEach var="choice" varStatus="item" items="${snapshot.conditions.preferredCategoryIds}"><c:if test="${not item.first}">, </c:if><c:out value="${choice}"/></c:forEach></dd>
+<c:forEach var="choice" varStatus="item" items="${snapshot.conditions.preferredCategoryIds}"><c:if test="${not item.first}">, </c:if><c:out value="${empty categoryNames[choice] ? choice : categoryNames[choice]}"/></c:forEach></dd>
 <dt>선호 동물</dt><dd><c:if test="${empty snapshot.conditions.preferredAnimalIds}">없음</c:if>
-<c:forEach var="choice" varStatus="item" items="${snapshot.conditions.preferredAnimalIds}"><c:if test="${not item.first}">, </c:if><c:out value="${choice}"/></c:forEach></dd>
+<c:forEach var="choice" varStatus="item" items="${snapshot.conditions.preferredAnimalIds}"><c:if test="${not item.first}">, </c:if><c:out value="${empty breedNames[choice] ? choice : breedNames[choice]}"/></c:forEach></dd>
 <dt>제외 동물</dt><dd><c:if test="${empty snapshot.conditions.excludedAnimalIds}">없음</c:if>
-<c:forEach var="choice" varStatus="item" items="${snapshot.conditions.excludedAnimalIds}"><c:if test="${not item.first}">, </c:if><c:out value="${choice}"/></c:forEach></dd>
+<c:forEach var="choice" varStatus="item" items="${snapshot.conditions.excludedAnimalIds}"><c:if test="${not item.first}">, </c:if><c:out value="${empty breedNames[choice] ? choice : breedNames[choice]}"/></c:forEach></dd>
 <dt>추가 조건</dt><dd><c:out value="${snapshot.conditions.additionalConditions}"/></dd>
 <dt>산책 가능</dt><dd>${snapshot.conditions.canWalk ? '예' : '아니요'}</dd>
 <dt>기존 반려동물</dt><dd>${snapshot.conditions.hasPets ? '있음' : '없음'}</dd>
@@ -43,7 +48,7 @@
 <h2>저장 당시 추천 동물</h2>
 <c:forEach var="animal" items="${snapshot.recommendations}">
 <section>
-<h3><c:out value="${animal.name}"/> <c:if test="${animal.id eq snapshot.selectedAnimalId}">(최종 선택)</c:if>
+<h3><c:out value="${empty breedNames[animal.id] ? animal.name : breedNames[animal.id]}"/> <c:if test="${animal.id eq snapshot.selectedAnimalId}">(최종 선택)</c:if>
 </h3>
 <ul>
 <c:forEach var="entry" items="${animal.matchedConditions}"><li><c:out value="${entry}"/></li>

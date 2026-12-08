@@ -18,6 +18,7 @@
 <%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
 <main id="Catalog" class="adopt-content" lang="ko">
+<%@ include file="../catalog/IncludeBreedNames.jspf"%>
 <h1>입양 결과 보관함</h1>
 <p role="status"><c:out value="${historyNotice}"/></p>
 <c:choose>
@@ -27,7 +28,7 @@
 </c:when>
 <c:otherwise>
 <ul>
-<c:forEach var="result" items="${rows}"><li><a href="<c:url value='/adopt/history/${result.id}'/>"><c:out value="${result.animalName}"/> 상세 보기</a> · <fmt:formatDate value="${result.savedAt}" pattern="yyyy-MM-dd HH:mm"/>
+<c:forEach var="result" items="${rows}"><li><a href="<c:url value='/adopt/history/${result.id}'/>"><c:out value="${empty breedNames[result.animalId] ? result.animalName : breedNames[result.animalId]}"/> 상세 보기</a> · <fmt:formatDate value="${result.savedAt}" pattern="yyyy-MM-dd HH:mm"/>
 <%@ include file="HistoryDelete.jspf"%></li>
 </c:forEach>
 </ul>

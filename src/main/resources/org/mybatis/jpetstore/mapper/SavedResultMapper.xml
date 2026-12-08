@@ -28,7 +28,8 @@
     SELECT id FROM adopt_saved_result WHERE owner_id=#{owner} AND save_key=#{key}
   </select>
   <select id="list" resultType="SavedResult">
-    SELECT id, animal_name AS animalName, saved_at AS savedAt FROM adopt_saved_result
+    SELECT id, animal_name AS animalName, snapshot->>'selectedAnimalId' AS animalId, saved_at AS savedAt
+    FROM adopt_saved_result
     WHERE owner_id=#{owner} ORDER BY saved_at DESC, id DESC LIMIT 21 OFFSET #{offset}
   </select>
   <select id="detail" resultType="SavedResult">

@@ -80,6 +80,7 @@ public class AdoptionPhotoController {
     response.setHeader("Cache-Control", "no-store");
     model.addAttribute("adoptPage", true);
     model.addAttribute("animalName", selected.getProduct().getName());
+    model.addAttribute("animalId", selected.getProduct().getProductId());
     model.addAttribute("photo", flow.getPhoto());
     model.addAttribute("photoSkipped", flow.isPhotoSkipped());
     model.addAttribute("csrfToken", photoFormToken(session, flow));
