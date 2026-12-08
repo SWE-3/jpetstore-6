@@ -72,7 +72,7 @@ public class CarePlanController {
       model.addAttribute("animal", animal);
       Status status = plans.find(session, flow.getRevision(), animalId).orElse(null);
       if (status == null && dispatcher != null && plans.hasApprovedSources(animalId)) {
-        // 승인된 근거가 있고 시도가 없을 때만 한 번 예약하고, 실제 호출은 세션 잠금 밖의 스레드에서 실행한다.
+        // 승인 근거가 있고 시도가 없을 때만 한 번 예약, 실제 호출은 세션 잠금 밖의 스레드에서 실행
         CarePlanClient.Request planRequest = plans.start(session, flow.getRevision(), animalId).orElse(null);
         if (planRequest != null) {
           dispatcher.dispatchCarePlan(session, planRequest);

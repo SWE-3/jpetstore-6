@@ -25,12 +25,12 @@ package org.mybatis.jpetstore.service;
 
 import java.io.IOException;
 
-/** 사진 합성 외부 서비스 호출. 결과는 가상 체험용 미리보기이며 사육 적합성 판정에 쓰지 않는다. */
+/** 사진 합성 외부 서비스 호출. 결과는 가상 체험용 미리보기이며 사육 적합성 판정에 사용 금지 */
 public interface PhotoCompositeClient {
 
   Result compose(PhotoCompositeService.Request request) throws IOException;
 
-  /** 서비스가 반환한 원시 이미지. 사용 전에 {@link PhotoCompositeService#complete}가 검증한다. */
+  /** 서비스가 반환한 원시 이미지. 사용 전 {@link PhotoCompositeService#complete}에서 검증 */
   final class Result {
     public final String contentType;
     public final byte[] image;

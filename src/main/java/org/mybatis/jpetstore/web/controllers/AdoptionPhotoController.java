@@ -112,8 +112,12 @@ public class AdoptionPhotoController {
   }
 
   /**
-   * 사진이 있고 건너뛰지 않았다면 합성을 시작한다. 시도가 없으면 예약하고, 예약만 된 상태면 점유해 비동기로 호출한다. 실패한 시도는 자동으로 다시 시작하지 않는다(재시도 화면 계약은 프론트엔드와 협의
-   * 필요).
+   * 사진 합성 시작 처리.
+   * <ul>
+   * <li>대상: 사진이 있고 건너뛰지 않은 흐름</li>
+   * <li>시도가 없으면 예약, 예약만 된 상태면 점유 후 비동기 호출</li>
+   * <li>실패한 시도는 자동 재시작 없음(재시도 화면 계약은 프론트엔드와 협의 필요)</li>
+   * </ul>
    */
   private PhotoCompositeJob startComposite(HttpSession session, AdoptionFlow flow, PhotoCompositeJob job) {
     AdoptionPhoto photo = flow.getPhoto();

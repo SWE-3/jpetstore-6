@@ -63,7 +63,7 @@ class AdoptionAiDispatcherTest {
   private final RecommendationExplanationService explainer = mock(RecommendationExplanationService.class);
   private final MockHttpSession session = new MockHttpSession();
 
-  /** 호출한 스레드에서 바로 실행하는 실행기. rejecting이 true면 항상 거부한다. */
+  /** 호출 스레드에서 즉시 실행하는 실행기. rejecting이 true이면 항상 거부 */
   private static final class DirectExecutor extends AbstractExecutorService {
     private final boolean rejecting;
 
@@ -155,7 +155,7 @@ class AdoptionAiDispatcherTest {
 
   @Test
   void 사진_합성_성공과_실패를_각각_기록한다() throws IOException {
-    // 실제 서비스로 점유한 요청을 얻고, 디스패처에는 모의 서비스를 넘겨 기록 호출만 확인한다.
+    // 실제 서비스로 점유한 요청 확보, 디스패처에는 모의 서비스를 전달해 기록 호출만 확인
     Product pet = new Product();
     pet.setProductId("PET");
     RecommendationService recommendations = mock(RecommendationService.class);
@@ -199,5 +199,25 @@ class AdoptionAiDispatcherTest {
     AdoptionFlow flow = new AdoptionFlow(new LivingConditions());
 
     assertThat(dispatcher(true).explanations(session, flow, mock(Result.class), () -> flow)).isEmpty();
+  }
+
+  @Test
+  void 추천_설명_상태는_요청_전_NONE_완료_후_DONE_빈_결과면_EMPTY다() {
+    AdoptionFlow flow = new AdoptionFlow(new LivingConditions());
+    AdoptionAiDispatcher dispatcher = dispatcher(false);
+    assertThat(dispatcher.explanationState(session, flow.getRevision())).isEqualTo("NONE");
+
+    Map<String, Explanation> explained = Collections.singletonMap("PET",
+        new Explanation("PET", "reason", Collections.emptyList(), Collections.singletonMap("d", "v1")));
+    when(explainer.explain(any(), any(), any())).thenReturn(explained);
+    dispatcher.explanations(session, flow, mock(Result.class), () -> flow);
+    assertThat(dispatcher.explanationState(session, flow.getRevision())).isEqualTo("DONE");
+    assertThat(dispatcher.finishedExplanations(session, flow.getRevision())).isEqualTo(explained);
+    assertThat(dispatcher.explanationState(session, UUID.randomUUID())).isEqualTo("NONE");
+
+    MockHttpSession other = new MockHttpSession();
+    when(explainer.explain(any(), any(), any())).thenReturn(Collections.emptyMap());
+    dispatcher.explanations(other, flow, mock(Result.class), () -> flow);
+    assertThat(dispatcher.explanationState(other, flow.getRevision())).isEqualTo("EMPTY");
   }
 }

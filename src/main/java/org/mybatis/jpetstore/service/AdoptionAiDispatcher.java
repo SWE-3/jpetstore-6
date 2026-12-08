@@ -22,6 +22,7 @@
  * - 사진 합성(FR-04): 점유된 요청을 FastAPI에 보내고 PhotoCompositeService.complete/fail로 결과 기록
  * - 추천 설명(FR-02): 화면이 오래 멈추지 않도록 제한 시간만 기다리고, 늦으면 DB 결과만 먼저 보여 준 뒤
  *   끝난 결과를 세션에 보관해 다음 조회에 표시
+ * - 화면이 진행 상태를 보여 줄 수 있도록 추천 설명의 상태(NONE/RUNNING/DONE/EMPTY)와 끝난 결과를 조회만 하는 메서드 제공
  * - 어떤 경우에도 작업이 RUNNING으로 남지 않도록 예외를 실패로 기록
  *
  * 연결 대상: Controller(시작 시점 결정), Service(상태 검증·기록), Client(FastAPI 어댑터)
@@ -61,12 +62,12 @@ import org.springframework.web.util.WebUtils;
 public class AdoptionAiDispatcher implements DisposableBean {
 
   static final String EXPLANATION_ATTRIBUTE = AdoptionAiDispatcher.class.getName() + ".explanations";
-  /** 동시에 실행할 AI 호출 수와 대기열 크기. 넘치면 호출하지 않고 실패로 기록한다. */
+  /** 동시 실행 AI 호출 수와 대기열 크기. 초과 시 호출 없이 실패로 기록 */
   private static final int THREADS = 2;
   private static final int QUEUE = 16;
-  /** 추천 화면이 설명을 기다리는 최대 시간. 넘으면 DB 결과만 먼저 표시한다. */
+  /** 추천 화면의 설명 대기 최대 시간. 초과 시 DB 결과만 먼저 표시 */
   static final long EXPLAIN_WAIT_MILLIS = 8000;
-  /** 설명이 비어 끝난 뒤 다시 시도하기까지의 최소 간격(AI 장애 시 매 조회마다 호출하지 않기 위함). */
+  /** 빈 설명으로 끝난 뒤 재시도까지의 최소 간격(AI 장애 시 조회마다 호출하지 않기 위한 제한) */
   static final long EMPTY_RETRY_MILLIS = 30000;
 
   private final CarePlanService plans;
@@ -102,7 +103,7 @@ public class AdoptionAiDispatcher implements DisposableBean {
         });
   }
 
-  /** 예약된 양육 계획 요청을 비동기로 호출한다. 결과·실패는 CarePlanService에 기록된다. */
+  /** 예약된 양육 계획 요청의 비동기 호출. 결과·실패는 CarePlanService에 기록 */
   public void dispatchCarePlan(HttpSession session, CarePlanClient.Request request) {
     execute(() -> {
       try {
@@ -115,7 +116,7 @@ public class AdoptionAiDispatcher implements DisposableBean {
     }, () -> plans.fail(session, request, Failure.UNAVAILABLE));
   }
 
-  /** 점유한 사진 합성 요청을 비동기로 호출한다. 결과 이미지 검증과 기록은 PhotoCompositeService가 맡는다. */
+  /** 점유한 사진 합성 요청의 비동기 호출. 결과 이미지 검증·기록은 PhotoCompositeService 담당 */
   public void dispatchComposite(HttpSession session, PhotoCompositeService.Request request) {
     execute(() -> {
       try {
@@ -128,8 +129,12 @@ public class AdoptionAiDispatcher implements DisposableBean {
   }
 
   /**
-   * 현재 흐름의 추천 설명을 돌려준다. 같은 리비전의 결과가 세션에 있으면 재사용하고, 없으면 비동기로 만들어 {@link #EXPLAIN_WAIT_MILLIS}까지만 기다린다. 늦으면 빈 맵을 반환하고 끝난
-   * 결과는 다음 조회에 쓰인다.
+   * 현재 흐름의 추천 설명 반환.
+   * <ul>
+   * <li>같은 리비전의 결과가 세션에 있으면 재사용</li>
+   * <li>없으면 비동기 생성 후 {@link #EXPLAIN_WAIT_MILLIS}까지만 대기</li>
+   * <li>지연 시 빈 맵 반환, 끝난 결과는 다음 조회에서 사용</li>
+   * </ul>
    */
   public Map<String, Explanation> explanations(HttpSession session, AdoptionFlow flow, Result result,
       Supplier<AdoptionFlow> currentFlow) {
@@ -170,6 +175,39 @@ public class AdoptionAiDispatcher implements DisposableBean {
     }
   }
 
+  /**
+   * 추천 설명의 현재 상태 조회(새 작업 시작 없음).
+   * <ul>
+   * <li>NONE: 요청 없음 또는 다른 리비전</li>
+   * <li>RUNNING: 생성 중</li>
+   * <li>DONE: 설명 있음</li>
+   * <li>EMPTY: 종료됐으나 설명 없음, DB 추천 결과만 표시</li>
+   * </ul>
+   */
+  public String explanationState(HttpSession session, UUID revision) {
+    ExplanationSlot slot = currentSlot(session, revision);
+    if (slot == null) {
+      return "NONE";
+    }
+    if (!slot.done()) {
+      return "RUNNING";
+    }
+    return slot.explanations().isEmpty() ? "EMPTY" : "DONE";
+  }
+
+  /** 끝난 추천 설명의 조회 전용 메서드. 없거나 생성 중이면 빈 맵 */
+  public Map<String, Explanation> finishedExplanations(HttpSession session, UUID revision) {
+    ExplanationSlot slot = currentSlot(session, revision);
+    return slot == null ? Collections.emptyMap() : slot.explanations();
+  }
+
+  private ExplanationSlot currentSlot(HttpSession session, UUID revision) {
+    synchronized (WebUtils.getSessionMutex(session)) {
+      ExplanationSlot slot = slot(session);
+      return slot != null && slot.revision.equals(revision) ? slot : null;
+    }
+  }
+
   private static ExplanationSlot slot(HttpSession session) {
     try {
       Object value = session.getAttribute(EXPLANATION_ATTRIBUTE);
@@ -187,7 +225,7 @@ public class AdoptionAiDispatcher implements DisposableBean {
     }
   }
 
-  /** 시간 초과는 TIMEOUT, 응답 형식 오류는 INVALID_RESPONSE, 그 밖의 전송 실패는 UNAVAILABLE로 구분한다. */
+  /** 실패 원인 구분: 시간 초과는 TIMEOUT, 응답 형식 오류는 INVALID_RESPONSE, 그 밖의 전송 실패는 UNAVAILABLE */
   static Failure failureOf(IOException e) {
     if (e instanceof SocketTimeoutException) {
       return Failure.TIMEOUT;
@@ -200,7 +238,7 @@ public class AdoptionAiDispatcher implements DisposableBean {
     executor.shutdownNow();
   }
 
-  /** 세션에 보관하는 추천 설명 결과. 직렬화되지 않는 값은 transient라 세션 복원 뒤에는 다시 만든다. */
+  /** 세션 보관용 추천 설명 결과. 직렬화 제외(transient) 값이므로 세션 복원 뒤 재생성 */
   static final class ExplanationSlot implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -219,12 +257,16 @@ public class AdoptionAiDispatcher implements DisposableBean {
       this.completedAt = System.currentTimeMillis();
     }
 
+    boolean done() {
+      return completedAt > 0;
+    }
+
     Map<String, Explanation> explanations() {
       Map<String, Explanation> value = explanations;
       return value == null ? Collections.emptyMap() : value;
     }
 
-    /** 복원되어 결과가 없거나, 빈 결과로 끝난 지 일정 시간이 지났으면 다시 만든다. */
+    /** 재생성 조건: 복원되어 결과가 없거나, 빈 결과로 끝난 뒤 일정 시간 경과 */
     boolean expired() {
       if (future == null && explanations == null) {
         return true;
