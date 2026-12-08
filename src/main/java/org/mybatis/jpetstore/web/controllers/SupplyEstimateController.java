@@ -208,6 +208,7 @@ public class SupplyEstimateController {
     }
     model.addAttribute("adoptPage", true);
     model.addAttribute("animalName", selected.getProduct().getName());
+    model.addAttribute("animalId", animalId);
     model.addAttribute("estimate", estimate.orElse(null));
     model.addAttribute("supplyOptions", estimate.map(estimates::options).orElse(null));
     model.addAttribute("additionalQuantities", additions);

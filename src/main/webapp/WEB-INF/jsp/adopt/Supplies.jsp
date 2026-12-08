@@ -21,7 +21,8 @@
 
 <main id="Catalog" class="adopt-content final-adopt" lang="ko">
     <header class="shop-heading"><h1>준비물과 예상 비용</h1><p>품목과 수량을 확인하고 필요한 준비물을 선택하세요.</p></header>
-    <p>선택한 동물 · <c:out value="${animalName}"/></p>
+    <%@ include file="../catalog/IncludeBreedNames.jspf"%>
+    <p>선택한 동물 · <c:out value="${empty breedNames[animalId] ? animalName : breedNames[animalId]}"/></p>
     <p><a href="<c:url value='/adopt/care-plan'/>">양육 계획으로 돌아가기</a></p>
 
     <c:if test="${not empty supplyError}">

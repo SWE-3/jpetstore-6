@@ -43,9 +43,9 @@
             <c:url var="selectAnimalUrl" value="/adopt/recommendations/select"/>
             <c:forEach var="candidate" items="${recommendations.candidates}">
                 <article class="final-result">
-                    <h2><c:out value="${candidate.product.name}"/></h2>
                     <c:set var="product" value="${candidate.product}" />
                     <%@ include file="../catalog/IncludeBreedPresentation.jspf" %>
+                    <h2><c:out value="${breedLabel}"/></h2>
                     <img class="final-pet-image" src="<c:out value='${breedImageUrl}'/>" alt="" loading="lazy" />
                     <h3>충족한 생활 조건</h3>
                     <ul>

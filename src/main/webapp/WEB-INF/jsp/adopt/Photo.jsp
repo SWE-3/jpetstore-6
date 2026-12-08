@@ -20,7 +20,8 @@
 
 <main id="Catalog" class="adopt-content final-adopt" lang="ko">
     <header class="shop-heading"><h1>함께할 공간 등록</h1><p>집 사진을 등록하거나 건너뛸 수 있습니다.</p></header>
-    <p>선택한 동물 · <c:out value="${animalName}"/></p>
+    <%@ include file="../catalog/IncludeBreedNames.jspf"%>
+    <p>선택한 동물 · <c:out value="${empty breedNames[animalId] ? animalName : breedNames[animalId]}"/></p>
     <p><a href="<c:url value='/adopt/recommendations'/>">동물 선택으로 돌아가기</a></p>
     <p>집 사진은 선택한 동물의 가상 합성 체험에만 사용합니다. 합성을 요청하고 동의한 경우에만 사진이 외부 AI 서비스로 전송됩니다.</p>
     <p>사진은 이 서비스의 세션에 임시 저장됩니다. 사진을 삭제하거나 세션이 끝나면 다시 열 수 없습니다.</p>

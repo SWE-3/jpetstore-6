@@ -25,7 +25,8 @@
         <c:url var="animalImageUrl" value="${animal.imagePath}"/>
         <img class="care-plan-animal" src="<c:out value='${animalImageUrl}'/>" alt="">
     </c:if>
-    <p><strong><c:out value="${animal.product.name}"/></strong>의 맞춤형 양육 계획입니다. 선택한 동물과 입력한 생활 조건을 기준으로 합니다.</p>
+    <%@ include file="../catalog/IncludeBreedNames.jspf"%>
+    <p><strong><c:out value="${empty breedNames[animal.product.productId] ? animal.product.name : breedNames[animal.product.productId]}"/></strong>의 첫 14일 양육 계획입니다. 선택한 동물의 승인 자료를 날짜별로 정리했으며, 입력한 생활 조건에 따라 내용이 달라지지는 않습니다.</p>
 
     <c:choose>
         <c:when test="${carePlanState eq 'SUCCEEDED'}">
@@ -49,7 +50,7 @@
                     <c:forEach var="item" items="${professionalChecks}"><li><c:out value="${item}"/></li></c:forEach>
                 </ul>
             </c:if>
-            <p>AI 양육 계획은 일반적인 관리 안내입니다. 진단과 처방은 수의사에게 받으세요.</p>
+            <p>양육 계획은 일반적인 관리 안내입니다. 진단과 처방은 수의사에게 받으세요.</p>
             <details>
                 <summary>계획에 사용한 승인 근거와 데이터 버전</summary>
                 <dl>
