@@ -16,6 +16,7 @@
 
 --%>
 <%@ page pageEncoding="UTF-8"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 <%@ include file="../common/IncludeTop.jsp"%>
 
 <main id="Catalog" class="adopt-content final-adopt" lang="ko">
@@ -38,7 +39,7 @@
         <form action="${cancelUrl}" method="post">
             <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
             <input type="hidden" name="revision" value="<c:out value='${revision}'/>">
-            <button type="submit">저장된 사진 삭제</button>
+            <button type="submit" class="secondary">저장된 사진 삭제</button>
         </form>
         <section aria-labelledby="compositeHeading">
             <h2 id="compositeHeading">선택한 동물과의 가상 체험</h2>
@@ -91,7 +92,7 @@
                                 <label><input type="checkbox" name="consent" value="true" required> 위 내용을 확인했고 사진 전송에 동의합니다.</label>
                                 <div>
                                     <button type="submit">동의하고 합성 요청</button>
-                                    <button type="button" id="closeConsent">취소</button>
+                                    <button type="button" id="closeConsent" class="secondary">취소</button>
                                 </div>
                             </form>
                         </dialog>
@@ -117,10 +118,11 @@
 
     <h2><c:choose><c:when test="${not empty photo}">사진 교체</c:when><c:otherwise>사진 입력</c:otherwise></c:choose></h2>
         <%@ include file="IncludePhotoPrivacy.jspf"%>
-    <p>카메라를 지원하지 않거나 사용할 수 없다면 기기의 사진을 선택해 주세요. 허용 형식 <c:out value="${acceptedTypes}"/>, 최대 <c:out value="${maxBytes}"/>바이트.</p>
+    <p>카메라를 지원하지 않거나 사용할 수 없다면 기기의 사진을 선택해 주세요. 허용 형식 <c:out value="${fn:toUpperCase(fn:replace(fn:replace(acceptedTypes, 'image/', ''), ',', ', '))}"/>, 최대 <fmt:formatNumber value="${maxBytes / 1048576}" maxFractionDigits="1"/>MB.</p>
     <c:url var="uploadUrl" value="/adopt/photo/upload"/>
+    <div class="card-grid card-grid--2">
     <c:forEach var="mode" items="camera,file">
-        <form action="${uploadUrl}" method="post" enctype="multipart/form-data">
+        <form class="upload-card" action="${uploadUrl}" method="post" enctype="multipart/form-data">
             <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
             <input type="hidden" name="revision" value="<c:out value='${revision}'/>">
             <c:choose>
@@ -133,17 +135,20 @@
                     <input id="devicePhoto" name="photo" type="file" accept="<c:out value='${acceptedTypes}'/>" required>
                 </c:otherwise>
             </c:choose>
-            <button type="submit">사진 업로드</button>
-            <button type="reset">파일 선택 취소</button>
+            <div class="button-row">
+                <button type="submit">사진 업로드</button>
+                <button type="reset" class="secondary">파일 선택 취소</button>
+            </div>
         </form>
     </c:forEach>
+    </div>
 
     <c:if test="${not photoSkipped}">
         <c:url var="skipUrl" value="/adopt/photo/skip"/>
         <form action="${skipUrl}" method="post">
             <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
             <input type="hidden" name="revision" value="<c:out value='${revision}'/>">
-            <button type="submit">사진과 이미지 합성 건너뛰기</button>
+            <button type="submit" class="secondary">사진과 이미지 합성 건너뛰기</button>
         </form>
     </c:if>
     <p><c:if test="${not empty photo}">합성을 건너뛰어도 원본 사진은 유지됩니다. </c:if><a class="Button" href="<c:url value='/adopt/care-plan'/>">양육 계획 확인</a></p>

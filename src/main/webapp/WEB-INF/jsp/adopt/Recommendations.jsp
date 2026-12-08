@@ -19,7 +19,7 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 <%@ include file="../common/IncludeTop.jsp"%>
 
-<main id="Catalog" class="adopt-content final-adopt" lang="ko">
+<main id="Catalog" class="adopt-content final-adopt wide-page" lang="ko">
     <header class="shop-heading"><h1>동물 추천</h1><p>추천 이유와 주의사항을 확인한 뒤 함께하고 싶은 동물을 선택하세요.</p></header>
     <c:if test="${not empty adoptNotice}">
         <p role="status"><c:out value="${adoptNotice}"/></p>
@@ -41,6 +41,7 @@
         <c:otherwise>
             <p>검증된 DB 사육 조건을 기준으로 표시합니다.</p>
             <c:url var="selectAnimalUrl" value="/adopt/recommendations/select"/>
+            <div class="card-grid card-grid--3">
             <c:forEach var="candidate" items="${recommendations.candidates}">
                 <article class="final-result">
                     <c:set var="product" value="${candidate.product}" />
@@ -82,12 +83,14 @@
                                     </c:forEach>
                                 </ul>
                             </c:if>
-                            <h4>검증된 근거</h4>
-                            <ul>
-                                <c:forEach var="source" items="${explanation.sourceVersions}">
-                                    <li>근거 ID <c:out value="${source.key}"/> · 버전 <c:out value="${source.value}"/></li>
-                                </c:forEach>
-                            </ul>
+                            <details class="source-details">
+                                <summary>검증된 근거</summary>
+                                <ul>
+                                    <c:forEach var="source" items="${explanation.sourceVersions}">
+                                        <li>근거 ID <c:out value="${source.key}"/> · 버전 <c:out value="${source.value}"/></li>
+                                    </c:forEach>
+                                </ul>
+                            </details>
                         </section>
                     </c:if>
                     <c:choose>
@@ -106,6 +109,7 @@
                     </c:choose>
                 </article>
             </c:forEach>
+            </div>
         </c:otherwise>
     </c:choose>
 </main>
