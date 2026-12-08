@@ -256,28 +256,86 @@ Java는 다섯 식별자 일치 확인 후 이미지를 디코딩해 형식(JPEG
 
 ## 10. 협의 항목 결정 요약
 
-Java 연동 협의 항목별 결정. 상세 규칙은 앞선 절 참고.
+Java 연동 협의 항목별 결정과 이유. 상세 규칙은 앞선 절 참고.
 
-| 관련 기능 | 협의 내용 | 결정 |
-| --- | --- | --- |
-| 공통 | FastAPI 서버 | 로컬 `http://localhost:8000`, 실행 `uvicorn app.main:app --port 8000`, Java 설정 `JPETSTORE_AI_BASE_URL`. 서비스 모드 `AI_SERVICE_MODE`(`disabled` 기본, `stub`)는 `fastapi/README.md` 참고 |
-| 공통 | 엔드포인트 | `GET /health`, `POST /v1/recommendations/explain`, `POST /v1/composites`, `POST /v1/care-plans/generate` |
-| 공통 | 인증 방식 | 초기 인증 없음, 내부망 격리 전제(외부 포트 비공개). 필요 시 `Authorization: Bearer` 추가(Java 전송 계층 수정 필요) |
-| FR-02 | 추천 설명 API | §3. 후보 판정은 Java, 설명·주의사항 생성은 FastAPI |
-| FR-04 | 사진 합성 API | §4.2. 식별자 5종 + 원본 사진 base64 JSON |
-| FR-04 | 합성 결과 | §4.3. 식별자 에코 + 결과 이미지 base64, 동기 수신 |
-| FR-04 | 작업 상태 | FastAPI 상태 미보관. `READY`→`RUNNING`→`SUCCEEDED`/`FAILED`는 Java 관리, 상태 조회 API 없음. 모델 지연 시 비동기 폴링 API 별도 협의 |
-| FR-05 | 양육 계획 API | §5. `preparation`, `days`(1~14), `professionalChecks`, `sourceVersions` |
-| FR-05 | RAG 근거 정보 | 요청 `approvedSourceVersions` = `{문서ID: content SHA-256}`(`demo_rag.document` 기준), 응답 `plan.sourceVersions`는 그 부분집합 |
-| 공통 | 처리 방식 | 동기 HTTP |
-| 공통 | 예외 처리 | §2.1 오류 본문·코드. 자동 재시도 없음, 사용자 재시도 시 Java가 새 `requestId` 발급 |
+| 관련 기능 | 협의 내용 | 결정 | 이유 |
+| --- | --- | --- | --- |
+| 공통 | FastAPI 서버 | 로컬 `http://localhost:8000`, 실행 `uvicorn app.main:app --port 8000`, Java 설정 `JPETSTORE_AI_BASE_URL`. 서비스 모드 `AI_SERVICE_MODE`는 `fastapi/README.md` 참고 | 기본 포트 사용으로 별도 설정 최소화. Java가 환경변수로만 주소를 받는 구조 |
+| 공통 | 엔드포인트 | `GET /health`, `POST /v1/recommendations/explain`, `POST /v1/composites`, `POST /v1/care-plans/generate` | 기능(FR-02·04·05)별 1개 경로. `/v1` 접두사로 비호환 변경 시 `/v2` 분리 |
+| 공통 | 인증 방식 | 초기 인증 없음, 내부망 격리 전제. 필요 시 `Authorization: Bearer` | `AiHttpTransport`가 `Content-Type` 외 요청 헤더 미설정. 헤더 인증은 Java 전송 계층 수정 필요, 초기 개발·시연 단계에서는 망 격리로 대체 |
+| FR-02 | 추천 설명 API | §3. 후보 판정은 Java, 설명·주의사항 생성은 FastAPI | 추천 대상·필수 조건은 서버가 DB 기준으로 판단하는 프로젝트 원칙. AI의 후보 임의 변경 차단 |
+| FR-04 | 사진 합성 API | §4.2. 식별자 5종 + 원본 사진 base64 JSON | 전송 계층이 단일 본문 요청만 지원, multipart 구성 불필요 |
+| FR-04 | 합성 결과 | §4.3. 식별자 에코 + 결과 이미지 base64, 동기 수신 | 전송 계층이 응답 헤더 미수신, 식별자를 본문에 포함해야 Java의 5종 대조 가능 |
+| FR-04 | 작업 상태 | FastAPI 상태 미보관. 상태는 Java 관리, 조회 API 없음. 모델 지연 시 비동기 폴링 별도 협의 | 동기 응답이라 진행 중 상태 부재. 무상태 설계로 서버 재시작·다중 인스턴스 영향 제거 |
+| FR-05 | 양육 계획 API | §5. `preparation`, `days`(1~14), `professionalChecks`, `sourceVersions` | Java가 1~14일 누락·중복과 근거 버전을 검증하는 기존 구현에 맞춤 |
+| FR-05 | RAG 근거 정보 | 요청 `approvedSourceVersions` = `{문서ID: content SHA-256}`, 응답 `plan.sourceVersions`는 부분집합 | Java의 `PostgresqlApprovedCarePlanSources`가 문서 ID와 `content_sha256`을 승인 근거로 공급. 승인 철회·내용 변경 시 Java가 응답 폐기 |
+| 공통 | 처리 방식 | 동기 HTTP | 전송 계층이 요청 1회·응답 1회 구조. 상태 저장소·큐 도입 회피 |
+| 공통 | 예외 처리 | §2.1 오류 본문·코드. 자동 재시도 없음, 사용자 재시도 시 Java가 새 `requestId` 발급 | 중복 실행 방지는 Java 단일 실행권이 담당. 실패 시에도 DB 추천 유지가 원칙 |
 
 ### 잠정 수치(실측 후 조정)
 
 `AiHttpTransport`는 읽기 타임아웃을 요청 종류와 무관하게 하나만 사용.
 
-| 환경변수 | 잠정값 |
-| --- | --- |
-| `JPETSTORE_AI_CONNECT_TIMEOUT_MS` | 3000 |
-| `JPETSTORE_AI_READ_TIMEOUT_MS` | 60000 (합성 기준, 설명·계획은 더 짧음) |
-| `JPETSTORE_AI_MAX_RESPONSE_BYTES` | 합성 이미지 한도의 4/3배 이상(base64 오버헤드), 이미지 한도는 FR-03 기준 |
+| 환경변수 | 잠정값 | 이유 |
+| --- | --- | --- |
+| `JPETSTORE_AI_CONNECT_TIMEOUT_MS` | 3000 | 내부망 연결은 짧아야 하며 실패 시 즉시 DB 결과 유지 |
+| `JPETSTORE_AI_READ_TIMEOUT_MS` | 60000 | 가장 느린 합성 기준, 설명·계획은 더 짧음. 모델 실측 전 임시값 |
+| `JPETSTORE_AI_MAX_RESPONSE_BYTES` | 합성 이미지 한도의 4/3배 이상 | base64 약 33% 증가. 이미지 한도는 FR-03 기준 |
+
+## 11. 연결별 데이터 흐름
+
+### 11.1 전체
+
+```mermaid
+flowchart LR
+    B["브라우저 · JSP"] -->|"폼 · 사진 업로드"| J["Java Spring MVC<br/>세션 흐름 · 검증"]
+    J <-->|"JDBC<br/>동물·사육 조건·용품·승인 근거"| P[("PostgreSQL")]
+    J <-->|"JSON · 동기 HTTP<br/>AiHttpTransport"| F["FastAPI<br/>무상태 · DB 비접근"]
+    F -->|"읽기"| R["rag-data<br/>jpetstore_first14_rag.jsonl"]
+    F -.->|"예정"| M["텍스트·이미지 모델"]
+```
+
+### 11.2 FR-02 추천 설명
+
+```mermaid
+flowchart LR
+    subgraph Java
+        A["생활 조건<br/>분 · cm · 산책 · 동거"] --> C["DB 후보 판정<br/>adopt_care_profile"]
+        C --> Q["요청 구성<br/>candidates[]: productId · 충족 조건 · 근거 요약 · sourceId · 버전"]
+        G["응답 검증<br/>요청·리비전 일치 · 후보 포함 · 중복 금지 · 근거 범위"]
+        G --> V["화면 표시<br/>실패 시 DB 설명 유지"]
+    end
+    Q -->|"POST /v1/recommendations/explain"| F["FastAPI<br/>설명 · 주의사항 생성"]
+    F -->|"explanations[]: productId · reason · cautions · sourceVersions"| G
+```
+
+### 11.3 FR-04 사진 합성
+
+```mermaid
+flowchart LR
+    subgraph Java
+        U["업로드 사진<br/>JPEG·PNG 검증 완료"] --> K["작업 예약 · 단일 실행권<br/>jobId · requestId · flowRevision · productId · photoId"]
+        K --> Q["요청 구성<br/>식별자 5종 + image base64"]
+        G["응답 검증<br/>식별자 5종 일치 · 이미지 디코딩 · 형식·크기·픽셀"]
+        G --> S["SUCCEEDED 또는 FAILED<br/>실패 시 원본·선택 유지"]
+    end
+    Q -->|"POST /v1/composites"| F["FastAPI<br/>합성 모델"]
+    F -->|"식별자 5종 에코 + image base64"| G
+```
+
+### 11.4 FR-05 양육 계획
+
+```mermaid
+flowchart LR
+    subgraph Java
+        D[("adopt_care_source<br/>demo_rag.document")] -->|"승인 문서 20개<br/>주제 6종 + 1~14일"| A["approvedSourceVersions<br/>문서ID → content SHA-256"]
+        A --> Q["요청 구성<br/>requestId · flowRevision · productId · 생활 조건"]
+        G["응답 검증<br/>1~14일 순서 · 근거 버전 부분집합 · 현재 승인본 재대조"]
+        G --> V["화면 표시<br/>실패 시 재시도"]
+    end
+    Q -->|"POST /v1/care-plans/generate"| F["FastAPI<br/>rag 모드"]
+    R["rag-data JSONL<br/>id · content · content_sha256 · topic · day"] --> F
+    F -->|"preparation · days · professionalChecks · sourceVersions"| G
+```
+
+`rag` 모드의 조립 규칙: 요청의 문서 ID로 JSONL 조회 → `content` SHA-256이 요청 버전·메타데이터와 일치하는지 검증 → `overview`·`setup`·`routine`은 `preparation`, `preventive`·`urgent`는 `professionalChecks`, `day`는 `days`로 구성. `follow_up`은 응답 구조에 대응 필드가 없어 제외. 검증 실패·문서 누락은 `422 INSUFFICIENT_EVIDENCE`.
