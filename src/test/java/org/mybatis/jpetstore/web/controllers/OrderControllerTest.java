@@ -311,6 +311,18 @@ class OrderControllerTest {
     assertThat(view).isEqualTo("redirect:/account");
   }
 
+  @Test
+  void missingOrderUsesTheSameErrorAsAnotherUsersOrder() {
+    MockHttpSession session = new MockHttpSession();
+    org.mybatis.jpetstore.domain.Account account = new org.mybatis.jpetstore.domain.Account();
+    account.setUsername("j2ee");
+    session.setAttribute("accountBean", new AccountController.AccountSession(account, List.of(), true));
+    Model model = new ExtendedModelMap();
+
+    assertThat(orderController.viewOrder(1, session, model)).isEqualTo("common/Error");
+    assertThat(model.asMap()).containsEntry("message", "You may only view your own orders.").doesNotContainKey("order");
+  }
+
   /**
    * View order with auth and matching username returns view order.
    */

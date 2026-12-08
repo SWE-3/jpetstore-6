@@ -164,8 +164,11 @@ class AiCallControllerTest {
         .withSelectedAnimal("PET");
   }
 
-  private MockHttpServletRequest composePost(AdoptionFlow flow, String consent) {
+  private MockHttpServletRequest composePost(AdoptionFlow flow, String consent) throws Exception {
     MockHttpServletRequest request = post(flow, TOKEN);
+    ExtendedModelMap page = new ExtendedModelMap();
+    photos.show(request, new MockHttpServletResponse(), page, new RedirectAttributesModelMap());
+    request.setParameter("csrfToken", (String) page.get("csrfToken"));
     if (consent != null) {
       request.setParameter("consent", consent);
     }
@@ -173,7 +176,7 @@ class AiCallControllerTest {
   }
 
   @Test
-  void 동의가_없으면_합성을_시작하지_않는다() {
+  void 동의가_없으면_합성을_시작하지_않는다() throws Exception {
     AdoptionFlow flow = photoFlow();
 
     photos.compose(composePost(flow, null), new RedirectAttributesModelMap());
@@ -183,7 +186,7 @@ class AiCallControllerTest {
   }
 
   @Test
-  void 동의하면_시작하고_이후_실패는_동의_기록으로_재시도한다() {
+  void 동의하면_시작하고_이후_실패는_동의_기록으로_재시도한다() throws Exception {
     AdoptionFlow flow = photoFlow();
     PhotoCompositeJob ready = mock(PhotoCompositeJob.class);
     PhotoCompositeJob.Ticket ticket = new PhotoCompositeJob.Ticket(UUID.randomUUID(), UUID.randomUUID(),
@@ -218,9 +221,41 @@ class AiCallControllerTest {
   }
 
   @Test
+  void consentFromPreviousPhotoDoesNotAuthorizeReplacement() throws Exception {
+    AdoptionFlow flow = photoFlow();
+    MockHttpServletRequest request = composePost(flow, "true");
+    AdoptionFlow replacement = flow.withPhoto(new AdoptionPhoto("image/png", new byte[] { 2 }));
+    request.getSession(false).setAttribute(AdoptionFlow.SESSION_ATTRIBUTE, replacement);
+
+    photos.compose(request, new RedirectAttributesModelMap());
+
+    assertThat(request.getSession(false).getAttribute(AdoptionPhotoController.CONSENT_ATTRIBUTE)).isNull();
+    verify(composites, never()).start(any(), any(), any(), any());
+    verify(dispatcher, never()).dispatchComposite(any(), any());
+  }
+
+  @Test
+  void retryWithoutMatchingCompositeDoesNotStartANewJob() throws Exception {
+    MockHttpServletRequest request = composePost(photoFlow(), "true");
+    request.setParameter("failedJobId", UUID.randomUUID().toString());
+    photos.compose(request, new RedirectAttributesModelMap());
+    verify(composites, never()).start(any(), any(), any(), any());
+    verify(composites, never()).retry(any(), any());
+  }
+
+  @Test
+  void retryWithoutMatchingPlanDoesNotStartANewPlan() {
+    MockHttpServletRequest request = post(eligibleFlow(), TOKEN);
+    request.setParameter("failedRequestId", UUID.randomUUID().toString());
+    controller.generate(request, new RedirectAttributesModelMap());
+    verify(plans, never()).start(any(), any(), any());
+    verify(plans, never()).retry(any(), any());
+  }
+
+  @Test
   void 사진_GET_화면은_합성을_시작하지_않는다() throws Exception {
     AdoptionFlow flow = photoFlow();
-    MockHttpServletRequest request = composePost(flow, null);
+    MockHttpServletRequest request = post(flow, TOKEN);
 
     photos.show(request, new MockHttpServletResponse(), new ExtendedModelMap(), new RedirectAttributesModelMap());
 

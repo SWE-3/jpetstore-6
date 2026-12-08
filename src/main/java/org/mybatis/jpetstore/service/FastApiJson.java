@@ -27,6 +27,7 @@
 package org.mybatis.jpetstore.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -45,7 +46,8 @@ import java.util.UUID;
 final class FastApiJson {
 
   static final String CONTENT_TYPE = "application/json; charset=utf-8";
-  private static final ObjectMapper MAPPER = new ObjectMapper();
+  private static final ObjectMapper MAPPER = new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS,
+      DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY);
 
   private FastApiJson() {
   }

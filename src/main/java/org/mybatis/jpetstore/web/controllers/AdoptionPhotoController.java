@@ -88,7 +88,7 @@ public class AdoptionPhotoController {
     model.addAttribute("animalName", selected.getProduct().getName());
     model.addAttribute("photo", flow.getPhoto());
     model.addAttribute("photoSkipped", flow.isPhotoSkipped());
-    model.addAttribute("csrfToken", session.getAttribute(LivingConditionsController.CSRF_ATTRIBUTE));
+    model.addAttribute("csrfToken", photoFormToken(session, flow));
     model.addAttribute("revision", flow.getRevision());
     model.addAttribute("acceptedTypes", validator.getAcceptedTypes());
     model.addAttribute("maxBytes", validator.getMaxBytes());
@@ -132,7 +132,7 @@ public class AdoptionPhotoController {
   public String compose(HttpServletRequest request, RedirectAttributes redirect) {
     HttpSession session = request.getSession(false);
     AdoptionFlow flow = currentFlow(session);
-    if (selectedCandidate(flow) == null || !authorized(request, session, flow)) {
+    if (selectedCandidate(flow) == null || !authorized(request, session, flow, true)) {
       return recover(flow);
     }
     AdoptionPhoto photo = flow.getPhoto();
@@ -145,6 +145,13 @@ public class AdoptionPhotoController {
       if (currentFlow(session) != flow) {
         return PHOTO;
       }
+      PhotoCompositeJob job = flow.getCompositeJob();
+      String failedJobId = request.getParameter("failedJobId");
+      boolean retry = failedJobId != null && !failedJobId.isEmpty();
+      if (retry && (job == null || job.getState() != PhotoCompositeJob.State.FAILED
+          || !job.getTicket().jobId.toString().equals(failedJobId))) {
+        return PHOTO;
+      }
       if ("true".equals(request.getParameter("consent"))) {
         session.setAttribute(CONSENT_ATTRIBUTE, photo.getId());
       }
@@ -152,11 +159,9 @@ public class AdoptionPhotoController {
         redirect.addFlashAttribute("photoNotice", "사진을 외부 AI 서비스로 전송하는 것에 동의해야 합성할 수 있습니다.");
         return PHOTO;
       }
-      PhotoCompositeJob job = flow.getCompositeJob();
       if (job == null) {
         job = composites.start(session, flow.getRevision(), flow.getSelectedAnimalId(), photo.getId()).orElse(null);
-      } else if (job.getState() == PhotoCompositeJob.State.FAILED
-          && job.getTicket().jobId.toString().equals(request.getParameter("failedJobId"))) {
+      } else if (retry) {
         job = composites.retry(session, job.getTicket().jobId).orElse(null);
       }
       if (job != null && job.getState() == PhotoCompositeJob.State.READY) {
@@ -197,7 +202,7 @@ public class AdoptionPhotoController {
     Collection<Part> parts = Collections.emptyList();
     try {
       parts = request.getParts();
-      if (!authorized(request, session, flow)) {
+      if (!authorized(request, session, flow, false)) {
         return RECOMMENDATIONS;
       }
       if (parts.stream().filter(part -> part.getSubmittedFileName() != null).count() != 1) {
@@ -237,7 +242,7 @@ public class AdoptionPhotoController {
   private String clearPhoto(HttpServletRequest request, RedirectAttributes redirect, boolean skip) {
     HttpSession session = request.getSession(false);
     AdoptionFlow flow = currentFlow(session);
-    if (selectedCandidate(flow) == null || !authorized(request, session, flow)) {
+    if (selectedCandidate(flow) == null || !authorized(request, session, flow, false)) {
       return recover(flow);
     }
     if (!update(request, session, flow, skip ? flow.skipPhoto() : flow.withPhoto(null))) {
@@ -256,10 +261,18 @@ public class AdoptionPhotoController {
         .orElse(null);
   }
 
-  private static boolean authorized(HttpServletRequest request, HttpSession session, AdoptionFlow flow) {
-    Object token = session.getAttribute(LivingConditionsController.CSRF_ATTRIBUTE);
-    return token != null && token.equals(request.getParameter("csrfToken"))
+  private static boolean authorized(HttpServletRequest request, HttpSession session, AdoptionFlow flow,
+      boolean requirePhotoToken) {
+    String submitted = request.getParameter("csrfToken");
+    return submitted != null && (submitted.equals(photoFormToken(session, flow))
+        || !requirePhotoToken && submitted.equals(session.getAttribute(LivingConditionsController.CSRF_ATTRIBUTE)))
         && flow.getRevision().toString().equals(request.getParameter("revision"));
+  }
+
+  // A replacement photo can share the flow revision with the previous photo.
+  private static String photoFormToken(HttpSession session, AdoptionFlow flow) {
+    String token = (String) session.getAttribute(LivingConditionsController.CSRF_ATTRIBUTE);
+    return token == null || flow.getPhoto() == null ? token : token + "." + flow.getPhoto().getId();
   }
 
   private static boolean update(HttpServletRequest request, HttpSession session, AdoptionFlow expected,

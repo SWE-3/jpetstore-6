@@ -80,10 +80,11 @@ public class CarePlanController {
         return "redirect:/adopt/care-plan";
       }
       Status status = plans.find(session, flow.getRevision(), animalId).orElse(null);
-      if (status == null) {
+      String failedRequestId = request.getParameter("failedRequestId");
+      if (status == null && (failedRequestId == null || failedRequestId.isEmpty())) {
         reserved = plans.start(session, flow.getRevision(), animalId).orElse(null);
-      } else if (status.state == CarePlanService.State.FAILED
-          && status.requestId.toString().equals(request.getParameter("failedRequestId"))) {
+      } else if (status != null && status.state == CarePlanService.State.FAILED
+          && status.requestId.toString().equals(failedRequestId)) {
         reserved = plans.retry(session, status.requestId).orElse(null);
       }
     }
