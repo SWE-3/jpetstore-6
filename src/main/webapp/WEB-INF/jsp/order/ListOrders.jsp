@@ -20,11 +20,11 @@
 
 
 
-<section class="shop-page final-page" lang="ko"><header class="shop-heading"><h1>주문 내역</h1></header><div class="shop-table-scroll" tabindex="0" role="region" aria-label="주문 정보"><table class="shop-table">
+<section class="shop-page final-page order-page" lang="ko"><header class="shop-heading"><h1>주문 내역</h1></header><c:if test="${empty orderList}"><p>주문 내역이 없습니다.</p></c:if><c:if test="${not empty orderList}"><div class="shop-table-scroll" tabindex="0" role="region" aria-label="주문 정보"><table class="shop-table">
     <tr>
         <th>주문 번호</th>
         <th>주문 일자</th>
-        <th>Total Price</th>
+        <th>주문 금액</th>
     </tr>
 
     <c:forEach var="order" items="${orderList}">
@@ -34,6 +34,6 @@
             <td>$<fmt:formatNumber value="${order.totalPrice}" pattern="#,##0.00" /></td>
         </tr>
     </c:forEach>
-</table></div></section>
+</table></div></c:if></section>
 
 <%@ include file="../common/IncludeBottom.jsp"%>
