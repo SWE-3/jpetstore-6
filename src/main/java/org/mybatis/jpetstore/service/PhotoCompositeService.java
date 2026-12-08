@@ -71,6 +71,38 @@ public class PhotoCompositeService {
     });
   }
 
+  /** 실패 ID가 없거나, 현재 실패한 시도의 ID와 일치하면 true. 오래된 재시도 화면의 입력 구분용 */
+  public boolean isCurrentAttempt(AdoptionFlow flow, String failedJobId) {
+    if (failedJobId == null || failedJobId.isEmpty()) {
+      return true;
+    }
+    PhotoCompositeJob job = flow.getCompositeJob();
+    return job != null && job.getState() == State.FAILED && job.getTicket().jobId.toString().equals(failedJobId);
+  }
+
+  /**
+   * 버튼 입력 한 번의 처리 결정. 호출해야 할 요청이 있을 때만 점유해 반환.
+   * <ul>
+   * <li>시도 없음: 새로 시작</li>
+   * <li>현재 실패한 시도의 ID가 일치: 재시도</li>
+   * <li>그 밖(합성 중, 성공, 오래된 실패 화면): 동작 없음</li>
+   * </ul>
+   */
+  public Optional<Request> startOrRetry(HttpSession session, AdoptionFlow flow, String failedJobId) {
+    synchronized (WebUtils.getSessionMutex(session)) {
+      if (!isCurrentAttempt(flow, failedJobId)) {
+        return Optional.empty();
+      }
+      PhotoCompositeJob job = flow.getCompositeJob();
+      if (job == null) {
+        job = start(session, flow.getRevision(), flow.getSelectedAnimalId(), flow.getPhoto().getId()).orElse(null);
+      } else if (failedJobId != null && !failedJobId.isEmpty()) {
+        job = retry(session, job.getTicket().jobId).orElse(null);
+      }
+      return job != null && job.getState() == State.READY ? claim(session, job.getTicket().jobId) : Optional.empty();
+    }
+  }
+
   /** Claims a reservation once. The caller runs or queues the work outside the session lock. */
   public Optional<Request> claim(HttpSession session, UUID jobId) {
     return withFlow(session, flow -> {

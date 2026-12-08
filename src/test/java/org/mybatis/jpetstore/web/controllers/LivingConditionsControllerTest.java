@@ -39,9 +39,12 @@ import org.mybatis.jpetstore.domain.Category;
 import org.mybatis.jpetstore.domain.LivingConditions;
 import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.mapper.ProductMapper;
+import org.mybatis.jpetstore.service.AdoptionAiDispatcher;
 import org.mybatis.jpetstore.service.AdoptionPhotoValidator;
 import org.mybatis.jpetstore.service.CatalogService;
 import org.mybatis.jpetstore.service.LivingConditionsService;
+import org.mybatis.jpetstore.service.PhotoCompositeService;
+import org.mybatis.jpetstore.service.RecommendationExplanationStore;
 import org.mybatis.jpetstore.service.RecommendationService;
 import org.mybatis.jpetstore.service.VerifiedCareProfiles.Profile;
 import org.springframework.http.MediaType;
@@ -83,8 +86,10 @@ class LivingConditionsControllerTest {
     RecommendationService recommendations = new RecommendationService(products, Optional.of(() -> profiles));
     mvc = MockMvcBuilders.standaloneSetup(
         new LivingConditionsController(new LivingConditionsService(catalog), recommendations,
-            new AdoptionPhotoValidator("jpeg,png", 1024, 64, 16)),
-        new AdoptionPhotoController(recommendations, new AdoptionPhotoValidator("jpeg,png", 1024, 64, 16))).build();
+            new AdoptionPhotoValidator("jpeg,png", 1024, 64, 16), mock(RecommendationExplanationStore.class)),
+        new AdoptionPhotoController(recommendations, new AdoptionPhotoValidator("jpeg,png", 1024, 64, 16),
+            mock(PhotoCompositeService.class), mock(AdoptionAiDispatcher.class)))
+        .build();
     MvcResult page = mvc.perform(get(CONDITIONS)).andReturn();
     session = (MockHttpSession) page.getRequest().getSession(false);
     token = (String) model(page).get("csrfToken");

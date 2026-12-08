@@ -34,13 +34,12 @@ import org.mybatis.jpetstore.domain.AdoptionPhoto;
 import org.mybatis.jpetstore.domain.Category;
 import org.mybatis.jpetstore.domain.LivingConditions;
 import org.mybatis.jpetstore.domain.Product;
-import org.mybatis.jpetstore.service.AdoptionAiDispatcher;
 import org.mybatis.jpetstore.service.AdoptionPhotoValidator;
 import org.mybatis.jpetstore.service.AdoptionPhotoValidator.InvalidPhotoException;
 import org.mybatis.jpetstore.service.LivingConditionsService;
+import org.mybatis.jpetstore.service.RecommendationExplanationStore;
 import org.mybatis.jpetstore.service.RecommendationService;
 import org.mybatis.jpetstore.service.RecommendationService.Result;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -66,21 +65,15 @@ public class LivingConditionsController {
   private final LivingConditionsService conditionsService;
   private final RecommendationService recommendations;
   private final AdoptionPhotoValidator photoValidator;
-  /** 추천 설명을 비동기로 만드는 디스패처. null이면 설명 없이 DB 추천 결과만 보여 준다(기존 테스트 호환). */
-  private final AdoptionAiDispatcher dispatcher;
+  /** 추천 설명의 비동기 생성과 조회 */
+  private final RecommendationExplanationStore explanations;
 
   public LivingConditionsController(LivingConditionsService conditionsService, RecommendationService recommendations,
-      AdoptionPhotoValidator photoValidator) {
-    this(conditionsService, recommendations, photoValidator, null);
-  }
-
-  @Autowired
-  public LivingConditionsController(LivingConditionsService conditionsService, RecommendationService recommendations,
-      AdoptionPhotoValidator photoValidator, AdoptionAiDispatcher dispatcher) {
+      AdoptionPhotoValidator photoValidator, RecommendationExplanationStore explanations) {
     this.conditionsService = conditionsService;
     this.recommendations = recommendations;
     this.photoValidator = photoValidator;
-    this.dispatcher = dispatcher;
+    this.explanations = explanations;
   }
 
   @InitBinder("livingConditions")
@@ -116,7 +109,7 @@ public class LivingConditionsController {
       errors.rejectValue("careHours", "ambiguous", "돌봄 시간은 시간 단위로만 입력해 주세요.");
     }
     conditionsService.validate(livingConditions, errors, options.values());
-    AdoptionFlow previous = flow(session);
+    AdoptionFlow previous = AdoptionSession.flow(session);
     AdoptionPhoto photo = previous == null ? null : previous.getPhoto();
     if ("true".equals(request.getParameter("removePhoto"))) {
       photo = null;
@@ -152,18 +145,18 @@ public class LivingConditionsController {
       return showForm(session, model, options);
     }
     synchronized (WebUtils.getSessionMutex(session)) {
-      if (flow(session) != previous) {
+      if (AdoptionSession.flow(session) != previous) {
         redirect.addFlashAttribute("adoptNotice", "다른 화면에서 입력이 변경되었습니다. 현재 조건을 확인해 주세요.");
         return CONDITIONS;
       }
       session.setAttribute(AdoptionFlow.SESSION_ATTRIBUTE,
           new AdoptionFlow(conditionsService.normalize(livingConditions, options)).withPhoto(photo));
     }
-    AdoptionFlow submitted = flow(session);
-    if (dispatcher != null && submitted != null) {
+    AdoptionFlow submitted = AdoptionSession.flow(session);
+    if (submitted != null) {
       // 상태를 바꾸는 POST에서만 설명 생성 시작. 추천 화면(GET)은 조회 전용
-      dispatcher.startExplanations(session, submitted, recommendations.recommend(submitted.getConditions()),
-          () -> flow(session));
+      explanations.startExplanations(session, submitted, recommendations.recommend(submitted.getConditions()),
+          () -> AdoptionSession.flow(session));
     }
     return "redirect:/adopt/recommendations";
   }
@@ -171,17 +164,15 @@ public class LivingConditionsController {
   @GetMapping("/recommendations")
   public String showRecommendations(HttpServletRequest request, Model model, RedirectAttributes redirect) {
     HttpSession session = request.getSession(false);
-    AdoptionFlow flow = flow(session);
+    AdoptionFlow flow = AdoptionSession.flow(session);
     if (flow == null) {
       return restart(redirect);
     }
     Result result = recommendations.recommend(flow.getConditions());
     model.addAttribute("recommendations", result);
-    if (dispatcher != null) {
-      // 지연·실패 시 빈 맵이 되어 DB 추천 결과만 표시
-      model.addAttribute("recommendationExplanations", dispatcher.awaitExplanations(session, flow.getRevision()));
-      model.addAttribute("explanationState", dispatcher.explanationState(session, flow.getRevision()));
-    }
+    // 지연·실패 시 빈 맵이 되어 DB 추천 결과만 표시
+    model.addAttribute("recommendationExplanations", explanations.awaitExplanations(session, flow.getRevision()));
+    model.addAttribute("explanationState", explanations.explanationState(session, flow.getRevision()));
     model.addAttribute("selectedAnimalId",
         result.contains(flow.getSelectedAnimalId()) ? flow.getSelectedAnimalId() : null);
     model.addAttribute("flowRevision", flow.getRevision());
@@ -202,15 +193,15 @@ public class LivingConditionsController {
   public Map<String, Object> explanationStatus(HttpServletRequest request, HttpServletResponse response) {
     response.setHeader("Cache-Control", "no-store");
     HttpSession session = request.getSession(false);
-    AdoptionFlow flow = flow(session);
+    AdoptionFlow flow = AdoptionSession.flow(session);
     Map<String, Object> body = new LinkedHashMap<>();
-    if (flow == null || dispatcher == null) {
+    if (flow == null) {
       body.put("state", "NONE");
       body.put("explanations", Collections.emptyMap());
       return body;
     }
-    body.put("state", dispatcher.explanationState(session, flow.getRevision()));
-    body.put("explanations", dispatcher.finishedExplanations(session, flow.getRevision()));
+    body.put("state", explanations.explanationState(session, flow.getRevision()));
+    body.put("explanations", explanations.finishedExplanations(session, flow.getRevision()));
     return body;
   }
 
@@ -220,24 +211,20 @@ public class LivingConditionsController {
       @RequestParam(value = "csrfToken", required = false) String csrfToken, HttpServletRequest request,
       RedirectAttributes redirect) {
     HttpSession session = request.getSession(false);
-    AdoptionFlow snapshot = flow(session);
+    AdoptionFlow snapshot = AdoptionSession.flow(session);
     if (snapshot == null || csrfToken == null || !csrfToken.equals(session.getAttribute(CSRF_ATTRIBUTE))) {
       return restart(redirect);
     }
     boolean eligible = snapshot.getRevision().toString().equals(revision) && animalId != null
         && recommendations.recommend(snapshot.getConditions()).contains(animalId);
     synchronized (WebUtils.getSessionMutex(session)) {
-      if (eligible && flow(session) == snapshot) {
+      if (eligible && AdoptionSession.flow(session) == snapshot) {
         session.setAttribute(AdoptionFlow.SESSION_ATTRIBUTE, snapshot.withSelectedAnimal(animalId));
       } else {
         redirect.addFlashAttribute("adoptNotice", "현재 추천 목록을 확인한 후 다시 선택해 주세요.");
       }
     }
     return "redirect:/adopt/recommendations";
-  }
-
-  private static AdoptionFlow flow(HttpSession session) {
-    return session == null ? null : (AdoptionFlow) session.getAttribute(AdoptionFlow.SESSION_ATTRIBUTE);
   }
 
   private String showForm(HttpSession session, Model model, Map<Category, List<Product>> options) {
@@ -250,7 +237,7 @@ public class LivingConditionsController {
       }
     }
     model.addAttribute("csrfToken", token);
-    AdoptionFlow current = flow(session);
+    AdoptionFlow current = AdoptionSession.flow(session);
     model.addAttribute("photo", current == null ? null : current.getPhoto());
     model.addAttribute("acceptedTypes", photoValidator.getAcceptedTypes());
     model.addAttribute("maxBytes", photoValidator.getMaxBytes());

@@ -16,6 +16,7 @@
 package org.mybatis.jpetstore.mapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
@@ -41,6 +42,7 @@ import org.mybatis.jpetstore.domain.Cart;
 import org.mybatis.jpetstore.domain.LivingConditions;
 import org.mybatis.jpetstore.domain.Order;
 import org.mybatis.jpetstore.domain.PhotoCompositeJob;
+import org.mybatis.jpetstore.service.AdoptionAiDispatcher;
 import org.mybatis.jpetstore.service.AdoptionPhotoValidator;
 import org.mybatis.jpetstore.service.ApprovedSupplies.Mapping;
 import org.mybatis.jpetstore.service.ApprovedSupplies.Necessity;
@@ -52,6 +54,7 @@ import org.mybatis.jpetstore.service.LivingConditionsService;
 import org.mybatis.jpetstore.service.OrderService;
 import org.mybatis.jpetstore.service.PhotoCompositeService;
 import org.mybatis.jpetstore.service.PostgresqlVerifiedCareProfiles;
+import org.mybatis.jpetstore.service.RecommendationExplanationStore;
 import org.mybatis.jpetstore.service.RecommendationService;
 import org.mybatis.jpetstore.service.SupplyCartService;
 import org.mybatis.jpetstore.service.SupplyEstimateService;
@@ -130,9 +133,10 @@ class AdoptionFlowPostgresqlIT {
         new CatalogService(db.getMapper(CategoryMapper.class), items, products));
     AdoptionPhotoValidator validator = new AdoptionPhotoValidator("png", 4096, 100, 10);
     LivingConditionsController conditions = new LivingConditionsController(conditionsService, recommendations,
-        validator);
-    AdoptionPhotoController photos = new AdoptionPhotoController(recommendations, validator);
+        validator, mock(RecommendationExplanationStore.class));
     PhotoCompositeService composites = new PhotoCompositeService(recommendations, validator);
+    AdoptionPhotoController photos = new AdoptionPhotoController(recommendations, validator, composites,
+        mock(AdoptionAiDispatcher.class));
     CarePlanService plans = new CarePlanService(conditionsService, recommendations, Optional.of(id -> SOURCES));
 
     MockHttpSession session = new MockHttpSession();
@@ -175,7 +179,7 @@ class AdoptionFlowPostgresqlIT {
 
     UUID revision = flow(session).getRevision();
     CarePlanClient.Request planRequest = plans.start(session, revision, ANIMAL).get();
-    CarePlanController planPage = new CarePlanController(plans);
+    CarePlanController planPage = new CarePlanController(plans, mock(AdoptionAiDispatcher.class));
     ExtendedModelMap running = new ExtendedModelMap();
     assertThat(planPage.show(request(session, token), new MockHttpServletResponse(), running,
         new RedirectAttributesModelMap())).isEqualTo("adopt/CarePlan");

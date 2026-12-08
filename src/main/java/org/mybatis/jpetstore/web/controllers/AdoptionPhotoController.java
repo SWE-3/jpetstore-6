@@ -36,7 +36,6 @@ import org.mybatis.jpetstore.service.AdoptionPhotoValidator.InvalidPhotoExceptio
 import org.mybatis.jpetstore.service.PhotoCompositeService;
 import org.mybatis.jpetstore.service.RecommendationService;
 import org.mybatis.jpetstore.service.RecommendationService.Candidate;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -56,15 +55,10 @@ public class AdoptionPhotoController {
   private static final String RECOMMENDATIONS = "redirect:/adopt/recommendations";
   private final RecommendationService recommendations;
   private final AdoptionPhotoValidator validator;
-  /** 합성 시작과 비동기 호출을 맡는 서비스. 둘 다 null이면 합성을 시작하지 않는다(기존 테스트 호환). */
+  /** 합성 상태 결정(Service)과 비동기 호출(디스패처) */
   private final PhotoCompositeService composites;
   private final AdoptionAiDispatcher dispatcher;
 
-  public AdoptionPhotoController(RecommendationService recommendations, AdoptionPhotoValidator validator) {
-    this(recommendations, validator, null, null);
-  }
-
-  @Autowired
   public AdoptionPhotoController(RecommendationService recommendations, AdoptionPhotoValidator validator,
       PhotoCompositeService composites, AdoptionAiDispatcher dispatcher) {
     this.recommendations = recommendations;
@@ -77,7 +71,7 @@ public class AdoptionPhotoController {
   public String show(HttpServletRequest request, HttpServletResponse response, Model model, RedirectAttributes redirect)
       throws IOException {
     HttpSession session = request.getSession(false);
-    AdoptionFlow flow = currentFlow(session);
+    AdoptionFlow flow = AdoptionSession.flow(session);
     Candidate selected = selectedCandidate(flow);
     if (selected == null) {
       redirect.addFlashAttribute("adoptNotice", "생활 조건과 선택한 동물을 다시 확인해 주세요.");
@@ -94,13 +88,12 @@ public class AdoptionPhotoController {
     model.addAttribute("maxBytes", validator.getMaxBytes());
     PhotoCompositeJob job;
     synchronized (WebUtils.getSessionMutex(session)) {
-      if (currentFlow(session) != flow) {
+      if (AdoptionSession.flow(session) != flow) {
         return PHOTO;
       }
       job = flow.getCompositeJob();
     }
-    model.addAttribute("canCompose",
-        composites != null && dispatcher != null && flow.getPhoto() != null && !flow.isPhotoSkipped());
+    model.addAttribute("canCompose", flow.getPhoto() != null && !flow.isPhotoSkipped());
     model.addAttribute("photoConsented",
         flow.getPhoto() != null && flow.getPhoto().getId().equals(session.getAttribute(CONSENT_ATTRIBUTE)));
     if (job != null) {
@@ -131,25 +124,23 @@ public class AdoptionPhotoController {
   @PostMapping("/compose")
   public String compose(HttpServletRequest request, RedirectAttributes redirect) {
     HttpSession session = request.getSession(false);
-    AdoptionFlow flow = currentFlow(session);
+    AdoptionFlow flow = AdoptionSession.flow(session);
     if (selectedCandidate(flow) == null || !authorized(request, session, flow, true)) {
       return recover(flow);
     }
     AdoptionPhoto photo = flow.getPhoto();
-    if (composites == null || dispatcher == null || photo == null || flow.isPhotoSkipped()) {
+    if (photo == null || flow.isPhotoSkipped()) {
       redirect.addFlashAttribute("photoNotice", "합성할 사진이 없거나 합성 기능을 사용할 수 없습니다.");
       return PHOTO;
     }
     PhotoCompositeService.Request reserved = null;
     synchronized (WebUtils.getSessionMutex(session)) {
-      if (currentFlow(session) != flow) {
+      if (AdoptionSession.flow(session) != flow) {
         return PHOTO;
       }
-      PhotoCompositeJob job = flow.getCompositeJob();
       String failedJobId = request.getParameter("failedJobId");
-      boolean retry = failedJobId != null && !failedJobId.isEmpty();
-      if (retry && (job == null || job.getState() != PhotoCompositeJob.State.FAILED
-          || !job.getTicket().jobId.toString().equals(failedJobId))) {
+      // 오래된 재시도 화면의 입력은 동의 기록 전에 차단
+      if (!composites.isCurrentAttempt(flow, failedJobId)) {
         return PHOTO;
       }
       if ("true".equals(request.getParameter("consent"))) {
@@ -159,14 +150,7 @@ public class AdoptionPhotoController {
         redirect.addFlashAttribute("photoNotice", "사진을 외부 AI 서비스로 전송하는 것에 동의해야 합성할 수 있습니다.");
         return PHOTO;
       }
-      if (job == null) {
-        job = composites.start(session, flow.getRevision(), flow.getSelectedAnimalId(), photo.getId()).orElse(null);
-      } else if (retry) {
-        job = composites.retry(session, job.getTicket().jobId).orElse(null);
-      }
-      if (job != null && job.getState() == PhotoCompositeJob.State.READY) {
-        reserved = composites.claim(session, job.getTicket().jobId).orElse(null);
-      }
+      reserved = composites.startOrRetry(session, flow, failedJobId).orElse(null);
     }
     if (reserved != null) {
       dispatcher.dispatchComposite(session, reserved);
@@ -179,11 +163,11 @@ public class AdoptionPhotoController {
       throws IOException {
     response.setHeader("Cache-Control", "no-store");
     response.setHeader("X-Content-Type-Options", "nosniff");
-    AdoptionFlow flow = currentFlow(request.getSession(false));
+    AdoptionFlow flow = AdoptionSession.flow(request.getSession(false));
     AdoptionPhoto photo = flow == null ? null : flow.getPhoto();
     if (photo == null || !photo.getId().toString().equals(id)
         || flow.getSelectedAnimalId() != null && selectedCandidate(flow) == null
-        || currentFlow(request.getSession(false)) != flow) {
+        || AdoptionSession.flow(request.getSession(false)) != flow) {
       response.sendError(HttpServletResponse.SC_NOT_FOUND);
       return;
     }
@@ -195,7 +179,7 @@ public class AdoptionPhotoController {
   @PostMapping("/upload")
   public String upload(HttpServletRequest request, RedirectAttributes redirect) {
     HttpSession session = request.getSession(false);
-    AdoptionFlow flow = currentFlow(session);
+    AdoptionFlow flow = AdoptionSession.flow(session);
     if (selectedCandidate(flow) == null) {
       return recover(flow);
     }
@@ -210,7 +194,7 @@ public class AdoptionPhotoController {
       }
       AdoptionPhoto photo = validator.validate(request.getPart("photo"));
       if (!update(request, session, flow, flow.withPhoto(photo))) {
-        return recover(currentFlow(request.getSession(false)));
+        return recover(AdoptionSession.flow(request.getSession(false)));
       }
       redirect.addFlashAttribute("photoNotice", "사진을 저장했습니다.");
     } catch (InvalidPhotoException e) {
@@ -241,12 +225,12 @@ public class AdoptionPhotoController {
 
   private String clearPhoto(HttpServletRequest request, RedirectAttributes redirect, boolean skip) {
     HttpSession session = request.getSession(false);
-    AdoptionFlow flow = currentFlow(session);
+    AdoptionFlow flow = AdoptionSession.flow(session);
     if (selectedCandidate(flow) == null || !authorized(request, session, flow, false)) {
       return recover(flow);
     }
     if (!update(request, session, flow, skip ? flow.skipPhoto() : flow.withPhoto(null))) {
-      return recover(currentFlow(request.getSession(false)));
+      return recover(AdoptionSession.flow(request.getSession(false)));
     }
     redirect.addFlashAttribute("photoNotice", skip ? "사진 단계를 건너뛰었습니다." : "저장된 사진을 삭제했습니다.");
     return PHOTO;
@@ -264,14 +248,15 @@ public class AdoptionPhotoController {
   private static boolean authorized(HttpServletRequest request, HttpSession session, AdoptionFlow flow,
       boolean requirePhotoToken) {
     String submitted = request.getParameter("csrfToken");
-    return submitted != null && (submitted.equals(photoFormToken(session, flow))
-        || !requirePhotoToken && submitted.equals(session.getAttribute(LivingConditionsController.CSRF_ATTRIBUTE)))
-        && flow.getRevision().toString().equals(request.getParameter("revision"));
+    return submitted != null
+        && (submitted.equals(photoFormToken(session, flow))
+            || !requirePhotoToken && submitted.equals(AdoptionSession.csrfToken(session)))
+        && AdoptionSession.matchesRevision(request, flow);
   }
 
   // A replacement photo can share the flow revision with the previous photo.
   private static String photoFormToken(HttpSession session, AdoptionFlow flow) {
-    String token = (String) session.getAttribute(LivingConditionsController.CSRF_ATTRIBUTE);
+    String token = AdoptionSession.csrfToken(session);
     return token == null || flow.getPhoto() == null ? token : token + "." + flow.getPhoto().getId();
   }
 
@@ -279,16 +264,12 @@ public class AdoptionPhotoController {
       AdoptionFlow next) {
     synchronized (WebUtils.getSessionMutex(session)) {
       HttpSession current = request.getSession(false);
-      if (currentFlow(current) != expected) {
+      if (AdoptionSession.flow(current) != expected) {
         return false;
       }
       current.setAttribute(AdoptionFlow.SESSION_ATTRIBUTE, next);
       return true;
     }
-  }
-
-  private static AdoptionFlow currentFlow(HttpSession session) {
-    return session == null ? null : (AdoptionFlow) session.getAttribute(AdoptionFlow.SESSION_ATTRIBUTE);
   }
 
   private static String recover(AdoptionFlow flow) {
