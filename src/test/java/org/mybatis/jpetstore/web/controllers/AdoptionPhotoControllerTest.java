@@ -25,7 +25,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Collections;
+import java.util.Map;
 import java.util.Optional;
 
 import javax.imageio.ImageIO;
@@ -34,9 +36,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mybatis.jpetstore.domain.AdoptionFlow;
 import org.mybatis.jpetstore.domain.LivingConditions;
+import org.mybatis.jpetstore.domain.PhotoCompositeJob;
 import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.mapper.ProductMapper;
 import org.mybatis.jpetstore.service.AdoptionPhotoValidator;
+import org.mybatis.jpetstore.service.PhotoCompositeService;
 import org.mybatis.jpetstore.service.RecommendationService;
 import org.mybatis.jpetstore.service.VerifiedCareProfiles.Profile;
 import org.springframework.http.MediaType;
@@ -55,6 +59,7 @@ class AdoptionPhotoControllerTest {
   private byte[] png;
   private ProductMapper products;
   private Product animal;
+  private PhotoCompositeService composites;
 
   @BeforeEach
   void setUp() throws Exception {
@@ -66,8 +71,9 @@ class AdoptionPhotoControllerTest {
     Profile profile = new Profile(true, 0, false, false, null, null, "Fixture source", "Fixture caution");
     RecommendationService recommendations = new RecommendationService(products,
         Optional.of(() -> Collections.singletonMap(animal.getProductId(), profile)));
-    mvc = MockMvcBuilders.standaloneSetup(
-        new AdoptionPhotoController(recommendations, new AdoptionPhotoValidator("jpeg,png", 1024, 64, 16))).build();
+    AdoptionPhotoValidator validator = new AdoptionPhotoValidator("jpeg,png", 1024, 64, 16);
+    composites = new PhotoCompositeService(recommendations, validator);
+    mvc = MockMvcBuilders.standaloneSetup(new AdoptionPhotoController(recommendations, validator)).build();
     LivingConditions conditions = new LivingConditions();
     conditions.setCareMinutes(30);
     setFlow(new AdoptionFlow(conditions).withSelectedAnimal(animal.getProductId()));
@@ -103,6 +109,29 @@ class AdoptionPhotoControllerTest {
     assertThat(flow().getPhoto()).isNull();
     assertThat(flow().getRevision().toString()).isEqualTo(revision);
     assertThat(mvc.perform(get(second).session(session)).andReturn().getResponse().getStatus()).isEqualTo(404);
+  }
+
+  @Test
+  void showsCurrentAttemptAndOnlyItsValidatedResult() throws Exception {
+    upload("house.png", "image/png", png, flow().getRevision().toString(), TOKEN);
+    PhotoCompositeJob job = composites.start(session, flow().getRevision(), animal.getProductId(), flow().getPhoto().getId()).get();
+    assertThat(photoModel()).containsEntry("compositeState", "READY").doesNotContainKey("compositeImage");
+    PhotoCompositeService.Request first = composites.claim(session, job.getTicket().jobId).get();
+    assertThat(photoModel()).containsEntry("compositeState", "RUNNING");
+    composites.fail(session, first.ticket);
+    assertThat(photoModel()).containsEntry("compositeState", "FAILED").doesNotContainKey("compositeImage");
+    PhotoCompositeJob retry = composites.retry(session, first.ticket.jobId).get();
+    PhotoCompositeService.Request second = composites.claim(session, retry.getTicket().jobId).get();
+    byte[] result = image("png", 3);
+    assertThat(composites.complete(session, second.ticket, "image/png", result)).isTrue();
+    assertThat(photoModel()).containsEntry("compositeState", "SUCCEEDED").containsEntry("compositeImage",
+        "data:image/png;base64," + Base64.getEncoder().encodeToString(result));
+    action("cancel");
+    assertThat(photoModel()).doesNotContainKeys("compositeState", "compositeImage");
+  }
+
+  private Map<String, Object> photoModel() throws Exception {
+    return mvc.perform(get(PHOTO).session(session)).andReturn().getModelAndView().getModel();
   }
 
   @Test

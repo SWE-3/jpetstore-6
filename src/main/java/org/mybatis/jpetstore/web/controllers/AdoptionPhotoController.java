@@ -15,7 +15,9 @@
  */
 package org.mybatis.jpetstore.web.controllers;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Base64;
 import java.util.Collection;
 import java.util.Collections;
 
@@ -27,6 +29,7 @@ import javax.servlet.http.Part;
 
 import org.mybatis.jpetstore.domain.AdoptionFlow;
 import org.mybatis.jpetstore.domain.AdoptionPhoto;
+import org.mybatis.jpetstore.domain.PhotoCompositeJob;
 import org.mybatis.jpetstore.service.AdoptionPhotoValidator;
 import org.mybatis.jpetstore.service.AdoptionPhotoValidator.InvalidPhotoException;
 import org.mybatis.jpetstore.service.RecommendationService;
@@ -56,7 +59,7 @@ public class AdoptionPhotoController {
 
   @GetMapping
   public String show(HttpServletRequest request, HttpServletResponse response, Model model,
-      RedirectAttributes redirect) {
+      RedirectAttributes redirect) throws IOException {
     HttpSession session = request.getSession(false);
     AdoptionFlow flow = currentFlow(session);
     Candidate selected = selectedCandidate(flow);
@@ -73,6 +76,23 @@ public class AdoptionPhotoController {
     model.addAttribute("revision", flow.getRevision());
     model.addAttribute("acceptedTypes", validator.getAcceptedTypes());
     model.addAttribute("maxBytes", validator.getMaxBytes());
+    PhotoCompositeJob job;
+    synchronized (WebUtils.getSessionMutex(session)) {
+      if (currentFlow(session) != flow) {
+        return PHOTO;
+      }
+      job = flow.getCompositeJob();
+    }
+    if (job != null) {
+      model.addAttribute("compositeState", job.getState().name());
+      if (job.getState() == PhotoCompositeJob.State.SUCCEEDED) {
+        AdoptionPhoto result = job.getResult();
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream(result.getSize());
+        result.writeTo(bytes);
+        model.addAttribute("compositeImage",
+            "data:" + result.getContentType() + ";base64," + Base64.getEncoder().encodeToString(bytes.toByteArray()));
+      }
+    }
     return "adopt/Photo";
   }
 
