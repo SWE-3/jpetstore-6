@@ -42,7 +42,8 @@
 
             </dl>
             <c:set var="descriptionStart" value="${fn:startsWith(product.description, '<image ') or fn:startsWith(product.description, '<img ') ? fn:indexOf(product.description, '>') + 1 : 0}" />
-            <c:if test="${not empty product.description}"><p class="shop-description"><c:out value="${fn:trim(fn:substring(product.description, descriptionStart, fn:length(product.description)))}" /></p></c:if>
+            <%@ include file="IncludeAnimalIntroduction.jspf"%>
+            <c:if test="${empty animalIntroductions[product.productId] and not empty product.description}"><p class="shop-description"><c:out value="${fn:trim(fn:substring(product.description, descriptionStart, fn:length(product.description)))}" /></p></c:if>
         </div>
     </div>
     <section class="shop-section" aria-labelledby="sale-items-title">
