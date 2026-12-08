@@ -339,3 +339,53 @@ flowchart LR
 ```
 
 `rag` 모드의 조립 규칙: 요청의 문서 ID로 JSONL 조회 → `content` SHA-256이 요청 버전·메타데이터와 일치하는지 검증 → `overview`·`setup`·`routine`은 `preparation`, `preventive`·`urgent`는 `professionalChecks`, `day`는 `days`로 구성. `follow_up`은 응답 구조에 대응 필드가 없어 제외. 검증 실패·문서 누락은 `422 INSUFFICIENT_EVIDENCE`.
+
+## 12. 환경변수 설정
+
+Java 웹과 FastAPI는 환경변수를 각각 독립적으로 읽음. 키·접속 정보는 파일·로그·PR에 기록 금지.
+
+```mermaid
+flowchart LR
+    subgraph Java["Java 웹 (Tomcat)"]
+        JE["JPETSTORE_AI_BASE_URL<br/>JPETSTORE_AI_CONNECT_TIMEOUT_MS<br/>JPETSTORE_AI_READ_TIMEOUT_MS<br/>JPETSTORE_AI_MAX_RESPONSE_BYTES"]
+        JP["JPETSTORE_PHOTO_MAX_BYTES 등<br/>사진 업로드·합성 결과 검증 한도"]
+    end
+    subgraph FastAPI["FastAPI"]
+        FE["AI_SERVICE_MODE<br/>OPENAI_API_KEY · OPENAI_MODEL<br/>OPENAI_IMAGE_MODEL 등"]
+    end
+    S1["셸 환경변수 · run-local.ps1이 읽는 루트 .env · docker-compose"] --> JE
+    S2["fastapi/.env · 셸 환경변수"] --> FE
+    JE -->|"HTTP JSON"| FastAPI
+```
+
+### 12.1 Java 웹 (`JPETSTORE_AI_*`)
+
+| 변수 | 권장값 | 이유 |
+| --- | --- | --- |
+| `JPETSTORE_AI_BASE_URL` | `http://localhost:8000` | FastAPI 로컬 기본 주소. 경로 없는 http(s) 오리진만 허용 |
+| `JPETSTORE_AI_CONNECT_TIMEOUT_MS` | `3000` | 내부망 연결은 짧아야 하며 실패 시 DB 결과를 바로 유지 |
+| `JPETSTORE_AI_READ_TIMEOUT_MS` | `60000` | 가장 느린 합성 기준. 실측 약 10초(`gpt-image-2`, 품질 `low`)의 여유분. 설명·계획은 이보다 짧음 |
+| `JPETSTORE_AI_MAX_RESPONSE_BYTES` | `8388608` | 합성 결과 base64 수용 한도. 결과 이미지 검증 한도 `JPETSTORE_PHOTO_MAX_BYTES`(기본 5MiB)의 base64 크기 약 6.7MB 이상이어야 함. 실측 결과 약 2.1MB |
+
+네 값 모두 필수. 하나라도 비었거나 잘못되면 AI 호출은 실패로 처리되고 DB 결과가 유지됨(웹은 정상 시작).
+
+### 12.2 실행 방법별 설정
+
+| 환경 | 방법 |
+| --- | --- |
+| Windows | 루트 `.env`에 위 4개 항목 추가 후 `./run-local.ps1`. DB 3종과 달리 AI 4종은 선택 항목, 같은 셸 프로세스에만 적용 |
+| macOS·Linux | 같은 셸에서 `export JPETSTORE_AI_BASE_URL=http://localhost:8000` 등 4개 지정 후 `./mvnw cargo:run -Ptomcat9`. Tomcat은 `.env`를 자동으로 읽지 않음 |
+| Docker Compose | `docker-compose.yaml`이 4개 변수를 선택 항목으로 전달. 컨테이너에서 호스트 FastAPI 주소는 `http://host.docker.internal:8000` |
+| IntelliJ | 개인 실행 구성의 환경변수에 4개 지정 |
+
+### 12.3 FastAPI
+
+`fastapi/.env.example`을 `fastapi/.env`로 복사해 값 입력. 전체 목록과 모드(`disabled`, `stub`, `rag`, `llm`)는 `fastapi/README.md` 참고. 실제 AI 설명·합성은 `AI_SERVICE_MODE=llm`과 계정에서 사용 가능한 `OPENAI_MODEL`·`OPENAI_IMAGE_MODEL` 필요.
+
+### 12.4 연동 확인 순서
+
+1. FastAPI 실행 후 `curl http://localhost:8000/health` 응답 확인
+2. Java 웹을 위 환경변수와 함께 실행
+3. 화면에서 추천 설명·합성·양육 계획이 표시되는지 확인, 실패하면 DB 결과가 유지되는지 확인
+
+현재 상태: 어댑터는 구현되어 있으나 컨트롤러가 호출을 시작하는 연결은 후속 작업, 환경변수만으로는 화면에 AI 결과가 나오지 않음.
