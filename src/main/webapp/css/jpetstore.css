@@ -14,16 +14,16 @@
  *    limitations under the License.
  */
 :root {
-  --brand: #7a3f35;
-  --brand-hover: #633129;
-  --brand-tint: #f2e5df;
-  --page: #f7f8fa;
+  --brand: #54694c;
+  --brand-hover: #43553d;
+  --brand-tint: #e6eddd;
+  --page: #fbfaf5;
   --surface: #fff;
-  --surface-muted: #f2f3f5;
-  --text: #332923;
-  --text-muted: #706359;
-  --line: #e5e7eb;
-  --control-line: #968578;
+  --surface-muted: #f2f3ea;
+  --text: #2e322b;
+  --text-muted: #656a5e;
+  --line: #e5e6da;
+  --control-line: #868d7c;
   --positive: #4a6b55;
   --positive-tint: #edf3ee;
   --error: #b42318;
