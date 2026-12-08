@@ -32,11 +32,13 @@ import org.mybatis.jpetstore.domain.AdoptionPhoto;
 import org.mybatis.jpetstore.domain.Category;
 import org.mybatis.jpetstore.domain.LivingConditions;
 import org.mybatis.jpetstore.domain.Product;
+import org.mybatis.jpetstore.service.AdoptionAiDispatcher;
 import org.mybatis.jpetstore.service.AdoptionPhotoValidator;
 import org.mybatis.jpetstore.service.AdoptionPhotoValidator.InvalidPhotoException;
 import org.mybatis.jpetstore.service.LivingConditionsService;
 import org.mybatis.jpetstore.service.RecommendationService;
 import org.mybatis.jpetstore.service.RecommendationService.Result;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -61,12 +63,21 @@ public class LivingConditionsController {
   private final LivingConditionsService conditionsService;
   private final RecommendationService recommendations;
   private final AdoptionPhotoValidator photoValidator;
+  /** 추천 설명을 비동기로 만드는 디스패처. null이면 설명 없이 DB 추천 결과만 보여 준다(기존 테스트 호환). */
+  private final AdoptionAiDispatcher dispatcher;
 
   public LivingConditionsController(LivingConditionsService conditionsService, RecommendationService recommendations,
       AdoptionPhotoValidator photoValidator) {
+    this(conditionsService, recommendations, photoValidator, null);
+  }
+
+  @Autowired
+  public LivingConditionsController(LivingConditionsService conditionsService, RecommendationService recommendations,
+      AdoptionPhotoValidator photoValidator, AdoptionAiDispatcher dispatcher) {
     this.conditionsService = conditionsService;
     this.recommendations = recommendations;
     this.photoValidator = photoValidator;
+    this.dispatcher = dispatcher;
   }
 
   @InitBinder("livingConditions")
@@ -157,6 +168,11 @@ public class LivingConditionsController {
     }
     Result result = recommendations.recommend(flow.getConditions());
     model.addAttribute("recommendations", result);
+    if (dispatcher != null) {
+      // 늦거나 실패하면 빈 맵이 되어 DB 추천 결과만 표시된다.
+      model.addAttribute("recommendationExplanations",
+          dispatcher.explanations(session, flow, result, () -> flow(session)));
+    }
     model.addAttribute("selectedAnimalId",
         result.contains(flow.getSelectedAnimalId()) ? flow.getSelectedAnimalId() : null);
     model.addAttribute("flowRevision", flow.getRevision());

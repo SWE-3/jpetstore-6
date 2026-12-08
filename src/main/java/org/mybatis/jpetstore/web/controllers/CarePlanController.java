@@ -20,9 +20,12 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 import org.mybatis.jpetstore.domain.AdoptionFlow;
+import org.mybatis.jpetstore.service.AdoptionAiDispatcher;
+import org.mybatis.jpetstore.service.CarePlanClient;
 import org.mybatis.jpetstore.service.CarePlanService;
 import org.mybatis.jpetstore.service.CarePlanService.Status;
 import org.mybatis.jpetstore.service.RecommendationService.Candidate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,9 +36,17 @@ import org.springframework.web.util.WebUtils;
 public class CarePlanController {
 
   private final CarePlanService plans;
+  /** 양육 계획 생성을 비동기로 실행하는 디스패처. null이면 생성을 시작하지 않고 상태만 보여 준다(기존 테스트 호환). */
+  private final AdoptionAiDispatcher dispatcher;
 
   public CarePlanController(CarePlanService plans) {
+    this(plans, null);
+  }
+
+  @Autowired
+  public CarePlanController(CarePlanService plans, AdoptionAiDispatcher dispatcher) {
     this.plans = plans;
+    this.dispatcher = dispatcher;
   }
 
   @GetMapping("/adopt/care-plan")
@@ -60,6 +71,14 @@ public class CarePlanController {
       model.addAttribute("adoptPage", true);
       model.addAttribute("animal", animal);
       Status status = plans.find(session, flow.getRevision(), animalId).orElse(null);
+      if (status == null && dispatcher != null && plans.hasApprovedSources(animalId)) {
+        // 승인된 근거가 있고 시도가 없을 때만 한 번 예약하고, 실제 호출은 세션 잠금 밖의 스레드에서 실행한다.
+        CarePlanClient.Request planRequest = plans.start(session, flow.getRevision(), animalId).orElse(null);
+        if (planRequest != null) {
+          dispatcher.dispatchCarePlan(session, planRequest);
+        }
+        status = plans.find(session, flow.getRevision(), animalId).orElse(null);
+      }
       if (status == null || status.failure == CarePlanService.Failure.UNAVAILABLE) {
         model.addAttribute("hasApprovedSources", plans.hasApprovedSources(animalId));
       }

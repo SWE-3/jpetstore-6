@@ -66,7 +66,7 @@ final class FastApiJson {
     try {
       return MAPPER.readTree(body);
     } catch (IOException e) {
-      throw new IOException("AI response is not valid JSON");
+      throw new AiContractException("AI response is not valid JSON");
     }
   }
 
@@ -154,6 +154,6 @@ final class FastApiJson {
   }
 
   static IOException invalid() {
-    return new IOException("AI response does not match the contract");
+    return new AiContractException("AI response does not match the contract");
   }
 }

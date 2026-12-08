@@ -30,10 +30,13 @@ import javax.servlet.http.Part;
 import org.mybatis.jpetstore.domain.AdoptionFlow;
 import org.mybatis.jpetstore.domain.AdoptionPhoto;
 import org.mybatis.jpetstore.domain.PhotoCompositeJob;
+import org.mybatis.jpetstore.service.AdoptionAiDispatcher;
 import org.mybatis.jpetstore.service.AdoptionPhotoValidator;
 import org.mybatis.jpetstore.service.AdoptionPhotoValidator.InvalidPhotoException;
+import org.mybatis.jpetstore.service.PhotoCompositeService;
 import org.mybatis.jpetstore.service.RecommendationService;
 import org.mybatis.jpetstore.service.RecommendationService.Candidate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -51,15 +54,26 @@ public class AdoptionPhotoController {
   private static final String RECOMMENDATIONS = "redirect:/adopt/recommendations";
   private final RecommendationService recommendations;
   private final AdoptionPhotoValidator validator;
+  /** 합성 시작과 비동기 호출을 맡는 서비스. 둘 다 null이면 합성을 시작하지 않는다(기존 테스트 호환). */
+  private final PhotoCompositeService composites;
+  private final AdoptionAiDispatcher dispatcher;
 
   public AdoptionPhotoController(RecommendationService recommendations, AdoptionPhotoValidator validator) {
+    this(recommendations, validator, null, null);
+  }
+
+  @Autowired
+  public AdoptionPhotoController(RecommendationService recommendations, AdoptionPhotoValidator validator,
+      PhotoCompositeService composites, AdoptionAiDispatcher dispatcher) {
     this.recommendations = recommendations;
     this.validator = validator;
+    this.composites = composites;
+    this.dispatcher = dispatcher;
   }
 
   @GetMapping
-  public String show(HttpServletRequest request, HttpServletResponse response, Model model,
-      RedirectAttributes redirect) throws IOException {
+  public String show(HttpServletRequest request, HttpServletResponse response, Model model, RedirectAttributes redirect)
+      throws IOException {
     HttpSession session = request.getSession(false);
     AdoptionFlow flow = currentFlow(session);
     Candidate selected = selectedCandidate(flow);
@@ -83,6 +97,7 @@ public class AdoptionPhotoController {
       }
       job = flow.getCompositeJob();
     }
+    job = startComposite(session, flow, job);
     if (job != null) {
       model.addAttribute("compositeState", job.getState().name());
       if (job.getState() == PhotoCompositeJob.State.SUCCEEDED) {
@@ -94,6 +109,29 @@ public class AdoptionPhotoController {
       }
     }
     return "adopt/Photo";
+  }
+
+  /**
+   * 사진이 있고 건너뛰지 않았다면 합성을 시작한다. 시도가 없으면 예약하고, 예약만 된 상태면 점유해 비동기로 호출한다. 실패한 시도는 자동으로 다시 시작하지 않는다(재시도 화면 계약은 프론트엔드와 협의
+   * 필요).
+   */
+  private PhotoCompositeJob startComposite(HttpSession session, AdoptionFlow flow, PhotoCompositeJob job) {
+    AdoptionPhoto photo = flow.getPhoto();
+    if (composites == null || dispatcher == null || photo == null || flow.isPhotoSkipped()) {
+      return job;
+    }
+    PhotoCompositeJob current = job;
+    if (current == null) {
+      current = composites.start(session, flow.getRevision(), flow.getSelectedAnimalId(), photo.getId()).orElse(null);
+    }
+    if (current != null && current.getState() == PhotoCompositeJob.State.READY) {
+      PhotoCompositeService.Request request = composites.claim(session, current.getTicket().jobId).orElse(null);
+      if (request != null) {
+        dispatcher.dispatchComposite(session, request);
+      }
+      current = composites.find(session, current.getTicket().jobId).orElse(current);
+    }
+    return current;
   }
 
   @GetMapping("/original/{id}")
