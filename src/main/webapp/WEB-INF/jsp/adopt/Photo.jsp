@@ -80,6 +80,7 @@
                                 <input type="hidden" name="failedJobId" value="<c:out value='${failedJobId}'/>">
                                 <h3 id="consentTitle">사진 외부 전송 동의</h3>
                                 <p class="info-note">임시 안내 · 팀의 개인정보 처리 정책이 확정되기 전의 문구입니다.</p>
+                                <%@ include file="IncludePhotoPrivacy.jspf"%>
                                 <ul>
                                     <li>업로드한 집 사진이 이 서비스의 AI 서버를 거쳐 외부 AI 이미지 서비스로 전송됩니다.</li>
                                     <li>합성 결과는 가상 체험용이며 동물의 실제 사육 적합성 판단에 사용할 수 없습니다.</li>
@@ -114,6 +115,7 @@
     </c:if>
 
     <h2><c:choose><c:when test="${not empty photo}">사진 교체</c:when><c:otherwise>사진 입력</c:otherwise></c:choose></h2>
+        <%@ include file="IncludePhotoPrivacy.jspf"%>
     <p>카메라를 지원하지 않거나 사용할 수 없다면 기기의 사진을 선택해 주세요. 허용 형식 <c:out value="${acceptedTypes}"/>, 최대 <c:out value="${maxBytes}"/>바이트.</p>
     <c:url var="uploadUrl" value="/adopt/photo/upload"/>
     <c:forEach var="mode" items="camera,file">

@@ -121,6 +121,7 @@
             <legend>집 사진을 올려 볼까요? (선택)</legend>
             <p id="photo-help" class="field-help">고른 동물이 우리 집에 있는 모습을 합성해 볼 때 사용합니다. 합성을 시작할 때 외부 AI 전송 동의를 따로 받습니다.</p>
             <p class="field-help"><c:out value="${fn:toUpperCase(fn:replace(fn:replace(acceptedTypes, 'image/', ''), ',', ', '))}"/> 형식, 최대 <fmt:formatNumber value="${maxBytes / 1048576}" maxFractionDigits="1"/>MB</p>
+            <%@ include file="IncludePhotoPrivacy.jspf"%>
             <label for="conditionPhoto">사진 선택 또는 교체</label>
             <input id="conditionPhoto" type="file" name="photo" accept="<c:out value='${acceptedTypes}'/>"
                    data-max-bytes="<c:out value='${maxBytes}'/>" aria-describedby="photo-help photo-status"/>
