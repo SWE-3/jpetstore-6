@@ -25,6 +25,8 @@
         <p role="status"><c:out value="${adoptNotice}"/></p>
     </c:if>
     <p><a href="<c:url value='/adopt/conditions'/>">생활 조건 수정</a></p>
+    <p>사진은 동물 종류의 대표 예시이며 실제 판매 개체·품종·사육 적합성을 보증하지 않습니다.
+        <a href="<c:url value='/images/animal-photo-credits.html'/>">사진 출처·종 구분 안내</a></p>
     <c:choose>
         <c:when test="${empty recommendations.candidates}">
             <h2>추천할 수 있는 동물이 없습니다</h2>

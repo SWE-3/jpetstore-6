@@ -19,7 +19,9 @@
 
 <div id="BackLink"><a href="${pageContext.request.contextPath}/catalog">Return to Main Menu</a></div>
 
+<%@ include file="IncludeBreedNames.jspf"%>
 <div id="Catalog">
+    <p><a href="<c:url value='/images/animal-photo-credits.html'/>">동물 대표 사진 출처·종 구분 안내</a></p>
 
     <table>
         <tr>
@@ -29,7 +31,10 @@
         </tr>
         <c:forEach var="product" items="${productList}">
             <tr>
-                <td><a href="${pageContext.request.contextPath}/catalog/viewProduct?productId=${product.productId}">${product.description}</a></td>
+                <td><a href="${pageContext.request.contextPath}/catalog/viewProduct?productId=${product.productId}"><c:choose>
+                    <c:when test="${not empty breedNames[product.productId]}"><img src="<c:url value='/images/animals/${product.productId}.jpg'/>" width="96" height="96" alt="<c:out value='${breedNames[product.productId]}'/>" loading="lazy" /></c:when>
+                    <c:otherwise>${product.description}</c:otherwise>
+                </c:choose></a></td>
                 <td><b><a href="${pageContext.request.contextPath}/catalog/viewProduct?productId=${product.productId}"><font color="BLACK"> ${product.productId} </font></a></b></td>
                 <td>${product.name}</td>
             </tr>
