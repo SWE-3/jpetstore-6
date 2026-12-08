@@ -112,6 +112,9 @@ class ServiceRegressionIT {
     $("[name='searchProducts']").click();
     $$(".search-results a").shouldHave(com.codeborne.selenide.CollectionCondition
         .size(values("SELECT productid FROM product WHERE lower(name) LIKE '%fish%'").size()));
+    SelenideElement goldfish = $(".search-results a[href*='productId=FI-FW-02']");
+    goldfish.$("strong").shouldHave(exactText("금붕어"));
+    goldfish.$(".search-description").shouldHave(text("담수"));
     for (SelenideElement image : $$(".search-results img"))
       loadedImage(image);
     $("body").shouldNotHave(text("loading=\"lazy\" />"));

@@ -48,7 +48,7 @@ class SupplyCatalogPhotoTest {
     assertThat(listing(row).getImage()).isEqualTo("/images/actual-food.jpg");
     assertThat(listing(row).getImageNote()).isNull();
     row.productDescription = "<img src=\"https://example.com/tracker.jpg\">";
-    assertThat(listing(row).getImage()).isEqualTo("/images/supply-food.jpg");
+    assertThat(listing(row).getImage()).isNull();
   }
 
   @Test
@@ -57,8 +57,17 @@ class SupplyCatalogPhotoTest {
     assertThat(listing(row("../../private")).getImage()).isNull();
     assertThat(listing(row(null)).getImage()).isNull();
     assertThat(listing(row(null)).getImageNote()).isNull();
-    assertThat(listing(row("uvb")).getImageNote()).contains("UVB 전용 제품·출력 미확인");
+    assertThat(listing(row("uvb")).getImageNote()).contains("실제 제품 사진 준비 중");
     assertThat(listing(row("wet_hide")).getImageNote()).contains("습도 성능 미확인");
+  }
+
+  @Test
+  void unverifiedReferencePhotosAreHiddenUntilAnActualProductImageIsProvided() {
+    for (String id : java.util.Arrays.asList("food", "food_bowl", "heater", "lighting", "thermostat", "uvb",
+        "water_test")) {
+      assertThat(listing(row(id)).getImage()).as(id).isNull();
+      assertThat(listing(row(id)).getImageNote()).contains("실제 제품 사진 준비 중");
+    }
   }
 
   private static SupplyListingRow row(String id) {

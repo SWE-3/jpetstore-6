@@ -1,3 +1,40 @@
+# 동물·용품·RAG 내용 교정 결과 (2026-12-08)
+
+사용자 요청에 따라 점검에서 발견한 데이터와 표시 설명을 실제로 수정했다. **로컬 개발 DB에도 적용 완료**했다. 이전 점검 결과는 아래 이력으로 남겼으며 현재 상태는 이 절과 JSON 점검표를 기준으로 한다.
+
+| 항목 | 교정 후 결과 |
+|---|---|
+| 동물 | 26개 이름·검색 설명 통일, 오해를 부르는 홍보/옵션 설명 교정 |
+| 용품 | 35종 모두 용도·사용 한계 설명 추가, 연결 184→195개 |
+| 누락 연결 | 파충류 물그릇 3·UVB 2·습도계 2·은신처 1, 브러시 3 |
+| 먹이 | 크레스티드 게코 배합식·곤충, 비어디드 드래곤 잎채소·곤충 구분 |
+| 사진 | 용도 검증이 안 된 공통 예시 7종 차단, 실제 상품 사진 우선 |
+| RAG | 626개 JSONL/SQL 일치, 26개 프로필·40개 출처·195개 연결 검증 |
+| 2주 계획 | 24개 구조화 계획 중 4개는 종 확인 전 제한. 2개 제외 안내. 일반 계획 적용 범위 명시 |
+| DB 근거 버전 | 사육 근거 불일치 364→0, 용품 근거 불일치 24→0 |
+| 보존 | ITEM ID·가격·원가·재고·기존 판매 상태 및 사육 승인 상태 유지 |
+
+파충류 설명 교정은 [RSPCA 레오파드 게코](https://www.rspca.org.uk/adviceandwelfare/pets/other/leopardgecko), [크레스티드 게코](https://www.rspca.org.uk/adviceandwelfare/pets/other/crestedgecko), [비어디드 드래곤 안내](https://www.rspca.org.uk/documents/1494939/0/Bearded%20Dragon%20Care%20Sheet%20%28PDF%20350KB%29.pdf/151bb6df-1c35-a484-6de8-bffed4985abf?t=1556100899951)를 대조했다. 새 투약량·확정 사육 수치·임상 승인·실제 상품 성능을 만들지 않았다.
+
+## 다른 팀원 DB에 적용
+
+기존 스키마·시드가 준비된 DB에서 아래 **교정 SQL → 시연 SQL** 순서로 실행한다. 신규 초기화는 PostgreSQL 가이드 순서를 따르고 마지막에 이 두 단계를 추가한다. 기존 DB의 RAG 시드를 무조건 재적용하면 담당자가 바꾼 문서를 덮어쓸 수 있으므로 아래 교정 파일을 사용한다.
+
+```sh
+PGOPTIONS='-c jpetstore.allow_content_corrections=on -c jpetstore.allow_demo_supplies=on' \
+  psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-content-corrections.sql
+PGOPTIONS='-c jpetstore.allow_demo_supplies=on' \
+  psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-demo-supplies.sql
+```
+
+연결 환경은 각자의 로컬 설정으로 주입하고 인증 정보를 명령 이력·보고서에 넣지 않는다. 실제 판매 DB에서는 시연 SQL을 사용하지 않는다. 교정 SQL은 알려진 이전 본문/규격/이름과 일치하는 행만 갱신하며 사용자 수정·전문 승인·실제 상품 매핑은 보존한다. 11개 새 관계는 먼저 비활성으로 추가되고 명시적인 시연 opt-in에서만 가상 상품에 연결된다. 재적용은 기존 시연 승인 시각을 바꾸지 않는다.
+
+생성기는 원천 비교를 위해 Git 이력 `25cd19f`, `e9841f0`이 필요하다. 일반 적용에는 커밋된 SQL만 필요하다. 구조·해시 검사는 전문 임상 검토를 대신하지 않는다. 실제 상품 사진/규격과 임상 승인, 운영 사육 조건의 확정은 계속 담당자 확인이 필요하다.
+
+## 교정 전 점검 이력
+
+아래 내용은 **교정 전** 상태다.
+
 # 동물·용품·RAG 전체 데이터 점검 (2026-12-08)
 
 ## 결론과 범위

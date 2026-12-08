@@ -19,6 +19,8 @@
 <%@ include file="../common/IncludeTop.jsp"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 
+<%@ include file="IncludeAnimalIntroductionData.jspf"%>
+
 <section id="Catalog" class="shop-page final-page" lang="ko">
     <header class="shop-heading"><h1>상품 검색 결과</h1></header>
     <p><a href="<c:url value='/images/animal-photo-credits.html'/>">동물 대표 사진 출처·종 구분 안내</a></p>
@@ -32,7 +34,7 @@
                     <li><a href="${pageContext.request.contextPath}/catalog/viewProduct?productId=${product.productId}">
                         <%@ include file="IncludeBreedPresentation.jspf" %>
                     <img class="final-pet-image" src="<c:out value='${breedImageUrl}'/>" alt="" loading="lazy" />
-                        <strong><c:out value="${product.name}" /></strong><small><c:out value="${product.productId}" /></small><span class="search-description"><c:out value="${fn:contains(product.description, '>') ? fn:substringAfter(product.description, '>') : product.description}" /></span>
+                        <strong><c:out value="${breedLabel}" /></strong><small><c:out value="${product.productId}" /></small><span class="search-description"><c:out value="${not empty animalIntroductions[product.productId] ? animalIntroductions[product.productId] : (fn:contains(product.description, '>') ? fn:substringAfter(product.description, '>') : product.description)}" /></span>
                     </a></li>
                 </c:forEach>
             </ul>

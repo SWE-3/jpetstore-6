@@ -11,16 +11,21 @@
   "jsonl_database_round_trip_match": true,
   "existing_product_item_inventory_preserved": true,
   "missing_catalog_rejected_atomically": true,
+  "content_corrections_opt_in_required": true,
+  "content_corrections_reapply_idempotent": true,
+  "custom_document_and_catalog_preserved": true,
+  "active_demo_supply_count": 195,
   "draft_reference_versions_match": true,
   "draft_import_preserves_inactive_approval": true,
   "sql_sha256": {
     "jpetstore-postgresql-schema.sql": "11433f2fef7e4c558a36481ecb1a314995b1c277ba6c5cd2312432acb0e99afe",
     "jpetstore-postgresql-dataload.sql": "5c3161e141e2fcd83ceede40f41992252f9dcdd9b8e51d5e7b79bf9972127210",
-    "postgresql_rag_seed.sql": "056ad28a257e1241da4f55787f46cb4a00d1890795c675f4afb2806a6a2b3d85",
-    "jpetstore_first14_rag_seed.sql": "59e242529e0ed8e8b7fe0233f0373f20b3d066609a7a400fac17900ef2632ec5",
+    "postgresql_rag_seed.sql": "3102070c22d232c81fb12b855d9418e9f5d1a91e6b85d5eb616b35b70c2080af",
+    "jpetstore_first14_rag_seed.sql": "f810c478f2e61f00b637aa2c827a09252113f8dd0ed362d3ce01b493bf609002",
     "jpetstore-postgresql-adopt-care-profile.sql": "69fa3b0643a75a306a6575978565496c0c8b5488648c0f5ce5c8c7423882e61f",
     "jpetstore-postgresql-adopt-data.sql": "ff1e121c90ac39cdf1d005b958f2062d78f82aefe2e65c6edd888800ba1ad9e9",
-    "jpetstore-postgresql-adopt-data-drafts.sql": "9a7209cb9a8118a891191d2b7bf5aa188aa8261ff69cdfe84a02c05ebaf746e6"
+    "jpetstore-postgresql-adopt-data-drafts.sql": "d47875aa652f2301f2e5ba1a5a267f4eb7e8322ea2616470cba89a30d5240a06",
+    "jpetstore-postgresql-content-corrections.sql": "a8de59516da378ad864a21d7115bca4fd6416c3b49d26a68f6e8214a5e1c0105"
   },
   "not_tested": [
     "embeddings",

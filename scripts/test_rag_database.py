@@ -63,9 +63,27 @@ with tempfile.TemporaryDirectory(prefix='jpet-rag-isolated-') as temporary:
         for _ in range(2):
             load('jpetstore-postgresql-adopt-data-drafts.sql')
         assert query('SELECT count(*) FROM adopt_care_source;')=='486'
-        assert query('SELECT count(*) FROM adopt_animal_supply;')=='184'
+        assert query('SELECT count(*) FROM adopt_animal_supply;')=='195'
         assert query("SELECT count(*) FROM adopt_care_source a JOIN demo_rag.document d ON d.id=a.document_id WHERE a.source_version IS DISTINCT FROM d.metadata->>'content_sha256';")=='0'
         assert query('SELECT count(*) FROM adopt_care_source WHERE active OR approved_at IS NOT NULL;')=='0'
+        correction='jpetstore-postgresql-content-corrections.sql'
+        rejected=run(cmd+['-f',str(sqlroot/correction)],False)
+        assert rejected.returncode!=0, '교정 opt-in 없이 갱신됨'
+        env['PGOPTIONS']='-c jpetstore.allow_content_corrections=on -c jpetstore.allow_demo_supplies=on'
+        load(correction)
+        load('jpetstore-postgresql-demo-supplies.sql')
+        assert query('SELECT count(*) FROM adopt_animal_supply WHERE active;')=='195'
+        protected="SELECT jsonb_build_object('items',(SELECT jsonb_agg(to_jsonb(i) ORDER BY itemid) FROM item i),'inventory',(SELECT jsonb_agg(to_jsonb(v) ORDER BY itemid) FROM inventory v),'links',(SELECT jsonb_agg(to_jsonb(a) ORDER BY productid,supplyid) FROM adopt_animal_supply a));"
+        unchanged=query(protected)
+        load(correction)
+        load('jpetstore-postgresql-demo-supplies.sql')
+        assert query(protected)==unchanged, '재적용으로 가격·재고·승인·연결이 변함'
+        query("UPDATE product SET descn='담당자 수정 설명' WHERE productid='K9-DL-01'; UPDATE demo_rag.document SET content='담당자 수정 자료',metadata=metadata||'{\"custom\":true}'::jsonb WHERE id=(SELECT min(id) FROM demo_rag.document);")
+        custom=query("SELECT content,metadata FROM demo_rag.document ORDER BY id LIMIT 1;")
+        load(correction)
+        assert query("SELECT descn FROM product WHERE productid='K9-DL-01';")=='담당자 수정 설명'
+        assert query("SELECT content,metadata FROM demo_rag.document ORDER BY id LIMIT 1;")==custom
+        env.pop('PGOPTIONS')
         query('CREATE DATABASE rag_missing_catalog;')
         other=[('rag_missing_catalog' if a=='postgres' else a) for a in cmd]
         run(other+['-c',"CREATE TABLE public.product(productid varchar(10) PRIMARY KEY);"])
@@ -75,12 +93,13 @@ with tempfile.TemporaryDirectory(prefix='jpet-rag-isolated-') as temporary:
             schemas=run(other+['-c',"SELECT count(*) FROM pg_namespace WHERE nspname='demo_rag';"]).stdout.strip()
             assert schemas=='0','Failed seed left a schema behind'
         files=['jpetstore-postgresql-schema.sql','jpetstore-postgresql-dataload.sql','postgresql_rag_seed.sql','jpetstore_first14_rag_seed.sql',
-               'jpetstore-postgresql-adopt-care-profile.sql','jpetstore-postgresql-adopt-data.sql','jpetstore-postgresql-adopt-data-drafts.sql']
+               'jpetstore-postgresql-adopt-care-profile.sql','jpetstore-postgresql-adopt-data.sql','jpetstore-postgresql-adopt-data-drafts.sql','jpetstore-postgresql-content-corrections.sql']
         report={
             'status':'passed','environment':'fresh_disposable_postgresql_cluster_unix_socket_only',
             'live_user_db_accessed':False,'document_count':626,'profile_count':26,
             'repeated_seed_counts':[626,626],'jsonl_database_round_trip_match':True,
             'existing_product_item_inventory_preserved':True,'missing_catalog_rejected_atomically':True,
+            'content_corrections_opt_in_required':True,'content_corrections_reapply_idempotent':True,'custom_document_and_catalog_preserved':True,'active_demo_supply_count':195,
             'draft_reference_versions_match':True,'draft_import_preserves_inactive_approval':True,
             'sql_sha256':{name:hashlib.sha256((sqlroot/name).read_bytes()).hexdigest() for name in files},
             'not_tested':['embeddings','retrieval_quality','clinical_accuracy','application_ui'],

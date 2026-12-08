@@ -38,7 +38,7 @@ def render():
     documents = [json.loads(line) for line in (DATA / "jpetstore_first14_rag.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
     by_id = {doc["id"]: doc for doc in documents}
     assert len(profiles) == 26 and len(by_id) == len(documents) == 486
-    assert len(supplies["supplies"]) == 35 and len(supplies["animal_supplies"]) == 184
+    assert len(supplies["supplies"]) == 35 and len(supplies["animal_supplies"]) == 195
     for doc in documents:
         assert hashlib.sha256(doc["content"].encode()).hexdigest() == doc["metadata"]["content_sha256"]
         assert len(doc["metadata"]["product_ids"]) == 1
@@ -137,7 +137,7 @@ def main():
     text = render()
     if args.check:
         assert OUTPUT.read_text(encoding="utf-8") == text, "Draft SQL differs; rerun prepare_adoption_data.py and review"
-        print("PASS: inactive review SQL matches 26 profiles, 35 supplies, 184 relations and 486 knowledge references")
+        print("PASS: inactive review SQL matches 26 profiles, 35 supplies, 195 relations and 486 knowledge references")
     else:
         OUTPUT.write_text(text, encoding="utf-8")
         print("Generated inactive review SQL; no database was accessed and no record was approved")

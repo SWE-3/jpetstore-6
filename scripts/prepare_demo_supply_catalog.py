@@ -21,7 +21,7 @@ def render():
     data = json.loads((ROOT / "rag-data/essential_supplies.json").read_text(encoding="utf-8"))
     docs = {d["id"]: d for d in map(json.loads, (ROOT / "rag-data/jpetstore_first14_rag.jsonl").read_text(encoding="utf-8").splitlines())}
     supplies = sorted(data["supplies"], key=lambda row: row["supply_id"])
-    assert len(supplies) == 35 and len(data["animal_supplies"]) == 184
+    assert len(supplies) == 35 and len(data["animal_supplies"]) == 195
     rows = [(s["supply_id"], f"DMP-{i:03}", f"DMI-{i:03}", "[가상] " + s["name_ko"],
              str(Decimal("5.00") + Decimal("2.50") * i)) for i, s in enumerate(supplies, 1)]
     assert all(len(p) <= 10 and len(it) <= 10 and len(name) <= 80 for _, p, it, name, _ in rows)
@@ -53,6 +53,9 @@ CREATE TEMP TABLE jpet_demo_relations (
 ) ON COMMIT DROP;
 """
     text += insert("jpet_demo_catalog", ["supplyid", "productid", "itemid", "name", "price"], rows, "supplyid")
+    descriptions = [(row["supply_id"], "가상 상품·가격·재고 / 실제 판매 아님 / " + row["description_ko"]) for row in supplies]
+    text += "CREATE TEMP TABLE jpet_demo_descriptions (supplyid text PRIMARY KEY, description text) ON COMMIT DROP;\n"
+    text += insert("jpet_demo_descriptions", ["supplyid", "description"], descriptions, "supplyid")
     relations = []
     for row in data["animal_supplies"]:
         reference = docs.get(row["source_doc_id"])
@@ -78,8 +81,9 @@ INSERT INTO public.category (catid,name,descn)
 VALUES ('DEMO-SUP','[가상] 반려동물 용품','가상 상품·단가·재고입니다. 실제 판매용이 아닙니다.')
 ON CONFLICT (catid) DO NOTHING;
 INSERT INTO public.product (productid,category,name,descn)
-SELECT productid,'DEMO-SUP',name,'가상 상품·가격·재고 / 실제 판매 아님 / 규격 확인 필요'
-FROM jpet_demo_catalog ON CONFLICT (productid) DO NOTHING;
+SELECT c.productid,'DEMO-SUP',c.name,d.description
+FROM jpet_demo_catalog c JOIN jpet_demo_descriptions d USING(supplyid)
+ON CONFLICT (productid) DO NOTHING;
 INSERT INTO public.item (itemid,productid,listprice,unitcost,supplier,status,attr1,attr2)
 SELECT itemid,productid,price,NULL,NULL,'DM','[가상] 실제 규격 확인 필요','시연용 단가·재고 / 실제 판매 아님'
 FROM jpet_demo_catalog ON CONFLICT (itemid) DO NOTHING;
@@ -111,6 +115,7 @@ FROM jpet_demo_connected c WHERE a.productid=c.productid AND a.supplyid=c.supply
 DROP TABLE pg_temp.jpet_demo_connected;
 DROP TABLE pg_temp.jpet_demo_relations;
 DROP TABLE pg_temp.jpet_demo_catalog;
+DROP TABLE pg_temp.jpet_demo_descriptions;
 COMMIT;
 """
 
@@ -122,7 +127,7 @@ def main():
     text = render()
     if args.check:
         assert OUTPUT.read_text(encoding="utf-8") == text, "Regenerate and review demo SQL"
-        print("PASS: opt-in demo SQL matches 35 fictitious products/items and 184 relations")
+        print("PASS: opt-in demo SQL matches 35 fictitious products/items and 195 relations")
     else:
         OUTPUT.write_text(text, encoding="utf-8")
         print("Generated opt-in demo SQL; no database was accessed")

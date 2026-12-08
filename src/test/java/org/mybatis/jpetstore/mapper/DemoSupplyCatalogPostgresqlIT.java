@@ -96,7 +96,7 @@ class DemoSupplyCatalogPostgresqlIT {
     loadDemo();
     assertThat(originalSnapshot()).isEqualTo(original);
     assertThat(scalar("SELECT count(*) FROM product WHERE category='DEMO-SUP'")).isEqualTo("35");
-    assertThat(scalar("SELECT count(*) FROM adopt_animal_supply WHERE active AND itemid IS NOT NULL")).isEqualTo("184");
+    assertThat(scalar("SELECT count(*) FROM adopt_animal_supply WHERE active AND itemid IS NOT NULL")).isEqualTo("195");
     ProductMapper products = session.getMapper(ProductMapper.class);
     assertThat(products.getAdoptionProducts()).hasSize(26);
     ItemMapper items = session.getMapper(ItemMapper.class);
