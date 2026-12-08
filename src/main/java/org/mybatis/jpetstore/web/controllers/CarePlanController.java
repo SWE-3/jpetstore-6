@@ -20,6 +20,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 import org.mybatis.jpetstore.domain.AdoptionFlow;
+import org.mybatis.jpetstore.domain.PhotoCompositeJob;
 import org.mybatis.jpetstore.service.AdoptionAiDispatcher;
 import org.mybatis.jpetstore.service.CarePlanClient;
 import org.mybatis.jpetstore.service.CarePlanService;
@@ -130,6 +131,11 @@ public class CarePlanController {
           model.addAttribute("carePlanFailure", status.failure.name());
         }
         if (status.state == CarePlanService.State.SUCCEEDED) {
+          model.addAttribute("planId", status.requestId);
+          if (flow.getCompositeJob() != null
+              && flow.getCompositeJob().getState() == PhotoCompositeJob.State.SUCCEEDED) {
+            model.addAttribute("imageId", flow.getCompositeJob().getTicket().jobId);
+          }
           model.addAttribute("preparation", status.plan.preparation);
           model.addAttribute("days", status.plan.days);
           model.addAttribute("professionalChecks", status.plan.professionalChecks);

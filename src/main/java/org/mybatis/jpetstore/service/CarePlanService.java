@@ -15,6 +15,7 @@
  */
 package org.mybatis.jpetstore.service;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -248,12 +249,14 @@ public class CarePlanService {
   public static final class Status {
     public final UUID requestId;
     public final State state;
+    public final Instant generatedAt;
     public final Plan plan;
     public final Failure failure;
 
     private Status(UUID requestId, State state, Plan plan, Failure failure) {
       this.requestId = requestId;
       this.state = state;
+      this.generatedAt = state == State.SUCCEEDED ? Instant.now() : null;
       this.plan = plan;
       this.failure = failure;
     }

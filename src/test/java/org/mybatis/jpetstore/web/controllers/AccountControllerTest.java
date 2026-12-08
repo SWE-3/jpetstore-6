@@ -165,6 +165,8 @@ class AccountControllerTest {
     Account account = new Account();
     account.setUsername("j2ee");
     account.setFavouriteCategoryId("FISH");
+    when(session.getAttribute("accountBean"))
+        .thenReturn(new AccountController.AccountSession(account, List.of(), true));
     when(accountService.getAccount("j2ee")).thenReturn(account);
     when(catalogService.getProductListByCategory("FISH")).thenReturn(List.of());
 

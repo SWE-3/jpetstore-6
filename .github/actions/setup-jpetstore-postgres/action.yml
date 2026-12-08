@@ -28,5 +28,6 @@ runs:
         psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore_first14_rag_seed.sql
         psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-adopt-data.sql
         psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-adopt-data-drafts.sql
+        psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-result-history.sql
         echo "JPETSTORE_DB_URL=jdbc:postgresql://localhost:55432/jpetstore_ci" >> "$GITHUB_ENV"
         echo "JPETSTORE_DB_USER=jpetstore_ci" >> "$GITHUB_ENV"

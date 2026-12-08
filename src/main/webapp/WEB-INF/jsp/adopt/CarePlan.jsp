@@ -29,6 +29,7 @@
 
     <c:choose>
         <c:when test="${carePlanState eq 'SUCCEEDED'}">
+            <%@ include file="HistorySave.jspf"%>
             <h2>입양 전 준비 사항</h2>
             <ul>
                 <c:forEach var="item" items="${preparation}"><li><c:out value="${item}"/></li></c:forEach>

@@ -40,6 +40,7 @@ import org.mybatis.jpetstore.service.AdoptionPhotoValidator.InvalidPhotoExceptio
 import org.mybatis.jpetstore.service.LivingConditionsService;
 import org.mybatis.jpetstore.service.RecommendationService;
 import org.mybatis.jpetstore.service.RecommendationService.Result;
+import org.mybatis.jpetstore.service.ResultSnapshot;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -224,11 +225,20 @@ public class LivingConditionsController {
     if (snapshot == null || csrfToken == null || !csrfToken.equals(session.getAttribute(CSRF_ATTRIBUTE))) {
       return restart(redirect);
     }
+    Result candidates = recommendations.recommend(snapshot.getConditions());
     boolean eligible = snapshot.getRevision().toString().equals(revision) && animalId != null
-        && recommendations.recommend(snapshot.getConditions()).contains(animalId);
+        && candidates.contains(animalId);
     synchronized (WebUtils.getSessionMutex(session)) {
       if (eligible && flow(session) == snapshot) {
-        session.setAttribute(AdoptionFlow.SESSION_ATTRIBUTE, snapshot.withSelectedAnimal(animalId));
+        AdoptionFlow selected = snapshot.withSelectedAnimal(animalId);
+        ResultSnapshot.Selection previous = (ResultSnapshot.Selection) session
+            .getAttribute(ResultSnapshot.Selection.class.getName());
+        session.setAttribute(ResultSnapshot.Selection.class.getName(),
+            new ResultSnapshot.Selection(selected.getRevision(), candidates,
+                dispatcher == null ? Collections.emptyMap()
+                    : dispatcher.finishedExplanations(session, snapshot.getRevision()),
+                previous != null && previous.revision.equals(snapshot.getRevision()) ? previous : null));
+        session.setAttribute(AdoptionFlow.SESSION_ATTRIBUTE, selected);
       } else {
         redirect.addFlashAttribute("adoptNotice", "현재 추천 목록을 확인한 후 다시 선택해 주세요.");
       }
