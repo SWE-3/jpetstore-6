@@ -105,15 +105,18 @@ public Optional<Request> start(String flowKey, UUID revision, String productId)
 ```
 
 ```mermaid
-flowchart LR
-    subgraph 지금
+flowchart TB
+    subgraph now["지금"]
+        direction LR
         C1[Controller] --> S1[Service] --> H1[(HttpSession)]
     end
-    subgraph 개선
-        C2[Controller] --> S2[Service] --> I[AdoptionStateStore<br/>인터페이스]
+    subgraph next["개선"]
+        direction LR
+        C2[Controller] --> S2[Service] --> I["AdoptionStateStore<br/>인터페이스"]
         I --> H2[(세션 구현)]
         I -.추후 교체.-> D[(DB 구현)]
     end
+    now ~~~ next
 ```
 
 **비용과 판단**
