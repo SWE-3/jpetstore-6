@@ -70,7 +70,7 @@ public class FastApiPhotoCompositeClient implements PhotoCompositeClient {
     return node;
   }
 
-  /** 식별자 5종이 현재 시도와 모두 같아야 하며, 하나라도 다르면 응답을 거부한다. */
+  /** 식별자 5종이 현재 시도와 모두 일치해야 수용, 하나라도 다르면 응답 거부 */
   static Result parse(JsonNode root, Ticket ticket) throws IOException {
     FastApiJson.exactObject(root, "jobId", "requestId", "flowRevision", "productId", "photoId", "image");
     if (!ticket.jobId.equals(FastApiJson.uuid(root, "jobId"))

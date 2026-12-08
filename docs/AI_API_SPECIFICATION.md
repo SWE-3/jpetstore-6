@@ -389,3 +389,22 @@ flowchart LR
 3. 화면에서 추천 설명·합성·양육 계획이 표시되는지 확인, 실패하면 DB 결과가 유지되는지 확인
 
 현재 상태: 어댑터는 구현되어 있으나 컨트롤러가 호출을 시작하는 연결은 후속 작업, 환경변수만으로는 화면에 AI 결과가 나오지 않음.
+
+## 13. 양육 문서의 단일 원천
+
+원천은 Git으로 관리하는 `rag-data/jpetstore_first14_rag.jsonl` 하나로 결정. DB(`demo_rag.document`)는 원천에서 만든 파생물, 승인 여부만 DB(`adopt_care_source`)가 결정.
+
+```mermaid
+flowchart LR
+    S["rag-data JSONL<br/>(원천·본문·SHA-256)"] --> Q["DB 시드 SQL<br/>demo_rag.document"]
+    S --> F["FastAPI 본문 조회·해시 검증"]
+    Q --> A["adopt_care_source<br/>(승인 여부)"]
+    A -->|"승인 문서 ID·해시"| J["Java 요청"]
+    J --> F
+```
+
+| 규칙 | 내용 |
+| --- | --- |
+| 본문 수정 | 원천 JSONL만 수정 후 시드 SQL 갱신. DB 직접 수정 금지 |
+| 불일치 방지 | `fastapi/tests/test_source_of_truth.py`가 해시와 시드 포함 여부 검사(CI `FastAPI contract`) |
+| 승인 | 본문 해시가 바뀌면 기존 승인 무효(재승인 필요) |

@@ -47,7 +47,7 @@ final class FakeAiServer implements AutoCloseable {
   FakeAiServer() throws IOException {
     server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
     server.createContext("/", exchange -> {
-      // 요청 내용을 기록한 뒤 미리 정해 둔 응답을 돌려준다.
+      // 요청 내용 기록 후 미리 정해 둔 응답 반환
       method = exchange.getRequestMethod();
       path = exchange.getRequestURI().getPath();
       contentType = exchange.getRequestHeaders().getFirst("Content-Type");

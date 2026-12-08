@@ -30,10 +30,13 @@ import javax.servlet.http.Part;
 import org.mybatis.jpetstore.domain.AdoptionFlow;
 import org.mybatis.jpetstore.domain.AdoptionPhoto;
 import org.mybatis.jpetstore.domain.PhotoCompositeJob;
+import org.mybatis.jpetstore.service.AdoptionAiDispatcher;
 import org.mybatis.jpetstore.service.AdoptionPhotoValidator;
 import org.mybatis.jpetstore.service.AdoptionPhotoValidator.InvalidPhotoException;
+import org.mybatis.jpetstore.service.PhotoCompositeService;
 import org.mybatis.jpetstore.service.RecommendationService;
 import org.mybatis.jpetstore.service.RecommendationService.Candidate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -47,19 +50,32 @@ import org.springframework.web.util.WebUtils;
 @RequestMapping("/adopt/photo")
 public class AdoptionPhotoController {
 
+  /** 외부 AI 전송에 동의한 사진 ID를 담는 세션 속성 */
+  static final String CONSENT_ATTRIBUTE = AdoptionPhotoController.class.getName() + ".consent";
   private static final String PHOTO = "redirect:/adopt/photo";
   private static final String RECOMMENDATIONS = "redirect:/adopt/recommendations";
   private final RecommendationService recommendations;
   private final AdoptionPhotoValidator validator;
+  /** 합성 시작과 비동기 호출을 맡는 서비스. 둘 다 null이면 합성을 시작하지 않는다(기존 테스트 호환). */
+  private final PhotoCompositeService composites;
+  private final AdoptionAiDispatcher dispatcher;
 
   public AdoptionPhotoController(RecommendationService recommendations, AdoptionPhotoValidator validator) {
+    this(recommendations, validator, null, null);
+  }
+
+  @Autowired
+  public AdoptionPhotoController(RecommendationService recommendations, AdoptionPhotoValidator validator,
+      PhotoCompositeService composites, AdoptionAiDispatcher dispatcher) {
     this.recommendations = recommendations;
     this.validator = validator;
+    this.composites = composites;
+    this.dispatcher = dispatcher;
   }
 
   @GetMapping
-  public String show(HttpServletRequest request, HttpServletResponse response, Model model,
-      RedirectAttributes redirect) throws IOException {
+  public String show(HttpServletRequest request, HttpServletResponse response, Model model, RedirectAttributes redirect)
+      throws IOException {
     HttpSession session = request.getSession(false);
     AdoptionFlow flow = currentFlow(session);
     Candidate selected = selectedCandidate(flow);
@@ -83,8 +99,15 @@ public class AdoptionPhotoController {
       }
       job = flow.getCompositeJob();
     }
+    model.addAttribute("canCompose",
+        composites != null && dispatcher != null && flow.getPhoto() != null && !flow.isPhotoSkipped());
+    model.addAttribute("photoConsented",
+        flow.getPhoto() != null && flow.getPhoto().getId().equals(session.getAttribute(CONSENT_ATTRIBUTE)));
     if (job != null) {
       model.addAttribute("compositeState", job.getState().name());
+      if (job.getState() == PhotoCompositeJob.State.FAILED) {
+        model.addAttribute("failedJobId", job.getTicket().jobId);
+      }
       if (job.getState() == PhotoCompositeJob.State.SUCCEEDED) {
         AdoptionPhoto result = job.getResult();
         ByteArrayOutputStream bytes = new ByteArrayOutputStream(result.getSize());
@@ -94,6 +117,56 @@ public class AdoptionPhotoController {
       }
     }
     return "adopt/Photo";
+  }
+
+  /**
+   * 사진 합성 시작 및 재시도(POST, CSRF·리비전 검증, 외부 전송 동의 필요).
+   * <ul>
+   * <li>동의는 사진 단위로 세션에 기록하며 사진을 교체·삭제하면 무효</li>
+   * <li>동의 파라미터가 없고 기록된 동의도 없으면 호출 없음</li>
+   * <li>시도가 없으면 시작, 폼이 지정한 현재 실패 시도만 새 요청 ID로 재시도, 진행 중·성공이면 새 호출 없음</li>
+   * <li>실제 호출은 세션 잠금 밖의 스레드에서 실행, 결과는 GET 화면에서 확인</li>
+   * </ul>
+   */
+  @PostMapping("/compose")
+  public String compose(HttpServletRequest request, RedirectAttributes redirect) {
+    HttpSession session = request.getSession(false);
+    AdoptionFlow flow = currentFlow(session);
+    if (selectedCandidate(flow) == null || !authorized(request, session, flow)) {
+      return recover(flow);
+    }
+    AdoptionPhoto photo = flow.getPhoto();
+    if (composites == null || dispatcher == null || photo == null || flow.isPhotoSkipped()) {
+      redirect.addFlashAttribute("photoNotice", "합성할 사진이 없거나 합성 기능을 사용할 수 없습니다.");
+      return PHOTO;
+    }
+    PhotoCompositeService.Request reserved = null;
+    synchronized (WebUtils.getSessionMutex(session)) {
+      if (currentFlow(session) != flow) {
+        return PHOTO;
+      }
+      if ("true".equals(request.getParameter("consent"))) {
+        session.setAttribute(CONSENT_ATTRIBUTE, photo.getId());
+      }
+      if (!photo.getId().equals(session.getAttribute(CONSENT_ATTRIBUTE))) {
+        redirect.addFlashAttribute("photoNotice", "사진을 외부 AI 서비스로 전송하는 것에 동의해야 합성할 수 있습니다.");
+        return PHOTO;
+      }
+      PhotoCompositeJob job = flow.getCompositeJob();
+      if (job == null) {
+        job = composites.start(session, flow.getRevision(), flow.getSelectedAnimalId(), photo.getId()).orElse(null);
+      } else if (job.getState() == PhotoCompositeJob.State.FAILED
+          && job.getTicket().jobId.toString().equals(request.getParameter("failedJobId"))) {
+        job = composites.retry(session, job.getTicket().jobId).orElse(null);
+      }
+      if (job != null && job.getState() == PhotoCompositeJob.State.READY) {
+        reserved = composites.claim(session, job.getTicket().jobId).orElse(null);
+      }
+    }
+    if (reserved != null) {
+      dispatcher.dispatchComposite(session, reserved);
+    }
+    return PHOTO;
   }
 
   @GetMapping("/original/{id}")

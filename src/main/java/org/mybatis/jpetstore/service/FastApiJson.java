@@ -41,7 +41,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** FastAPI 어댑터 공통 JSON 도구. 응답은 계약과 필드 집합이 정확히 같아야 하며, 위반은 {@link IOException}으로 알린다. */
+/** FastAPI 어댑터 공통 JSON 도구. 응답 필드 집합이 계약과 정확히 일치해야 하며 위반은 {@link IOException}으로 전달 */
 final class FastApiJson {
 
   static final String CONTENT_TYPE = "application/json; charset=utf-8";
@@ -66,11 +66,11 @@ final class FastApiJson {
     try {
       return MAPPER.readTree(body);
     } catch (IOException e) {
-      throw new IOException("AI response is not valid JSON");
+      throw new AiContractException("AI response is not valid JSON");
     }
   }
 
-  /** 객체이면서 필드 이름이 {@code names}와 정확히 같을 때만 노드를 돌려준다. */
+  /** 객체이고 필드 이름이 {@code names}와 정확히 일치할 때만 노드 반환 */
   static JsonNode exactObject(JsonNode node, String... names) throws IOException {
     if (node == null || !node.isObject() || node.size() != names.length) {
       throw invalid();
@@ -154,6 +154,6 @@ final class FastApiJson {
   }
 
   static IOException invalid() {
-    return new IOException("AI response does not match the contract");
+    return new AiContractException("AI response does not match the contract");
   }
 }

@@ -18,12 +18,14 @@ package org.mybatis.jpetstore.web.controllers;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import javax.servlet.http.Part;
 
@@ -32,11 +34,13 @@ import org.mybatis.jpetstore.domain.AdoptionPhoto;
 import org.mybatis.jpetstore.domain.Category;
 import org.mybatis.jpetstore.domain.LivingConditions;
 import org.mybatis.jpetstore.domain.Product;
+import org.mybatis.jpetstore.service.AdoptionAiDispatcher;
 import org.mybatis.jpetstore.service.AdoptionPhotoValidator;
 import org.mybatis.jpetstore.service.AdoptionPhotoValidator.InvalidPhotoException;
 import org.mybatis.jpetstore.service.LivingConditionsService;
 import org.mybatis.jpetstore.service.RecommendationService;
 import org.mybatis.jpetstore.service.RecommendationService.Result;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -47,6 +51,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.WebUtils;
 
@@ -61,12 +66,21 @@ public class LivingConditionsController {
   private final LivingConditionsService conditionsService;
   private final RecommendationService recommendations;
   private final AdoptionPhotoValidator photoValidator;
+  /** 추천 설명을 비동기로 만드는 디스패처. null이면 설명 없이 DB 추천 결과만 보여 준다(기존 테스트 호환). */
+  private final AdoptionAiDispatcher dispatcher;
 
   public LivingConditionsController(LivingConditionsService conditionsService, RecommendationService recommendations,
       AdoptionPhotoValidator photoValidator) {
+    this(conditionsService, recommendations, photoValidator, null);
+  }
+
+  @Autowired
+  public LivingConditionsController(LivingConditionsService conditionsService, RecommendationService recommendations,
+      AdoptionPhotoValidator photoValidator, AdoptionAiDispatcher dispatcher) {
     this.conditionsService = conditionsService;
     this.recommendations = recommendations;
     this.photoValidator = photoValidator;
+    this.dispatcher = dispatcher;
   }
 
   @InitBinder("livingConditions")
@@ -145,6 +159,12 @@ public class LivingConditionsController {
       session.setAttribute(AdoptionFlow.SESSION_ATTRIBUTE,
           new AdoptionFlow(conditionsService.normalize(livingConditions, options)).withPhoto(photo));
     }
+    AdoptionFlow submitted = flow(session);
+    if (dispatcher != null && submitted != null) {
+      // 상태를 바꾸는 POST에서만 설명 생성 시작. 추천 화면(GET)은 조회 전용
+      dispatcher.startExplanations(session, submitted, recommendations.recommend(submitted.getConditions()),
+          () -> flow(session));
+    }
     return "redirect:/adopt/recommendations";
   }
 
@@ -157,12 +177,41 @@ public class LivingConditionsController {
     }
     Result result = recommendations.recommend(flow.getConditions());
     model.addAttribute("recommendations", result);
+    if (dispatcher != null) {
+      // 지연·실패 시 빈 맵이 되어 DB 추천 결과만 표시
+      model.addAttribute("recommendationExplanations", dispatcher.awaitExplanations(session, flow.getRevision()));
+      model.addAttribute("explanationState", dispatcher.explanationState(session, flow.getRevision()));
+    }
     model.addAttribute("selectedAnimalId",
         result.contains(flow.getSelectedAnimalId()) ? flow.getSelectedAnimalId() : null);
     model.addAttribute("flowRevision", flow.getRevision());
     model.addAttribute("csrfToken", session.getAttribute(CSRF_ATTRIBUTE));
     model.addAttribute("adoptPage", true);
     return "adopt/Recommendations";
+  }
+
+  /**
+   * 추천 설명의 진행 상태 조회(화면의 주기적 확인용).
+   * <ul>
+   * <li>새 작업을 시작하지 않으며 세션의 현재 흐름 리비전과 일치할 때만 응답</li>
+   * <li>응답 형식: state(NONE, RUNNING, DONE, EMPTY)와 explanations(상품ID별 reason, cautions, sourceVersions)</li>
+   * </ul>
+   */
+  @GetMapping(value = "/recommendations/explanations", produces = "application/json;charset=UTF-8")
+  @ResponseBody
+  public Map<String, Object> explanationStatus(HttpServletRequest request, HttpServletResponse response) {
+    response.setHeader("Cache-Control", "no-store");
+    HttpSession session = request.getSession(false);
+    AdoptionFlow flow = flow(session);
+    Map<String, Object> body = new LinkedHashMap<>();
+    if (flow == null || dispatcher == null) {
+      body.put("state", "NONE");
+      body.put("explanations", Collections.emptyMap());
+      return body;
+    }
+    body.put("state", dispatcher.explanationState(session, flow.getRevision()));
+    body.put("explanations", dispatcher.finishedExplanations(session, flow.getRevision()));
+    return body;
   }
 
   @PostMapping("/recommendations/select")

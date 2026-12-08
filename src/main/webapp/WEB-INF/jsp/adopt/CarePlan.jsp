@@ -72,7 +72,18 @@
                     <c:otherwise><p>아직 생성된 양육 계획이 없습니다.</p></c:otherwise>
                 </c:choose>
                 <c:if test="${hasApprovedSources eq false}"><p>선택한 동물의 첫 14일 계획에 필요한 승인 자료가 부족합니다.</p></c:if>
-                <p>현재 AI 생성 기능이 연결되지 않아 <c:choose><c:when test="${carePlanState eq 'FAILED'}">재시도할</c:when><c:otherwise>생성을 요청할</c:otherwise></c:choose> 수 없습니다. 준비물과 예상 비용은 확인할 수 있습니다.</p>
+                <c:choose>
+                    <c:when test="${canGenerate}">
+                        <c:url var="generateUrl" value="/adopt/care-plan/generate"/>
+                        <form action="${generateUrl}" method="post" onsubmit="var b=this.querySelector('button[type=submit]'); if(b.disabled){return false;} b.disabled=true;">
+                            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                            <input type="hidden" name="revision" value="<c:out value='${revision}'/>">
+                            <input type="hidden" name="failedRequestId" value="<c:out value='${failedRequestId}'/>">
+                            <button type="submit"><c:choose><c:when test="${carePlanState eq 'FAILED'}">양육 계획 다시 시도</c:when><c:otherwise>양육 계획 생성</c:otherwise></c:choose></button>
+                        </form>
+                    </c:when>
+                    <c:otherwise><p>현재 양육 계획을 생성할 수 없습니다. 준비물과 예상 비용은 확인할 수 있습니다.</p></c:otherwise>
+                </c:choose>
             </div>
         </c:otherwise>
     </c:choose>

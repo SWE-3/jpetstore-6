@@ -73,7 +73,7 @@ class FastApiRecommendationExplanationClientTest {
       assertThat(candidate.get("sourceId").asText()).isEqualTo("src");
       assertThat(candidate.get("sourceVersion").asText()).isEqualTo("v1");
       assertThat(candidate.get("evidence").asText()).isEqualTo("summary");
-      // 사진·자유 입력 같은 개인 정보는 요청에 없어야 한다.
+      // 사진·자유 입력 같은 개인 정보의 요청 미포함 확인
       assertThat(server.requestJson()).doesNotContain("private free text");
 
       assertThat(response.requestId).isEqualTo(requestId);
