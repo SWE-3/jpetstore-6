@@ -25,9 +25,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>JPetAIdopt</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/jpetstore.css?v=ui-neutral-bg-1" media="screen" />
+    <%-- Pretendard(OFL) 웹 글꼴. 연결 실패 시 시스템 글꼴 사용 --%>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/jpetstore.css?v=ui-font-1" media="screen" />
     <c:if test="${homePage}">
-        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/homepage.css?v=ui-homepage-1" />
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/homepage.css?v=ui-font-1" />
     </c:if>
     <meta http-equiv="Cache-Control" content="max-age=0" />
     <meta http-equiv="Cache-Control" content="no-cache" />
