@@ -832,7 +832,7 @@ td { overflow-wrap: anywhere; }
 }
 
 /* 회원, 주문, 입양 지원 페이지 */
-.final-page, .help-page { width: min(100%, 68rem); margin-inline: auto; }
+.final-page, .help-page { box-sizing: border-box; width: min(100%, 68rem); margin-inline: auto; }
 .help-page { padding-inline: var(--space-4); }
 .final-page .shop-table-scroll { margin-block: var(--space-4); }
 .final-page .shop-table { min-width: 0; }
