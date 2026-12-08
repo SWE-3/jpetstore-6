@@ -124,12 +124,15 @@ class FastApiRecommendationExplanationClientTest {
   private Request request() {
     LivingConditions conditions = new LivingConditions();
     conditions.setCareMinutes(45);
+    conditions.setWidth(java.math.BigDecimal.TEN);
+    conditions.setDepth(java.math.BigDecimal.TEN);
     conditions.setWidth(new BigDecimal("1.5"));
     conditions.setUnit("m");
     conditions.setAdditionalConditions("private free text");
     Product product = new Product();
     product.setProductId("PET");
-    Profile profile = new Profile("PET", true, 30, false, false, null, null, "summary", "note", "src", "v1");
+    Profile profile = new Profile("PET", true, 30, false, false, java.math.BigDecimal.ONE, java.math.BigDecimal.ONE,
+        "summary", "note", "src", "v1");
     Candidate candidate = new Candidate(product, profile, Collections.singletonList("돌봄 시간 충족"), false);
     return new Request(requestId, revision, conditions, Collections.singletonList(new ApprovedCandidate(candidate)));
   }

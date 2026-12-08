@@ -38,6 +38,7 @@
 <strong>하루 <c:if test="${hours gt 0}">${hours}시간</c:if><c:if test="${minutes % 60 gt 0 or hours eq 0}"> ${minutes % 60}분</c:if></strong> 돌볼 수 있고,
 산책은 <strong>${c.canWalk ? '가능' : '어렵'}</strong>${c.canWalk ? '합니다' : '습니다'}.
 <c:choose><c:when test="${c.hasPets}">함께 사는 반려동물이 있습니다<c:if test="${not empty c.petKinds}">(<c:out value="${c.petKinds}"/>)</c:if>.</c:when><c:otherwise>함께 사는 반려동물은 없습니다.</c:otherwise></c:choose></p>
+<c:if test="${c.hasAllergy or c.hasYoungChild or c.needsQuiet}"><p>함께 고려한 것: <c:if test="${c.hasAllergy}">털·깃털 알레르기 </c:if><c:if test="${c.hasYoungChild}">5세 미만 아이 </c:if><c:if test="${c.needsQuiet}">조용한 환경</c:if></p></c:if>
 <c:if test="${not empty c.preferredCategoryIds}"><p>좋아하는 종류: <c:forEach var="choice" varStatus="item" items="${c.preferredCategoryIds}"><c:if test="${not item.first}">, </c:if><c:out value="${empty categoryNames[choice] ? choice : categoryNames[choice]}"/></c:forEach></p></c:if>
 <c:if test="${not empty c.preferredAnimalIds}"><p>마음에 둔 동물: <c:forEach var="choice" varStatus="item" items="${c.preferredAnimalIds}"><c:if test="${not item.first}">, </c:if><c:out value="${empty breedNames[choice] ? choice : breedNames[choice]}"/></c:forEach></p></c:if>
 <c:if test="${not empty c.excludedAnimalIds}"><p>제외한 동물: <c:forEach var="choice" varStatus="item" items="${c.excludedAnimalIds}"><c:if test="${not item.first}">, </c:if><c:out value="${empty breedNames[choice] ? choice : breedNames[choice]}"/></c:forEach></p></c:if>

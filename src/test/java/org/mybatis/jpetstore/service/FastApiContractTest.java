@@ -67,6 +67,8 @@ class FastApiContractTest {
   private LivingConditions conditions() {
     LivingConditions conditions = new LivingConditions();
     conditions.setCareMinutes(60);
+    conditions.setWidth(java.math.BigDecimal.TEN);
+    conditions.setDepth(java.math.BigDecimal.TEN);
     return conditions;
   }
 
@@ -94,7 +96,8 @@ class FastApiContractTest {
   void 추천_설명_계약() throws IOException {
     Product product = new Product();
     product.setProductId(ANIMAL);
-    Profile profile = new Profile(ANIMAL, true, 30, false, false, null, null, "summary", "note", "src", "v1");
+    Profile profile = new Profile(ANIMAL, true, 30, false, false, java.math.BigDecimal.ONE, java.math.BigDecimal.ONE,
+        "summary", "note", "src", "v1");
     UUID requestId = UUID.randomUUID();
     RecommendationExplanationClient.Request request = new RecommendationExplanationClient.Request(requestId,
         UUID.randomUUID(), conditions(), Collections

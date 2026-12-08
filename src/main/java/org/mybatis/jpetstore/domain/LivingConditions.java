@@ -36,6 +36,9 @@ public class LivingConditions implements Serializable {
   private Boolean canWalk;
   private Boolean hasPets;
   private String petKinds;
+  private Boolean hasAllergy;
+  private Boolean hasYoungChild;
+  private Boolean needsQuiet;
   private List<String> preferredAnimalIds = new ArrayList<>();
   private List<String> excludedAnimalIds = new ArrayList<>();
   private String additionalConditions;
@@ -54,6 +57,9 @@ public class LivingConditions implements Serializable {
     canWalk = source.canWalk;
     hasPets = source.hasPets;
     petKinds = source.petKinds;
+    hasAllergy = source.hasAllergy;
+    hasYoungChild = source.hasYoungChild;
+    needsQuiet = source.needsQuiet;
     preferredAnimalIds = new ArrayList<>(source.preferredAnimalIds);
     excludedAnimalIds = new ArrayList<>(source.excludedAnimalIds);
     additionalConditions = source.additionalConditions;
@@ -145,6 +151,30 @@ public class LivingConditions implements Serializable {
 
   public void setPetKinds(String petKinds) {
     this.petKinds = petKinds;
+  }
+
+  public Boolean getHasAllergy() {
+    return hasAllergy;
+  }
+
+  public void setHasAllergy(Boolean hasAllergy) {
+    this.hasAllergy = hasAllergy;
+  }
+
+  public Boolean getHasYoungChild() {
+    return hasYoungChild;
+  }
+
+  public void setHasYoungChild(Boolean hasYoungChild) {
+    this.hasYoungChild = hasYoungChild;
+  }
+
+  public Boolean getNeedsQuiet() {
+    return needsQuiet;
+  }
+
+  public void setNeedsQuiet(Boolean needsQuiet) {
+    this.needsQuiet = needsQuiet;
   }
 
   public List<String> getPreferredAnimalIds() {

@@ -46,12 +46,12 @@ class RecommendationServiceTest {
     Product preferred = product("B", "<image src=\"https://example.com/animal.jpg\">");
     when(products.getAdoptionProducts()).thenReturn(Arrays.asList(first, preferred, product("C", null),
         product("D", null), product("E", null), product("F", null)));
-    Profile eligible = profile(true, 30, false, false, null);
+    Profile eligible = profile(true, 30, false, false, new BigDecimal("1"));
     profiles.put("A", eligible);
     profiles.put("B", eligible);
     profiles.put("C", eligible);
-    profiles.put("D", profile(true, 31, false, false, null));
-    profiles.put("F", profile(false, 30, false, false, null));
+    profiles.put("D", profile(true, 31, false, false, new BigDecimal("1")));
+    profiles.put("F", profile(false, 30, false, false, new BigDecimal("1")));
     profiles.put("UNKNOWN", eligible);
     LivingConditions input = conditions();
     input.setPreferredAnimalIds(Arrays.asList("B", "D", "E", "F", "UNKNOWN"));
@@ -67,8 +67,8 @@ class RecommendationServiceTest {
   void knownAnimalsUseTheSameLocalReferencePhotosAsTheCatalog() {
     when(products.getAdoptionProducts()).thenReturn(
         Arrays.asList(product("K9-PO-02", null), product("FI-SW-01", "<image src=\"/jpetstore/images/fish1.gif\">")));
-    profiles.put("K9-PO-02", profile(true, 30, false, false, null));
-    profiles.put("FI-SW-01", profile(true, 30, false, false, null));
+    profiles.put("K9-PO-02", profile(true, 30, false, false, new BigDecimal("1")));
+    profiles.put("FI-SW-01", profile(true, 30, false, false, new BigDecimal("1")));
     Result result = service.recommend(conditions());
     assertThat(result.getCandidates()).extracting(Candidate::getImagePath)
         .containsExactly("/images/animals/FI-SW-01.jpg", "/images/animals/K9-PO-02.jpg");
@@ -81,6 +81,8 @@ class RecommendationServiceTest {
     when(products.getAdoptionProducts()).thenReturn(Collections.singletonList(product("A", null)));
     profiles.put("A", profile(true, 30, true, true, new BigDecimal("100")));
     LivingConditions input = conditions();
+    input.setWidth(null);
+    input.setDepth(null);
     input.setCanWalk(false);
     input.setHasPets(true);
     assertThat(service.recommend(input).getCandidates()).isEmpty();
@@ -103,9 +105,31 @@ class RecommendationServiceTest {
     assertThat(new RecommendationService(products, Optional.empty()).recommend(conditions()).getCandidates()).isEmpty();
   }
 
+  @Test
+  void 충족_조건이_하나뿐이면_제외하고_생활_확인_항목은_분류별로_거른다() {
+    Product dog = product("A", null);
+    dog.setCategoryId("DOGS");
+    Product fish = product("B", null);
+    fish.setCategoryId("FISH");
+    when(products.getAdoptionProducts()).thenReturn(Arrays.asList(dog, fish));
+    profiles.put("A", profile(true, 30, false, false, null));
+    profiles.put("B", profile(true, 30, false, false, null));
+    assertThat(service.recommend(conditions()).getCandidates()).isEmpty();
+
+    profiles.put("A", profile(true, 30, false, false, BigDecimal.ONE));
+    profiles.put("B", profile(true, 30, false, false, BigDecimal.ONE));
+    LivingConditions input = conditions();
+    input.setHasAllergy(true);
+    Result result = service.recommend(input);
+    assertThat(result.getCandidates()).extracting(c -> c.getProduct().getProductId()).containsExactly("B");
+    assertThat(result.getCandidates().get(0).getMatchedConditions()).contains("털·깃털 알레르기");
+  }
+
   private static LivingConditions conditions() {
     LivingConditions input = new LivingConditions();
     input.setCareMinutes(30);
+    input.setWidth(BigDecimal.TEN);
+    input.setDepth(BigDecimal.TEN);
     return input;
   }
 

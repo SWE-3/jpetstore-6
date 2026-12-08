@@ -259,6 +259,9 @@ class CarePlanServiceTest {
     conditions.setCareMinutes(45);
     conditions.setCanWalk(false);
     conditions.setHasPets(false);
+    conditions.setHasAllergy(false);
+    conditions.setHasYoungChild(false);
+    conditions.setNeedsQuiet(false);
     conditions.setWidth(new BigDecimal("1.5"));
     conditions.setDepth(BigDecimal.ONE);
     return conditions;
