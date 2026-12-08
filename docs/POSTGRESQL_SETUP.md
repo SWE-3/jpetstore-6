@@ -70,6 +70,25 @@ psql -X -v ON_ERROR_STOP=1 -f src/test/resources/database/adopt-care-profile-fix
 
 [승인 데이터 연결 가이드](APPROVED_ADOPTION_DATA.md)에 따라 새 빈 검토 테이블과 비활성 검토 행을 준비한다. 실제 사육 수치·내용 승인·판매 상품 및 가격·판매 상태 의미는 담당자가 확인한다. 검토용 시드는 기존 행을 덮어쓰지 않고 자동 승인하지 않는다. 이 선택 기능의 테이블이 없으면 해당 공급자는 미제공으로 처리한다. 기존 필수 테이블 점검과 자동 초기화 금지 원칙은 유지한다.
 
+## 시연용 DB 한 번에 준비 (선택)
+
+실제 검토 데이터 없이 추천 → 합성 → 14일 계획 → 장바구니를 확인하기 위한 절차. 가상 용품과 시연용 승인이 들어가므로 **빈 시연 전용 DB에서만** 적용, 운영·공용 DB 적용 금지.
+
+```bash
+D=src/main/resources/database
+for f in jpetstore-postgresql-schema.sql jpetstore-postgresql-dataload.sql \
+         jpetstore-postgresql-adopt-care-profile.sql jpetstore-postgresql-adopt-data.sql \
+         jpetstore_first14_rag_seed.sql jpetstore-postgresql-adopt-data-drafts.sql; do
+  psql -X -v ON_ERROR_STOP=1 -f $D/$f
+done
+PGOPTIONS="-c jpetstore.allow_demo_approval=on" psql -X -v ON_ERROR_STOP=1 -f $D/jpetstore-postgresql-demo-approval.sql
+PGOPTIONS="-c jpetstore.allow_demo_supplies=on" psql -X -v ON_ERROR_STOP=1 -f $D/jpetstore-postgresql-demo-supplies.sql
+```
+
+- 열리는 동물 20종. 종 확인 필요 4종(`AV-CB-01`, `AV-SB-02`, `FI-SW-01`, `RP-LI-02`)과 제외 2종(`FI-SW-02`, `RP-SN-01`)은 미승인
+- 사육 조건은 제한 없음, 화면에 `[시연용]` 표시. 생활 조건에 따른 추천 걸러내기 확인 불가
+- AI 설명·합성은 FastAPI `llm` 모드와 API 키 필요, 14일 계획은 `rag` 모드로 가능
+
 ## 애플리케이션 실행
 
 저장소 루트에 `.env`가 없으면 `.env.example`을 복사한다. 기존 `.env`의 팀원별 설정은 유지한다. 애플리케이션 계정에는 대상 스키마 사용 권한과 필요한 테이블 조회·삽입·수정 권한이 필요하다.
