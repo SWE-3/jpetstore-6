@@ -327,6 +327,33 @@ public Optional&lt;Request&gt; start(String flowKey, UUID revision, String produ
 </tr>
 </tbody>
 </table></div>
+<h2 id="아이폰-사진-업로드-거절-(2026-12-09)">아이폰 사진 업로드 거절 (2026-12-09)</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>증상</td>
+<td>JPEG로 변환한 아이폰 사진 업로드 불가, "사진의 픽셀 크기가 제한을 초과했습니다"</td>
+</tr>
+<tr>
+<td>원인</td>
+<td>픽셀 상한 12,000,000. 아이폰 기본 4032×3024는 12,192,768</td>
+</tr>
+<tr>
+<td>놓친 이유</td>
+<td>작은 예시 그림으로만 업로드 확인</td>
+</tr>
+<tr>
+<td>조치</td>
+<td>기본값을 25,000,000 픽셀, 10MiB로 상향. 48MP 사진은 계속 거절</td>
+</tr>
+</tbody>
+</table></div>
 <script type="module">
 // 구조도 렌더링. 오프라인이면 원문 텍스트 그대로 표시
 import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
