@@ -81,6 +81,37 @@ class AccountValidationRegressionIT {
         .as("인증 세션이 없는 요청은 회원 정보를 변경하면 안 됩니다").isEqualTo("fixture");
   }
 
+  @Test
+  void authenticatedMemberCannotModifyAnotherMembersAccount() throws Exception {
+    Map<String, String> owner = validForm();
+    Map<String, String> victim = validForm();
+    assertThat(post("/account/new", owner).statusCode()).isEqualTo(302);
+    assertThat(post("/account/new", victim).statusCode()).isEqualTo(302);
+    HttpClient client = HttpClient.newBuilder().cookieHandler(new java.net.CookieManager()).build();
+    assertThat(post(client, "/account/signon", owner).statusCode()).isEqualTo(302);
+    victim.put("firstName", "unauthorized-change");
+    assertThat(post(client, "/account/edit", victim).statusCode()).isEqualTo(403);
+    assertThat(scalar("SELECT firstname FROM account WHERE userid=?", victim.get("username"))).isEqualTo("fixture");
+    assertThat(scalar("SELECT firstname FROM account WHERE userid=?", owner.get("username"))).isEqualTo("fixture");
+  }
+
+  @Test
+  void invalidMemberEditKeepsSavedProfileAndPassword() throws Exception {
+    Map<String, String> form = validForm();
+    assertThat(post("/account/new", form).statusCode()).isEqualTo(302);
+    HttpClient client = HttpClient.newBuilder().cookieHandler(new java.net.CookieManager()).build();
+    assertThat(post(client, "/account/signon", form).statusCode()).isEqualTo(302);
+    Map<String, String> invalid = new LinkedHashMap<>(form);
+    invalid.put("firstName", "invalid-change");
+    invalid.put("email", "invalid");
+    invalid.put("password", "changed-fixture");
+    invalid.put("repeatedPassword", "mismatch");
+    assertThat(post(client, "/account/edit", invalid).statusCode()).isEqualTo(200);
+    assertThat(scalar("SELECT firstname FROM account WHERE userid=?", form.get("username"))).isEqualTo("fixture");
+    assertThat(post("/account/signon", form).statusCode()).isEqualTo(302);
+    assertThat(post("/account/signon", invalid).statusCode()).isEqualTo(200);
+  }
+
   private static Map<String, String> validForm() {
     Map<String, String> form = new LinkedHashMap<>();
     form.put("username", "neg" + UUID.randomUUID().toString().replace("-", "").substring(0, 20));
@@ -103,11 +134,15 @@ class AccountValidationRegressionIT {
   }
 
   private static HttpResponse<Void> post(String path, Map<String, String> form) throws Exception {
+    return post(HttpClient.newHttpClient(), path, form);
+  }
+
+  private static HttpResponse<Void> post(HttpClient client, String path, Map<String, String> form) throws Exception {
     String body = form.entrySet().stream().map(e -> URLEncoder.encode(e.getKey(), StandardCharsets.UTF_8) + "="
         + URLEncoder.encode(e.getValue(), StandardCharsets.UTF_8)).collect(Collectors.joining("&"));
     HttpRequest request = HttpRequest.newBuilder(URI.create(Configuration.baseUrl + path))
         .header("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
         .POST(HttpRequest.BodyPublishers.ofString(body)).build();
-    return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.discarding());
+    return client.send(request, HttpResponse.BodyHandlers.discarding());
   }
 }

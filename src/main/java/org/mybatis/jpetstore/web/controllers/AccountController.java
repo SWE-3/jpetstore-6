@@ -19,6 +19,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 import org.mybatis.jpetstore.domain.Account;
@@ -26,9 +27,13 @@ import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.service.AccountService;
 import org.mybatis.jpetstore.service.CatalogService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.util.StringUtils;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -60,6 +65,12 @@ public class AccountController {
   /** The catalog service. */
   @Autowired
   private CatalogService catalogService;
+
+  @InitBinder("account")
+  void bindAccountFields(WebDataBinder binder) {
+    binder.setAllowedFields("username", "password", "email", "firstName", "lastName", "address1", "address2", "city",
+        "state", "zip", "country", "phone", "favouriteCategoryId", "languagePreference", "listOption", "bannerOption");
+  }
 
   /**
    * Signon form.
@@ -138,8 +149,20 @@ public class AccountController {
    * @return the string
    */
   @PostMapping("/new")
-  public String newAccount(@ModelAttribute Account account) {
-    accountService.insertAccount(account);
+  public String newAccount(@ModelAttribute Account account,
+      @RequestParam(value = "repeatedPassword", defaultValue = "") String repeatedPassword, Model model) {
+    if (!validAccount(account, repeatedPassword, true)) {
+      return accountError(account, model, NEW_ACCOUNT_VIEW, "필수 입력값과 길이, 이메일 형식 및 비밀번호 확인을 확인해 주세요.");
+    }
+    if (accountService.getAccount(account.getUsername()) != null) {
+      return accountError(account, model, NEW_ACCOUNT_VIEW, "이미 사용 중인 아이디입니다.");
+    }
+    try {
+      accountService.insertAccount(account);
+    } catch (DuplicateKeyException duplicate) {
+      // 중복 확인과 저장 사이에 다른 요청이 가입한 경우에도 입력 오류로 안내한다.
+      return accountError(account, model, NEW_ACCOUNT_VIEW, "이미 사용 중인 아이디입니다.");
+    }
     return "redirect:/catalog";
   }
 
@@ -156,9 +179,10 @@ public class AccountController {
   @GetMapping("/edit")
   public String editAccountForm(HttpSession session, Model model) {
     AccountSession accountSession = (AccountSession) session.getAttribute("accountBean");
-    if (accountSession != null) {
-      model.addAttribute("account", accountSession.getAccount());
+    if (accountSession == null || !accountSession.isAuthenticated()) {
+      return "redirect:/account";
     }
+    model.addAttribute("account", accountSession.getAccount());
     model.addAttribute("languages", LANGUAGE_LIST);
     model.addAttribute("categories", CATEGORY_LIST);
     return EDIT_ACCOUNT_VIEW;
@@ -175,12 +199,61 @@ public class AccountController {
    * @return the string
    */
   @PostMapping("/edit")
-  public String editAccount(@ModelAttribute Account account, HttpSession session) {
+  public String editAccount(@ModelAttribute Account account,
+      @RequestParam(value = "repeatedPassword", defaultValue = "") String repeatedPassword, HttpSession session,
+      Model model, HttpServletResponse response) {
+    AccountSession current = (AccountSession) session.getAttribute("accountBean");
+    if (current == null || !current.isAuthenticated()) {
+      return "redirect:/account";
+    }
+    if (account.getUsername() != null && !current.getAccount().getUsername().equals(account.getUsername())) {
+      response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+      model.addAttribute("message", "다른 회원의 정보는 변경할 수 없습니다.");
+      return "common/Error";
+    }
+    // 저장 대상과 상태는 요청의 숨김 필드가 아닌 인증된 세션에서 결정한다.
+    account.setUsername(current.getAccount().getUsername());
+    account.setStatus(current.getAccount().getStatus());
+    if (!validAccount(account, repeatedPassword, false)) {
+      return accountError(account, model, EDIT_ACCOUNT_VIEW, "필수 입력값과 길이, 이메일 형식 및 비밀번호 확인을 확인해 주세요.");
+    }
     accountService.updateAccount(account);
     Account updatedAccount = accountService.getAccount(account.getUsername());
     List<Product> myList = catalogService.getProductListByCategory(updatedAccount.getFavouriteCategoryId());
     session.setAttribute("accountBean", new AccountSession(updatedAccount, myList, true));
     return "redirect:/account/edit";
+  }
+
+  private static boolean validAccount(Account account, String repeatedPassword, boolean creating) {
+    String[] required = { account.getUsername(), account.getEmail(), account.getFirstName(), account.getLastName(),
+        account.getAddress1(), account.getCity(), account.getState(), account.getZip(), account.getCountry(),
+        account.getPhone() };
+    int[] maximum = { 25, 80, 80, 80, 80, 80, 80, 20, 20, 80 };
+    for (int i = 0; i < required.length; i++) {
+      if (!StringUtils.hasText(required[i]) || required[i].length() > maximum[i]) {
+        return false;
+      }
+    }
+    if (account.getAddress2() != null && account.getAddress2().length() > 40
+        || !account.getEmail().matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")
+        || !LANGUAGE_LIST.contains(account.getLanguagePreference())
+        || !CATEGORY_LIST.contains(account.getFavouriteCategoryId())) {
+      return false;
+    }
+    String password = account.getPassword();
+    if (creating || password != null && !password.isEmpty()) {
+      return StringUtils.hasText(password) && password.length() <= 25 && password.equals(repeatedPassword);
+    }
+    return repeatedPassword.isEmpty();
+  }
+
+  private static String accountError(Account account, Model model, String view, String message) {
+    account.setPassword(null);
+    model.addAttribute("account", account);
+    model.addAttribute("languages", LANGUAGE_LIST);
+    model.addAttribute("categories", CATEGORY_LIST);
+    model.addAttribute("message", message);
+    return view;
   }
 
   /**
