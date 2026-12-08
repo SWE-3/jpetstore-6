@@ -1,0 +1,634 @@
+{
+  "version": 1,
+  "retrieved_on": "2026-12-08",
+  "photos": [
+    {
+      "supply_id": "bed",
+      "name_ko": "안전한 휴식 자리",
+      "path": "/images/supply-bed.jpg",
+      "title": "Dog sleeping in a dog bed.JPG",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Dog_sleeping_in_a_dog_bed.JPG",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Dog_sleeping_in_a_dog_bed.JPG",
+      "creator": "Tomwsulcer",
+      "creator_links": [
+        "https://commons.wikimedia.org/w/index.php?title=User:Tomwsulcer&action=edit&redlink=1"
+      ],
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sha256": "1ff2dcfc3538a98b4dd7ece84fd4ff40a077e16d7d2a6fea38d6430a6702dafb",
+      "bytes": 171570,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "branches",
+      "name_ko": "사육장 가지",
+      "path": "/images/supply-branches.jpg",
+      "title": "Terrarien-Gestaltung.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Terrarien-Gestaltung.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Terrarien-Gestaltung.jpg/960px-Terrarien-Gestaltung.jpg",
+      "creator": "MonsterDoc",
+      "creator_links": [
+        "https://commons.wikimedia.org/w/index.php?title=User:MonsterDoc&action=edit&redlink=1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sha256": "55f81af9233c242dc8a5ac049c7f4c160729486d243f70915c1011cee93718b9",
+      "bytes": 220178,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "사육장 내부 가지의 설치 예시입니다."
+    },
+    {
+      "supply_id": "brush",
+      "name_ko": "빗질 도구",
+      "path": "/images/supply-brush.jpg",
+      "title": "Dog brush.JPG",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Dog_brush.JPG",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Dog_brush.JPG/960px-Dog_brush.JPG",
+      "creator": "ZooFari",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:ZooFari"
+      ],
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sha256": "04f75a9a09e4e0352ceb95c866cf9af64bf2d2a1fa162f66086679fa668c0fca",
+      "bytes": 58145,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "cage",
+      "name_ko": "종에 맞는 케이지",
+      "path": "/images/supply-cage.jpg",
+      "title": "Parrot cage.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Parrot_cage.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Parrot_cage.jpg/960px-Parrot_cage.jpg",
+      "creator": "JAYASHREESATHIYAMOORTHY",
+      "creator_links": [
+        "https://commons.wikimedia.org/w/index.php?title=User:JAYASHREESATHIYAMOORTHY&action=edit&redlink=1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sha256": "9028fb94da860cf3f05f452ec961bf8f141f538b1df01a72fa931ba2993f1afc",
+      "bytes": 142819,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "carrier",
+      "name_ko": "이동장 또는 차량 안전장치",
+      "path": "/images/supply-carrier.jpg",
+      "title": "Dogtainers Pet Transport Clipper Cat Cage Plastic Travel Crate Labelled.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Dogtainers_Pet_Transport_Clipper_Cat_Cage_Plastic_Travel_Crate_Labelled.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Dogtainers_Pet_Transport_Clipper_Cat_Cage_Plastic_Travel_Crate_Labelled.jpg/960px-Dogtainers_Pet_Transport_Clipper_Cat_Cage_Plastic_Travel_Crate_Labelled.jpg",
+      "creator": "Chachacha369",
+      "creator_links": [
+        "https://commons.wikimedia.org/w/index.php?title=User:Chachacha369&action=edit&redlink=1"
+      ],
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sha256": "50a2ffe2603d6d92ccb3a1ebd020fd0684f6892a2b4d87cecdf46671bdab97d7",
+      "bytes": 134157,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "cleaning",
+      "name_ko": "배변·청소용품",
+      "path": "/images/supply-cleaning.jpg",
+      "title": "Portable dog waste bag dispenser, Hillegersberg, Rotterdam (2022) 03.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Portable_dog_waste_bag_dispenser,_Hillegersberg,_Rotterdam_(2022)_03.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Portable_dog_waste_bag_dispenser%2C_Hillegersberg%2C_Rotterdam_%282022%29_03.jpg/960px-Portable_dog_waste_bag_dispenser%2C_Hillegersberg%2C_Rotterdam_%282022%29_03.jpg",
+      "creator": "Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons - © CC BY-SA 4.0 International.(Want to use this image?)Original publication 📤: --Donald Trung 『徵國單』 (No Fake News 💬) (WikiProject Numismatics 💴) (Articles 📚) 08:05, 22 September 2022 (UTC)",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:Donald_Trung",
+        "https://commons.m.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia",
+        "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+        "https://commons.wikimedia.org/wiki/User:Donald_Trung/Attribution",
+        "https://commons.wikimedia.org/wiki/User_talk:Donald_Trung",
+        "https://commons.wikimedia.org/wiki/Commons:WikiProject_Numismatics",
+        "https://en.wikipedia.org/wiki/nl:Gebruiker:Donald_Trung/Mijn_werk_%F0%9F%8F%A2"
+      ],
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sha256": "f8fc14880f221daaf1fdde27edc757fd54116685db6438b87794d0d4f6d356e6",
+      "bytes": 664397,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "enclosure",
+      "name_ko": "종에 맞는 잠금·환기 사육장",
+      "path": "/images/supply-enclosure.jpg",
+      "title": "Two-door glass terrarium.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Two-door_glass_terrarium.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Two-door_glass_terrarium.jpg",
+      "creator": "Cherus",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:Cherus"
+      ],
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sha256": "0c015e02fb526e4588d319da077bc82dd60eb1fab627f734b355417dfabb3db2",
+      "bytes": 53121,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "filter",
+      "name_ko": "여과 장치",
+      "path": "/images/supply-filter.jpg",
+      "title": "Fluval FX6 Canister Filter.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Fluval_FX6_Canister_Filter.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Fluval_FX6_Canister_Filter.jpg/960px-Fluval_FX6_Canister_Filter.jpg",
+      "creator": "Fish Tank Society",
+      "creator_links": [],
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sha256": "88e112c63255d10c114cfa640d945c816de1b35cf0b4771e2b0be77e221df93d",
+      "bytes": 110860,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "food",
+      "name_ko": "기존 식단에 맞는 먹이",
+      "path": "/images/supply-food.jpg",
+      "title": "Dry cat food mix 08.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Dry_cat_food_mix_08.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Dry_cat_food_mix_08.jpg/960px-Dry_cat_food_mix_08.jpg",
+      "creator": "Anne Jea.",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:.Anja."
+      ],
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sha256": "80d8bb294f03cf073005b2569b11485b1e3d170ce22f044a8b4550458e3b2873",
+      "bytes": 313237,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "food_bowl",
+      "name_ko": "먹이 그릇",
+      "path": "/images/supply-food-bowl.jpg",
+      "title": "Green Spiral Slow Feeder Dog Bowl.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Green_Spiral_Slow_Feeder_Dog_Bowl.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Green_Spiral_Slow_Feeder_Dog_Bowl.jpg/960px-Green_Spiral_Slow_Feeder_Dog_Bowl.jpg",
+      "creator": "ELTORO.VET",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:ELTORO.VET"
+      ],
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sha256": "6beca3c899159aedd0527d21250f8a7e87938a9c3de9549a892111b68eb73779",
+      "bytes": 153581,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "harness",
+      "name_ko": "체격에 맞는 하네스",
+      "path": "/images/supply-harness.jpg",
+      "title": "Dog in a harness.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Dog_in_a_harness.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Dog_in_a_harness.jpg/960px-Dog_in_a_harness.jpg",
+      "creator": "Sobaki2016",
+      "creator_links": [
+        "https://commons.wikimedia.org/w/index.php?title=User:Sobaki2016&action=edit&redlink=1"
+      ],
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sha256": "655b227e18ae6e25c6a97163592040ed85b35a9d68da96b9f09a8da50092bd55",
+      "bytes": 276944,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "heat_guard",
+      "name_ko": "열원 보호 장치",
+      "path": "/images/supply-heat-guard.jpg",
+      "title": "Bdg zoo terrarium 8 01-2015.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Bdg_zoo_terrarium_8_01-2015.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Bdg_zoo_terrarium_8_01-2015.jpg/960px-Bdg_zoo_terrarium_8_01-2015.jpg",
+      "creator": "Pit1233",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:Pit1233"
+      ],
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sha256": "0c015e02fb526e4588d319da077bc82dd60eb1fab627f734b355417dfabb3db2",
+      "bytes": 53121,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "보호망이 설치된 사육장 열원의 환경 예시입니다."
+    },
+    {
+      "supply_id": "heater",
+      "name_ko": "히터 또는 종에 맞는 열원",
+      "path": "/images/supply-heater.jpg",
+      "title": "Grzałka do akwarium.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Grza%C5%82ka_do_akwarium.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Grza%C5%82ka_do_akwarium.jpg/960px-Grza%C5%82ka_do_akwarium.jpg",
+      "creator": "Ewkaa",
+      "creator_links": [
+        "https://en.wikipedia.org/wiki/pl:user:Ewkaa"
+      ],
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "sha256": "2dc05d9182e3b275b32838a06acba478cbf288b9a9e47b877b9774a97f14ea0f",
+      "bytes": 269283,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "hide",
+      "name_ko": "은신처",
+      "path": "/images/supply-hide.jpg",
+      "title": "Terrarien-Gestaltung.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Terrarien-Gestaltung.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Terrarien-Gestaltung.jpg/960px-Terrarien-Gestaltung.jpg",
+      "creator": "MonsterDoc",
+      "creator_links": [
+        "https://commons.wikimedia.org/w/index.php?title=User:MonsterDoc&action=edit&redlink=1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sha256": "55f81af9233c242dc8a5ac049c7f4c160729486d243f70915c1011cee93718b9",
+      "bytes": 220178,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "사육장 내부 은신처 설치 예시입니다."
+    },
+    {
+      "supply_id": "hygrometer",
+      "name_ko": "습도 측정기",
+      "path": "/images/supply-hygrometer.jpg",
+      "title": "Bimetallic hygrometer.JPG",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Bimetallic_hygrometer.JPG",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Bimetallic_hygrometer.JPG/960px-Bimetallic_hygrometer.JPG",
+      "creator": "Pogrebnoj-Alexandroff",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:Cherus"
+      ],
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "sha256": "496a890186227bed09f24db3cc0e1ab895c31c29d458e56b22a9ca283f079a4a",
+      "bytes": 148018,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "lead",
+      "name_ko": "리드줄",
+      "path": "/images/supply-lead.jpg",
+      "title": "Dog on blue leash - San Francisco.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Dog_on_blue_leash_-_San_Francisco.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Dog_on_blue_leash_-_San_Francisco.jpg/960px-Dog_on_blue_leash_-_San_Francisco.jpg",
+      "creator": "Daderot",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:Daderot"
+      ],
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sha256": "25565b61ebb82ee6c22de2149efc366ee047d563b4637da30f1093a7d38335ac",
+      "bytes": 837282,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "lid",
+      "name_ko": "수조 덮개",
+      "path": "/images/supply-lid.jpg",
+      "title": "Aquarium 60cm.JPG",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Aquarium_60cm.JPG",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Aquarium_60cm.JPG/960px-Aquarium_60cm.JPG",
+      "creator": "16toki",
+      "creator_links": [],
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "sha256": "4f31182c4d08e7d6d6a6151cf2f3433f27a0f756d7b0efb45cf6a91690d28df6",
+      "bytes": 220470,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "수조 상부 덮개 설치 예시입니다."
+    },
+    {
+      "supply_id": "lighting",
+      "name_ko": "종에 맞는 조명",
+      "path": "/images/supply-lighting.jpg",
+      "title": "Clear at last.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Clear_at_last.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Clear_at_last.jpg/960px-Clear_at_last.jpg",
+      "creator": "kerinin",
+      "creator_links": [],
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sha256": "53ffbb7f8088a82d26b36eeaaf10e1b165ede37f3a035ab637691fe795ab98dc",
+      "bytes": 122279,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "수조 조명 설치 예시입니다."
+    },
+    {
+      "supply_id": "litter",
+      "name_ko": "기존에 사용하던 모래",
+      "path": "/images/supply-litter.jpg",
+      "title": "Fresh cat litter close up.JPG",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Fresh_cat_litter_close_up.JPG",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Fresh_cat_litter_close_up.JPG/960px-Fresh_cat_litter_close_up.JPG",
+      "creator": "CambridgeBayWeather",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:CambridgeBayWeather"
+      ],
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sha256": "ebe6a41e64486aa398ee03fba376992bf009067a8f8dec904a138d8b8a9dd395",
+      "bytes": 249764,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "litter_box",
+      "name_ko": "고양이 화장실",
+      "path": "/images/supply-litter-box.jpg",
+      "title": "Litter box.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Litter_box.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Litter_box.jpg",
+      "creator": "Somebody in the WWW",
+      "creator_links": [
+        "https://en.wikipedia.org/wiki/User:Somebody_in_the_WWW"
+      ],
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "sha256": "2fac37531fdf445cc374065638bcafdf99a82e82c826719dbb04170dd0fd3b60",
+      "bytes": 112278,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "oxygen",
+      "name_ko": "산소 공급 장치",
+      "path": "/images/supply-oxygen.jpg",
+      "title": "Aquarium-air-pump.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Aquarium-air-pump.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Aquarium-air-pump.jpg/960px-Aquarium-air-pump.jpg",
+      "creator": "User:Corydoras-adolfoi",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:Corydoras-adolfoi"
+      ],
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sha256": "948bbc95a42e03094a73de7392c6d5d03e6eead330ef81cd7f8234106a374ba9",
+      "bytes": 107793,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "perches",
+      "name_ko": "종에 맞는 횃대",
+      "path": "/images/supply-perches.jpg",
+      "title": "Parrot cage.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Parrot_cage.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Parrot_cage.jpg/960px-Parrot_cage.jpg",
+      "creator": "JAYASHREESATHIYAMOORTHY",
+      "creator_links": [
+        "https://commons.wikimedia.org/w/index.php?title=User:JAYASHREESATHIYAMOORTHY&action=edit&redlink=1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sha256": "9028fb94da860cf3f05f452ec961bf8f141f538b1df01a72fa931ba2993f1afc",
+      "bytes": 142819,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "케이지 내부 횃대 설치 예시입니다."
+    },
+    {
+      "supply_id": "pump",
+      "name_ko": "순환 펌프",
+      "path": "/images/supply-pump.jpg",
+      "title": "Eheim type 2011, pump 101101993-4232.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Eheim_type_2011,_pump_101101993-4232.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Eheim_type_2011%2C_pump_101101993-4232.jpg/960px-Eheim_type_2011%2C_pump_101101993-4232.jpg",
+      "creator": "Raimond Spekking",
+      "creator_links": [
+        "https://www.wikidata.org/wiki/Q108103612"
+      ],
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sha256": "81587f00d1141fb13f836499168a6f0555e04d490de232a684d9323afa526a9d",
+      "bytes": 192166,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "quarantine_tank",
+      "name_ko": "여과된 격리 수조·공간",
+      "path": "/images/supply-quarantine-tank.jpg",
+      "title": "Empty aquarium.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Empty_aquarium.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/5/59/Empty_aquarium.jpg",
+      "creator": "Andrzej 22",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:Andrzej_22"
+      ],
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sha256": "1dd5107e88f35c003555d754c170bf9697e4c85b3bdcf897e833b2f0a9a9f904",
+      "bytes": 63356,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "격리용 공간 형태를 보여 주는 빈 수조 사진입니다. 여과·검역 적합성을 보증하지 않습니다."
+    },
+    {
+      "supply_id": "salinity",
+      "name_ko": "해수용 염도계",
+      "path": "/images/supply-salinity.jpg",
+      "title": "Handheld Salinity Refractometer (IkramulHasan).jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Handheld_Salinity_Refractometer_(IkramulHasan).jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Handheld_Salinity_Refractometer_%28IkramulHasan%29.jpg/960px-Handheld_Salinity_Refractometer_%28IkramulHasan%29.jpg",
+      "creator": "Ikramul Hasan Imran",
+      "creator_links": [
+        "https://commons.wikimedia.org/w/index.php?title=User:Ikramul_Hasan_Imran&action=edit&redlink=1"
+      ],
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "sha256": "06eb2b1068a203d3caa05bbd55cf4c8bbddd06abb737718c33ed8c4437ef2169",
+      "bytes": 292012,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "scratcher",
+      "name_ko": "스크래처",
+      "path": "/images/supply-scratcher.jpg",
+      "title": "Scratching post.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Scratching_post.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Scratching_post.jpg/330px-Scratching_post.jpg",
+      "creator": "MPlauche",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:MPlauche"
+      ],
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sha256": "af58c9906d617a9b5fda32a835fc40130e8d7b640dfffbb4f8042b2f3f6e80b3",
+      "bytes": 37757,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "siphon",
+      "name_ko": "사이펀",
+      "path": "/images/supply-siphon.jpg",
+      "title": "Odmulacz akwarystyczny.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Odmulacz_akwarystyczny.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Odmulacz_akwarystyczny.jpg/960px-Odmulacz_akwarystyczny.jpg",
+      "creator": "No machine-readable author provided. Ewkaa assumed (based on copyright claims).",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:Ewkaa"
+      ],
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "sha256": "ad61129f25d79d78eb5d5e745f5c79a8fb47946b83b2cae6d53aa025da439266",
+      "bytes": 183576,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "tank",
+      "name_ko": "종·성체 크기에 맞는 수조 또는 연못",
+      "path": "/images/supply-tank.jpg",
+      "title": "Aquarium-Tank.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Aquarium-Tank.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Aquarium-Tank.jpg/960px-Aquarium-Tank.jpg",
+      "creator": "JohnstonDJ",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:JohnstonDJ"
+      ],
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sha256": "6d49fd2a2e5df63dc2a0fa3de8c01586a75e91d7ce0e92c30a9f61f09e4774b7",
+      "bytes": 181230,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "thermometer",
+      "name_ko": "온도 측정기",
+      "path": "/images/supply-thermometer.jpg",
+      "title": "Bimetallic thermometer.JPG",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Bimetallic_thermometer.JPG",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Bimetallic_thermometer.JPG/960px-Bimetallic_thermometer.JPG",
+      "creator": "Pogrebnoj-Alexandroff",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:Cherus"
+      ],
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "sha256": "e9b3b9c87d73113e5e05490ca09c9a3a352012cd74d128433627889f93fa4aaf",
+      "bytes": 146583,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "thermostat",
+      "name_ko": "온도조절기",
+      "path": "/images/supply-thermostat.jpg",
+      "title": "Robertshaw Non-Programmable Digital Thermostat.JPG",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Robertshaw_Non-Programmable_Digital_Thermostat.JPG",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Robertshaw_Non-Programmable_Digital_Thermostat.JPG/960px-Robertshaw_Non-Programmable_Digital_Thermostat.JPG",
+      "creator": "Ente75",
+      "creator_links": [
+        "https://commons.wikimedia.org/w/index.php?title=User:Ente75&action=edit&redlink=1"
+      ],
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sha256": "ca670e4c79bef8fb27f9b3a3bbc6b94b69765275417ac3efd0d12f2e643d50c5",
+      "bytes": 108109,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "온도조절기 형태 예시이며 사육용 전용 제품은 아닙니다."
+    },
+    {
+      "supply_id": "uvb",
+      "name_ko": "UVB 조명",
+      "path": "/images/supply-uvb.jpg",
+      "title": "Blue Ultraviolet Light Lamp.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Blue_Ultraviolet_Light_Lamp.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Blue_Ultraviolet_Light_Lamp.jpg",
+      "creator": "epSos.de",
+      "creator_links": [
+        "https://epsos.de/"
+      ],
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "sha256": "593f4447a1546a24418c57ad4c453dd81c3d69da51eb79c10d92796615458938",
+      "bytes": 809601,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "자외선 램프의 형태 예시이며 UVB 전용 제품·출력은 확인하지 않았습니다."
+    },
+    {
+      "supply_id": "water_bowl",
+      "name_ko": "물그릇",
+      "path": "/images/supply-water-bowl.jpg",
+      "title": "Dog Water Bowl.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Dog_Water_Bowl.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Dog_Water_Bowl.jpg/960px-Dog_Water_Bowl.jpg",
+      "creator": "Ohiopetwatch",
+      "creator_links": [
+        "https://commons.wikimedia.org/w/index.php?title=User:Ohiopetwatch&action=edit&redlink=1"
+      ],
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sha256": "04be6fa0e17002729ea0198a7d219ca9ab8a2407f2d8de580e70759ec60423c8",
+      "bytes": 143287,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "water_test",
+      "name_ko": "물 검사 키트",
+      "path": "/images/supply-water-test.jpg",
+      "title": "Hach Classroom Drinking Water Testing Kit 2006.526 open.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Hach_Classroom_Drinking_Water_Testing_Kit_2006.526_open.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Hach_Classroom_Drinking_Water_Testing_Kit_2006.526_open.jpg",
+      "creator": "Staff photographer",
+      "creator_links": [],
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sha256": "7c2ea1a336c7a2bac97bb050881001561375441f58c472a33157bee552dfb22f",
+      "bytes": 321131,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "수질 검사 키트 형태 예시이며 종별 검사 항목의 적합성을 보증하지 않습니다."
+    },
+    {
+      "supply_id": "water_treatment",
+      "name_ko": "수돗물 염소·클로라민 처리제",
+      "path": "/images/supply-water-treatment.jpg",
+      "title": "JBL-Wikipedia-4.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:JBL-Wikipedia-4.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/JBL-Wikipedia-4.jpg/960px-JBL-Wikipedia-4.jpg",
+      "creator": "MeinJBL",
+      "creator_links": [
+        "https://commons.wikimedia.org/w/index.php?title=User:MeinJBL&action=edit&redlink=1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sha256": "61a435cbff32f5aff935080acdcc06cd122a039470e99727eb7eba59900a933a",
+      "bytes": 135827,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "용품 종류 참고 사진입니다. 실제 판매 상품의 규격·구성과 다를 수 있습니다."
+    },
+    {
+      "supply_id": "wet_hide",
+      "name_ko": "습식 은신처",
+      "path": "/images/supply-wet-hide.jpg",
+      "title": "Terrarien-Gestaltung.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Terrarien-Gestaltung.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Terrarien-Gestaltung.jpg/960px-Terrarien-Gestaltung.jpg",
+      "creator": "MonsterDoc",
+      "creator_links": [
+        "https://commons.wikimedia.org/w/index.php?title=User:MonsterDoc&action=edit&redlink=1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sha256": "55f81af9233c242dc8a5ac049c7f4c160729486d243f70915c1011cee93718b9",
+      "bytes": 220178,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "덮개형 은신처의 설치 예시이며 사진으로 습도 성능을 보증하지 않습니다."
+    }
+  ]
+}

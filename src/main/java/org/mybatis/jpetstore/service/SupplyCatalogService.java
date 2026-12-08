@@ -50,6 +50,11 @@ public class SupplyCatalogService {
       "<(?:img|image)\\s+src=[\"'](?:/jpetstore)?/images/([a-zA-Z0-9_-]+\\.(?:gif|png|jpg|webp))[\"']",
       Pattern.CASE_INSENSITIVE);
   private static final List<String> ANIMAL_CATEGORIES = Arrays.asList("FISH", "DOGS", "REPTILES", "CATS", "BIRDS");
+  private static final Set<String> REFERENCE_PHOTOS = Collections.unmodifiableSet(new LinkedHashSet<>(
+      Arrays.asList("bed", "branches", "brush", "cage", "carrier", "cleaning", "enclosure", "filter", "food",
+          "food_bowl", "harness", "heat_guard", "heater", "hide", "hygrometer", "lead", "lid", "lighting", "litter",
+          "litter_box", "oxygen", "perches", "pump", "quarantine_tank", "salinity", "scratcher", "siphon", "tank",
+          "thermometer", "thermostat", "uvb", "water_bowl", "water_test", "water_treatment", "wet_hide")));
   private final AdoptionDataMapper data;
   private final ItemMapper items;
   private final Optional<ItemSalePolicy> salePolicy;
@@ -200,11 +205,32 @@ public class SupplyCatalogService {
     }
 
     public String getImage() {
-      if (row.itemId == null || row.productDescription == null) {
+      if (row.itemId != null && row.productDescription != null) {
+        Matcher image = LOCAL_IMAGE.matcher(row.productDescription);
+        if (image.find()) {
+          return "/images/" + image.group(1);
+        }
+      }
+      return REFERENCE_PHOTOS.contains(row.supplyId) ? "/images/supply-" + row.supplyId.replace('_', '-') + ".jpg"
+          : null;
+    }
+
+    public String getImageNote() {
+      String image = getImage();
+      if (!REFERENCE_PHOTOS.contains(row.supplyId) || image == null
+          || !image.equals("/images/supply-" + row.supplyId.replace('_', '-') + ".jpg")) {
         return null;
       }
-      Matcher image = LOCAL_IMAGE.matcher(row.productDescription);
-      return image.find() ? "/images/" + image.group(1) : null;
+      if ("uvb".equals(row.supplyId)) {
+        return "자외선 램프 형태 예시 · UVB 전용 제품·출력 미확인";
+      }
+      if ("wet_hide".equals(row.supplyId)) {
+        return "덮개형 은신처 설치 예시 · 습도 성능 미확인";
+      }
+      if (Arrays.asList("branches", "hide", "heat_guard", "lid", "lighting", "perches").contains(row.supplyId)) {
+        return "용품 설치 환경 참고 사진";
+      }
+      return "용품 종류 참고 사진 · 실제 판매품과 다를 수 있음";
     }
 
     public BigDecimal getPrice() {
