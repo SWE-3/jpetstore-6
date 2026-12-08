@@ -31,7 +31,7 @@
                 <c:forEach var="product" items="${productList}">
                     <li><a href="${pageContext.request.contextPath}/catalog/viewProduct?productId=${product.productId}">
                         <%@ include file="IncludeBreedPresentation.jspf" %>
-                    <img class="final-pet-image" src="<c:out value='${breedImageUrl}'/>" alt="" loading="lazy" />" alt="" loading="lazy" />
+                    <img class="final-pet-image" src="<c:out value='${breedImageUrl}'/>" alt="" loading="lazy" />
                         <strong><c:out value="${product.name}" /></strong><small><c:out value="${product.productId}" /></small><span class="search-description"><c:out value="${fn:contains(product.description, '>') ? fn:substringAfter(product.description, '>') : product.description}" /></span>
                     </a></li>
                 </c:forEach>
