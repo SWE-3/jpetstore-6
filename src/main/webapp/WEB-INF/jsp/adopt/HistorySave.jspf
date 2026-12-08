@@ -7,6 +7,6 @@
 <input type="hidden" name="revision" value="<c:out value='${revision}'/>">
 <input type="hidden" name="planId" value="<c:out value='${planId}'/>">
 <input type="hidden" name="imageId" value="<c:out value='${imageId}'/>">
-<c:choose><c:when test="${not empty imageId}"><label><input type="checkbox" name="imageConsent" value="yes">집 내부가 보일 수 있는 합성 이미지도 보관하는 데 동의합니다.</label></c:when><c:otherwise><p>완료된 합성 이미지가 없어 텍스트 결과만 저장됩니다.</p></c:otherwise></c:choose>
-<button type="submit">결과 저장</button></form></c:when>
+<c:choose><c:when test="${not empty imageId}"><label><input type="checkbox" name="imageConsent" value="yes"> <span class="badge badge--optional">선택</span> 집 내부가 보일 수 있는 합성 이미지도 보관하는 데 동의합니다.</label></c:when><c:otherwise><p>완료된 합성 이미지가 없어 텍스트 결과만 저장됩니다.</p></c:otherwise></c:choose>
+<button type="submit" class="secondary">결과 저장</button></form></c:when>
 <c:otherwise><p><a href="<c:url value='/account/'/>">로그인</a> 후 결과를 저장할 수 있습니다.</p></c:otherwise></c:choose></section>

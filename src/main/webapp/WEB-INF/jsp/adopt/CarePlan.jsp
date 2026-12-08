@@ -20,14 +20,14 @@
 <%@ include file="../common/IncludeTop.jsp"%>
 
 <main id="Catalog" class="adopt-content care-plan wide-page" lang="ko">
-    <header class="shop-heading"><h1>입양 준비와 첫 14일</h1><p>입양 전 준비 사항과 날짜별 돌봄 계획을 확인하세요.</p></header>
+    <header class="shop-heading"><h1>입양 준비와 첫 14일</h1></header>
     <p><a href="<c:url value='/adopt/photo'/>">집 사진 단계로 돌아가기</a></p>
     <c:if test="${not empty animal.imagePath}">
         <c:url var="animalImageUrl" value="${animal.imagePath}"/>
         <img class="care-plan-animal" src="<c:out value='${animalImageUrl}'/>" alt="">
     </c:if>
     <%@ include file="../catalog/IncludeBreedNames.jspf"%>
-    <p><strong><c:out value="${empty breedNames[animal.product.productId] ? animal.product.name : breedNames[animal.product.productId]}"/></strong>의 첫 14일 양육 계획입니다. 선택한 동물의 승인 자료를 날짜별로 정리했으며, 입력한 생활 조건에 따라 내용이 달라지지는 않습니다.</p>
+    <p><strong><c:out value="${empty breedNames[animal.product.productId] ? animal.product.name : breedNames[animal.product.productId]}"/></strong>의 승인 자료를 날짜별로 정리했습니다. 생활 조건에 따라 달라지지는 않습니다.</p>
 
     <c:choose>
         <c:when test="${carePlanState eq 'SUCCEEDED'}">

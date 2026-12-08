@@ -24,9 +24,7 @@
     <c:if test="${not empty adoptNotice}">
         <p role="status"><c:out value="${adoptNotice}"/></p>
     </c:if>
-    <p><a href="<c:url value='/adopt/conditions'/>">생활 조건 수정</a></p>
-    <p>사진은 동물 종류의 대표 예시이며 실제 판매 개체·품종·사육 적합성을 보증하지 않습니다.
-        <a href="<c:url value='/images/animal-photo-credits.html'/>">사진 출처·종 구분 안내</a></p>
+    <p class="muted"><a href="<c:url value='/adopt/conditions'/>">생활 조건 수정</a> · 사진은 대표 예시입니다. <a href="<c:url value='/images/animal-photo-credits.html'/>">사진 출처</a></p>
     <c:choose>
         <c:when test="${empty recommendations.candidates}">
             <div class="shop-empty"><h2>추천할 수 있는 동물이 없습니다</h2><p>생활 조건을 확인하고 다시 요청할 수 있습니다.</p></div>
@@ -47,21 +45,17 @@
                     <%@ include file="../catalog/IncludeBreedPresentation.jspf" %>
                     <h2><c:out value="${breedLabel}"/></h2>
                     <img class="final-pet-image" src="<c:out value='${breedImageUrl}'/>" alt="" loading="lazy" />
-                    <h3>충족한 생활 조건</h3>
+                    <h3>충족한 생활 조건
+                        <span class="info-tip" tabindex="0" role="button" aria-label="참고 정보 보기" aria-describedby="evidence-${candidate.product.productId}">i
+                            <span class="info-tip-body" role="tooltip" id="evidence-${candidate.product.productId}"><c:out value="${candidate.evidence}"/></span>
+                        </span>
+                    </h3>
                     <ul>
                         <c:forEach var="condition" items="${candidate.matchedConditions}">
                             <li><c:out value="${condition}"/></li>
                         </c:forEach>
                     </ul>
-                    <h3>추천 이유</h3>
-                    <p>입력한 생활 조건이 확인된 필수 사육 기준을 충족합니다.</p>
-                    <p>참고 정보
-                        <span class="info-tip" tabindex="0" role="button" aria-label="참고 정보 보기" aria-describedby="evidence-${candidate.product.productId}">i
-                            <span class="info-tip-body" role="tooltip" id="evidence-${candidate.product.productId}"><c:out value="${candidate.evidence}"/></span>
-                        </span>
-                    </p>
-                    <h3>주의사항</h3>
-                    <p><c:out value="${candidate.caution}"/></p>
+                    <p class="muted"><c:out value="${candidate.caution}"/></p>
                     <%-- Only publish results validated for the current recommendation flow. --%>
                     <c:set var="explanation" value="${requestScope.recommendationExplanations[candidate.product.productId]}"/>
                     <c:if test="${not empty explanation}">
