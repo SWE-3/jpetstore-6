@@ -1,0 +1,3 @@
+<div class="breed-photo">
+    <img src="<c:out value='${breedImageUrl}'/>" alt="" />
+</div>
