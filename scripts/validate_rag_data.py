@@ -58,10 +58,16 @@ def validate_first14(rows, profiles):
         require(m["category_ids"] == [profiles[pid]["category_id"]], "category mismatch")
         require(m["dataset_id"] == "jpetstore-first14-care-v1", "first14 dataset filter")
         require(m["verified_for_production"] is False and m["clinical_review_status"] == "pending", "unreviewed care approval")
+        require(m["source_review_status"] == "pending", "claim-level source review is still pending")
         require(m["sources"] and all(s["url"].startswith("https://") for s in m["sources"]), "missing sources")
+        if pid in {"FI-FW-01", "FI-FW-02", "FI-BT-01"}:
+            require("해수에는" not in r["content"], "marine guidance leaked into freshwater care")
         if m["topic"] == "day":
             require(type(m["day"]) is int and 1 <= m["day"] <= 14, "day outside 1–14")
             require(m["daily_action"] and m["daily_action"] in r["content"], "missing daily action")
+            require(m["daily_action"].startswith("매일 기본 관리: ") and " 오늘 추가 점검: " in m["daily_action"],
+                    "daily care omitted from dated checklist")
+            require("이상 징후가 있으면 해당 일차를 기다리지 않아요" in r["content"], "calendar delays care")
         else:
             require(m["day"] is None and m["daily_action"] is None, "non-day metadata")
         groups[pid].append(r)
@@ -193,6 +199,18 @@ def self_test():
     rows = copy.deepcopy(original)
     next(r for r in rows if r["metadata"]["topic"] == "day")["metadata"]["day"] = 2
     rejected(rows)
+    rows = copy.deepcopy(original)
+    rows[0]["metadata"]["source_review_status"] = "public_sources_checked"
+    rejected(rows)
+    rows = copy.deepcopy(original)
+    next(r for r in rows if r["id"] == "FI-FW-02:first14:setup")["content"] += " 해수에는 해수용 염도를 적용해요."
+    rejected(rows)
+    rows = copy.deepcopy(original)
+    day = next(r for r in rows if r["metadata"]["topic"] == "day")
+    action = day["metadata"]["daily_action"].split(" 오늘 추가 점검: ")[1]
+    day["content"] = day["content"].replace(day["metadata"]["daily_action"], action)
+    day["metadata"]["daily_action"] = action
+    rejected(rows)
     docs = {r["id"]: r for r in original}
     statuses = validate_first14(original, profiles)
     sources = {s["url"]: s for s in read_json("source_registry.json")["sources"]}
@@ -204,7 +222,7 @@ def self_test():
         except ValueError:
             continue
         raise ValueError("invalid supply fixture was accepted: " + field)
-    print("PASS: 8 invalid fixtures rejected (missing/invalid/duplicate day, species gate, quantity, optional supply, free price, excluded animal)")
+    print("PASS: 11 invalid fixtures rejected (day coverage, species gate, source review, freshwater isolation, daily care, supply boundaries)")
 
 
 def main():

@@ -50,11 +50,22 @@ with tempfile.TemporaryDirectory(prefix='jpet-rag-isolated-') as temporary:
             counts.append(query("SELECT count(*) FROM demo_rag.document;"))
         assert counts==['626','626'],counts
         assert query(catalog)==before
+        profiles=json.loads((root/'rag-data/animal_profiles.json').read_text())
+        stored_profiles=query("SELECT profile FROM demo_rag.animal_profile ORDER BY product_id;")
+        assert {p['product_id']:p for p in map(json.loads,stored_profiles.splitlines())}=={p['product_id']:p for p in profiles}
         for filename in ['rag_documents.jsonl','jpetstore_first14_rag.jsonl']:
             expected={r['id']:r for r in [json.loads(l) for l in (root/'rag-data'/filename).read_text().splitlines() if l.strip()]}
             dataset=next(iter(expected.values()))['metadata']['dataset_id']
             actual=query("SELECT jsonb_build_object('id',id,'title',title,'content',content,'metadata',metadata) FROM demo_rag.document WHERE metadata->>'dataset_id'='"+dataset+"' ORDER BY id;")
             assert {r['id']:r for r in map(json.loads,actual.splitlines())}==expected
+        load('jpetstore-postgresql-adopt-care-profile.sql')
+        load('jpetstore-postgresql-adopt-data.sql')
+        for _ in range(2):
+            load('jpetstore-postgresql-adopt-data-drafts.sql')
+        assert query('SELECT count(*) FROM adopt_care_source;')=='486'
+        assert query('SELECT count(*) FROM adopt_animal_supply;')=='184'
+        assert query("SELECT count(*) FROM adopt_care_source a JOIN demo_rag.document d ON d.id=a.document_id WHERE a.source_version IS DISTINCT FROM d.metadata->>'content_sha256';")=='0'
+        assert query('SELECT count(*) FROM adopt_care_source WHERE active OR approved_at IS NOT NULL;')=='0'
         query('CREATE DATABASE rag_missing_catalog;')
         other=[('rag_missing_catalog' if a=='postgres' else a) for a in cmd]
         run(other+['-c',"CREATE TABLE public.product(productid varchar(10) PRIMARY KEY);"])
@@ -63,16 +74,18 @@ with tempfile.TemporaryDirectory(prefix='jpet-rag-isolated-') as temporary:
             assert bad.returncode!=0,'Missing catalog was accepted: '+name
             schemas=run(other+['-c',"SELECT count(*) FROM pg_namespace WHERE nspname='demo_rag';"]).stdout.strip()
             assert schemas=='0','Failed seed left a schema behind'
-        files=['jpetstore-postgresql-schema.sql','jpetstore-postgresql-dataload.sql','postgresql_rag_seed.sql','jpetstore_first14_rag_seed.sql']
+        files=['jpetstore-postgresql-schema.sql','jpetstore-postgresql-dataload.sql','postgresql_rag_seed.sql','jpetstore_first14_rag_seed.sql',
+               'jpetstore-postgresql-adopt-care-profile.sql','jpetstore-postgresql-adopt-data.sql','jpetstore-postgresql-adopt-data-drafts.sql']
         report={
             'status':'passed','environment':'fresh_disposable_postgresql_cluster_unix_socket_only',
             'live_user_db_accessed':False,'document_count':626,'profile_count':26,
             'repeated_seed_counts':[626,626],'jsonl_database_round_trip_match':True,
             'existing_product_item_inventory_preserved':True,'missing_catalog_rejected_atomically':True,
+            'draft_reference_versions_match':True,'draft_import_preserves_inactive_approval':True,
             'sql_sha256':{name:hashlib.sha256((sqlroot/name).read_bytes()).hexdigest() for name in files},
             'not_tested':['embeddings','retrieval_quality','clinical_accuracy','application_ui'],
         }
         (root/'rag-data/database_validation_report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
-        print('PASS: isolated PostgreSQL SQL execution twice, 626 documents, exact JSONL round-trip, unchanged catalog, atomic missing-catalog rejection.')
+        print('PASS: isolated PostgreSQL seeds/drafts applied twice, 626 documents, exact JSONL/profile round-trip, inactive matching references, unchanged catalog, atomic missing-catalog rejection.')
     finally:
         if started:run(['pg_ctl','-D',str(data),'-m','fast','-w','stop'])
