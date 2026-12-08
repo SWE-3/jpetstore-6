@@ -59,7 +59,7 @@
     <c:if test="${not empty order.totalPrice}">
         <aside class="order-summary">
             <h2>주문 요약</h2>
-            <dl><dt>상품 합계</dt><dd>$<fmt:formatNumber value="${order.totalPrice}" pattern="#,##0.00"/></dd></dl>
+            <dl><dt>상품 합계</dt><dd><fmt:formatNumber value="${order.totalPrice}" pattern="#,##0"/>원</dd></dl>
         </aside>
     </c:if>
     </div>

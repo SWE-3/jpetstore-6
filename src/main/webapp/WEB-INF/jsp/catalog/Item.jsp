@@ -52,7 +52,7 @@
                     <c:otherwise>재고 없음 · 입고 대기</c:otherwise>
                 </c:choose>
             </p>
-            <p class="shop-price">$<fmt:formatNumber value="${item.listPrice}" pattern="#,##0.00" /></p>
+            <p class="shop-price"><fmt:formatNumber value="${item.listPrice}" pattern="#,##0" />원</p>
             <c:url var="addUrl" value="/cart/addItem"><c:param name="workingItemId" value="${item.itemId}" /></c:url>
                 <a class="Button" href="<c:out value='${addUrl}'/>">장바구니 담기</a>
         </div>

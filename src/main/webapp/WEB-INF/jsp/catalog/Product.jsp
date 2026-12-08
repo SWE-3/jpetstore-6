@@ -61,7 +61,7 @@
                                     <td><a href="<c:out value='${itemUrl}'/>"><c:out value="${item.itemId}" /></a></td>
                                     <td><c:out value="${item.product.productId}" /></td>
                                     <td><c:out value="${item.attribute1}" /> <c:out value="${item.attribute2}" /> <c:out value="${item.attribute3}" /> <c:out value="${item.attribute4}" /> <c:out value="${item.attribute5}" /> <c:out value="${product.name}" /></td>
-                                    <td class="shop-money">$<fmt:formatNumber value="${item.listPrice}" pattern="#,##0.00" /></td>
+                                    <td class="shop-money"><fmt:formatNumber value="${item.listPrice}" pattern="#,##0" />원</td>
                                     <td><c:url var="addUrl" value="/cart/addItem"><c:param name="workingItemId" value="${item.itemId}" /></c:url>
                 <a class="Button" href="<c:out value='${addUrl}'/>">장바구니 담기</a></td>
                                 </tr>

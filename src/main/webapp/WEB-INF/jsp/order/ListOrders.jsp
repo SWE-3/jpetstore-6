@@ -31,7 +31,7 @@
         <tr>
             <td><a href="${pageContext.request.contextPath}/order/view?orderId=${order.orderId}">${order.orderId}</a></td>
             <td>${order.formattedOrderDate}</td>
-            <td>$<fmt:formatNumber value="${order.totalPrice}" pattern="#,##0.00" /></td>
+            <td><fmt:formatNumber value="${order.totalPrice}" pattern="#,##0" />원</td>
         </tr>
     </c:forEach>
 </table></div></c:if></section>
