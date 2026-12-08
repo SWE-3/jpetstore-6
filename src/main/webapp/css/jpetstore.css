@@ -837,23 +837,48 @@ td { overflow-wrap: anywhere; }
 
 .form-wide { grid-column: 1 / -1; }
 
-#Catalog.conditions-page { max-width: 61rem; }
+/* 생활 조건 입력: 한 열, 질문형 구획, 눌러서 고르는 선택지 */
+#Catalog.conditions-page { max-width: 40rem; }
 .conditions-page :is(legend, label, p) { word-break: keep-all; overflow-wrap: break-word; }
-.conditions-page .living-conditions-form fieldset {
-  padding: clamp(1rem, 3vw, 2rem);
-  background: var(--surface);
-}
-.conditions-page .living-conditions-form > fieldset:has(#additionalConditions) { grid-column: 1 / -1; }
-.conditions-page .living-conditions-form legend { font-size: 1.2rem; }
-.conditions-page .living-conditions-form label { margin-block: 0 var(--space-2); font-weight: 650; }
+.conditions-page .living-conditions-form fieldset { margin: 0 0 var(--space-7); padding: 0; border: 0; }
+.conditions-page .living-conditions-form legend { margin-bottom: var(--space-4); padding: 0; font-size: 1.25rem; font-weight: 700; }
+.conditions-page .living-conditions-form :is(label, .field-label) { margin: var(--space-4) 0 var(--space-2); font-weight: 650; }
 .conditions-page .living-conditions-form :is(p, .adopt-error) { margin-top: var(--space-2); }
-.conditions-page .living-conditions-form .account-fields { grid-template-columns: minmax(0, 1fr); }
-.conditions-page .living-conditions-form select { height: 44px; }
+.conditions-page .living-conditions-form .field-help { color: var(--text-muted); font-size: .875rem; }
 .conditions-page .living-conditions-form :is(input[type="text"], input[type="number"], select, textarea) {
   box-sizing: border-box;
   max-width: none;
   width: 100%;
+  min-height: 48px;
 }
+.conditions-page .choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.conditions-page .living-conditions-form .choice label { position: relative; margin: 0; cursor: pointer; }
+.conditions-page .choice input { position: absolute; opacity: 0; }
+.conditions-page .choice span {
+  display: block;
+  padding: var(--space-3);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+}
+.conditions-page .choice input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 3px; }
+.conditions-page .living-conditions-form:not(:has(#hasPets-true:checked)) .pet-kinds { display: none; }
+
+/* TDS 방식의 형태만 차용: 색은 기존 토큰 유지 */
+.conditions-page { --radius: 12px; }
+.conditions-page .living-conditions-form legend + :is(label, p) { margin-top: 0; }
+.conditions-page .form-actions { position: sticky; bottom: 0; padding-block: var(--space-3); background: var(--surface); }
+.conditions-page .shop-heading h1 { font-size: 1.75rem; letter-spacing: -0.02em; }
+.conditions-page .living-conditions-form :is(input[type="text"], input[type="number"], textarea, .choice span) {
+  border-color: transparent;
+  background: var(--surface-muted);
+}
+.conditions-page .living-conditions-form :is(input[type="text"], input[type="number"], textarea):focus {
+  border-color: var(--brand);
+  background: var(--surface);
+}
+.conditions-page .living-conditions-form .choice input:checked + span { border-color: var(--brand); background: var(--brand-tint); color: var(--brand); font-weight: 700; }
 .conditions-page .adopt-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -904,8 +929,7 @@ td { overflow-wrap: anywhere; }
   text-align: center;
 }
 .conditions-page #category-status { margin-bottom: 0; }
-.conditions-page .conditions-photo { border-style: dashed; }
-.conditions-page .form-actions { display: flex; justify-content: flex-end; }
+.conditions-page .form-actions input { width: 100%; min-height: 52px; font-size: 1.05rem; }
 
 .order-page .order-progress { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .order-progress .step-done { color: var(--brand); border-color: var(--control-line); }
@@ -970,7 +994,6 @@ td { overflow-wrap: anywhere; }
 }
 @media (max-width: 520px) {
   .conditions-page .adopt-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .conditions-page .form-actions input { width: 100%; white-space: normal; }
   .account-edit button[type="submit"], .order-page button[type="submit"] { width: 100%; }
 }
 
@@ -1019,13 +1042,6 @@ td { overflow-wrap: anywhere; }
 @media (max-width: 560px) {
   .final-page .shop-table :is(th, td) { padding: var(--space-2); }
   .order-progress li { padding-inline: var(--space-1); font-size: .875rem; }
-}
-
-@media (min-width: 850px) {
-  .living-conditions-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
-  .living-conditions-form > :not(fieldset), .living-conditions-form > fieldset:has(input[type="file"], .adopt-categories) { grid-column: 1 / -1; }
-  .living-conditions-form > fieldset { margin: 0; }
-  .living-conditions-form > input[type="submit"] { justify-self: start; }
 }
 
 /* 근거 정보 아이콘(ⓘ): 호버·포커스 시 승인 근거 표시 */

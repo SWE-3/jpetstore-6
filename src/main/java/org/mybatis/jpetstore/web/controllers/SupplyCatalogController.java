@@ -59,7 +59,7 @@ public class SupplyCatalogController {
     categories.put("DOGS", "강아지");
     categories.put("REPTILES", "파충류");
     categories.put("CATS", "고양이");
-    categories.put("BIRDS", "조류");
+    categories.put("BIRDS", "앵무새");
     CATEGORIES = Collections.unmodifiableMap(categories);
     Map<String, String> supplies = new LinkedHashMap<>();
     supplies.put("feeding", "먹이·급수");
