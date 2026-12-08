@@ -340,6 +340,18 @@ flowchart LR
 
 `rag` 모드의 조립 규칙: 요청의 문서 ID로 JSONL 조회 → `content` SHA-256이 요청 버전·메타데이터와 일치하는지 검증 → `overview`·`setup`·`routine`은 `preparation`, `preventive`·`urgent`는 `professionalChecks`, `day`는 `days`로 구성. `follow_up`은 응답 구조에 대응 필드가 없어 제외. 검증 실패·문서 누락은 `422 INSUFFICIENT_EVIDENCE`.
 
+`llm` 모드의 RAG 생성 규칙(2026-12-09):
+
+| 항목 | 규칙 |
+| --- | --- |
+| 검색 | 선택 동물의 승인 문서 20건(위 해시 검증 통과분). 벡터 검색 미사용 |
+| 생성 | `preparation`(5개 분류 체크리스트)과 `days`(일차별 3개)를 문서 + 생활 조건 근거로 LLM 작성 |
+| 원문 유지 | 예방접종·검진, 응급 신호, 2주 이후(`follow_up`)는 LLM 미경유 |
+| 표기 | `preparation`·`professionalChecks` 항목은 `분류|내용` 문자열. 응답 구조 변경 없음 |
+| 검증 | 근거·생활 조건에 없는 숫자를 가진 문장 폐기, 빈 일차는 원문 대체 |
+| 시간 | 20종 실측 19~28초. Java 읽기 제한 60초 유지 |
+
+
 ## 12. 환경변수 설정
 
 Java 웹과 FastAPI는 환경변수를 각각 독립적으로 읽음. 키·접속 정보는 파일·로그·PR에 기록 금지.

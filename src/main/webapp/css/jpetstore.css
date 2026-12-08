@@ -1163,3 +1163,9 @@ td { overflow-wrap: anywhere; }
 .adopt-content .button-row { gap: var(--space-3); margin-top: var(--space-5); }
 .adopt-content form { margin-bottom: var(--space-4); }
 .adopt-content label + :where(button, input[type="submit"]) { margin-top: var(--space-5); }
+
+/* 양육 계획 체크리스트 */
+.adopt-content label.check { display: flex; gap: var(--space-2); align-items: flex-start; margin-block: var(--space-2); }
+.adopt-content label.check input { margin-top: .35rem; flex: none; }
+.adopt-content label.check input:checked + span { color: var(--text-muted); text-decoration: line-through; }
+.care-plan .care-plan-urgent { border-color: var(--brand); background: var(--brand-tint); }
