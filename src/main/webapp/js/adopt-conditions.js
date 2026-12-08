@@ -16,14 +16,15 @@
 (function () {
   'use strict';
 
-  const hasPets = document.getElementById('hasPets');
+  const hasPets = document.querySelectorAll('input[name="hasPets"]');
   const petKinds = document.getElementById('petKinds');
   function updatePets() {
-    petKinds.disabled = hasPets.value === 'false';
-    petKinds.required = hasPets.value === 'true';
+    const selected = Array.from(hasPets).find(input => input.checked);
+    petKinds.disabled = selected?.value === 'false';
+    petKinds.required = selected?.value === 'true';
     if (petKinds.disabled) petKinds.value = '';
   }
-  hasPets.addEventListener('change', updatePets);
+  hasPets.forEach(input => input.addEventListener('change', updatePets));
   updatePets();
 
   const categories = document.querySelectorAll('input[name="preferredCategoryIds"]');
