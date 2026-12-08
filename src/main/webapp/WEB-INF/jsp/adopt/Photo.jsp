@@ -146,7 +146,8 @@
             <button type="submit" class="secondary">사진과 이미지 합성 건너뛰기</button>
         </form>
     </c:if>
-    <p><c:if test="${not empty photo and compositeState ne 'SUCCEEDED'}">합성을 건너뛰어도 원본 사진은 유지됩니다. </c:if><a class="Button ${not empty photo and canCompose and compositeState ne 'SUCCEEDED' ? 'secondary' : ''}" href="<c:url value='/adopt/care-plan'/>">양육 계획 확인</a></p>
+    <c:if test="${not empty photo and compositeState ne 'SUCCEEDED'}"><p class="muted">합성을 건너뛰어도 원본 사진은 유지됩니다.</p></c:if>
+    <p><a class="Button ${not empty photo and canCompose and compositeState ne 'SUCCEEDED' ? 'secondary' : ''}" href="<c:url value='/adopt/care-plan'/>">양육 계획 확인</a></p>
     <p><a href="<c:url value='/adopt/supplies'/>">필수 준비물 및 예상 비용 바로가기</a></p>
 </main>
 
