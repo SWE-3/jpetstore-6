@@ -15,3 +15,4 @@ AI·FastAPI 연동 작업의 문제와 해결 기록. 새 문제는 이 파일�
 | 2026-12-08 | 오류 메시지에 로컬 DB 비밀번호 출력 | `sh -c` 인자로 비밀번호 전달 | 비밀번호 교체, `docker exec -e PGPASSWORD` 방식으로 변경 |
 | 2026-12-08 | 개발 DB에서 추천 이후 단계 확인 불가 | 승인된 사육 조건·근거·용품 데이터 부재 | 로컬 개발 DB에만 팀 통합 테스트 fixture와 시연용 가상 용품 적용(화면에 `Fixture only`·`[가상]` 표시). 빈 DB는 `local_jpet_db_empty`로 보관. 실제 데이터 아님, 저장소·운영 반영 금지 |
 | 2026-12-08 | 시연용 용품 SQL 실행 거부 | 선택 적용 보호 장치 | 승인된 시연 DB에서만 `SET jpetstore.allow_demo_supplies=on` 후 실행 |
+| 2026-12-08 | `master` 갱신 후 로컬 DB의 돌봄 문서 불일치 | 원천 문서·파생 SQL 변경(#62), 시드는 자동 적용되지 않음 | 기존 DB를 `local_jpet_db_old`로 보관하고 최신 SQL로 `local_jpet_db` 재생성 |
