@@ -19,8 +19,8 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 <%@ include file="../common/IncludeTop.jsp"%>
 
-<main id="Catalog" class="adopt-content" lang="ko">
-    <h1>필수 준비물 및 예상 비용</h1>
+<main id="Catalog" class="adopt-content final-adopt" lang="ko">
+    <header class="shop-heading"><h1>준비물과 예상 비용</h1><p>품목과 수량을 확인하고 필요한 준비물을 선택하세요.</p></header>
     <p>선택한 동물 · <c:out value="${animalName}"/></p>
     <p><a href="<c:url value='/adopt/care-plan'/>">양육 계획로 돌아가기</a></p>
 

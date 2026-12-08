@@ -19,15 +19,15 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 <%@ include file="../common/IncludeTop.jsp"%>
 
-<main id="Catalog" class="adopt-content" lang="ko">
-    <h1>동물 추천</h1>
+<main id="Catalog" class="adopt-content final-adopt" lang="ko">
+    <header class="shop-heading"><h1>동물 추천</h1><p>추천 이유와 주의사항을 확인한 뒤 함께하고 싶은 동물을 선택하세요.</p></header>
     <c:if test="${not empty adoptNotice}">
         <p role="status"><c:out value="${adoptNotice}"/></p>
     </c:if>
     <p><a href="<c:url value='/adopt/conditions'/>">생활 조건 수정</a></p>
     <c:choose>
         <c:when test="${empty recommendations.candidates}">
-            <h2>추천할 수 있는 동물이 없습니다</h2>
+            <div class="shop-empty"><h2>추천할 수 있는 동물이 없습니다</h2><p>생활 조건을 확인하고 다시 요청할 수 있습니다.</p></div>
             <c:if test="${not empty recommendations.reasons}">
                 <ul>
                     <c:forEach var="reason" items="${recommendations.reasons}">
@@ -40,12 +40,15 @@
             <p>검증된 DB 사육 조건을 기준으로 표시합니다.</p>
             <c:url var="selectAnimalUrl" value="/adopt/recommendations/select"/>
             <c:forEach var="candidate" items="${recommendations.candidates}">
-                <article>
+                <article class="final-result">
                     <h2><c:out value="${candidate.product.name}"/></h2>
-                    <c:if test="${not empty candidate.imagePath}">
-                        <c:url var="animalImageUrl" value="${candidate.imagePath}"/>
-                        <img src="<c:out value='${animalImageUrl}'/>" alt="<c:out value='${candidate.product.name}'/>">
-                    </c:if>
+                    <c:choose>
+                        <c:when test="~{fn:contains(',AV-BG-01,AV-CB-01,AV-CN-01,AV-CT-01,AV-SB-02,FI-BT-01,FI-FW-01,FI-FW-02,FI-SW-01,FI-SW-02,FL-DLH-02,FL-DSH-01,FL-MC-01,FL-RB-01,FL-RD-01,K9-BD-01,K9-CW-01,K9-DL-01,K9-PO-02,K9-RT-01,K9-RT-02,RP-BD-01,RP-CG-01,RP-LG-01,RP-LI-02,RP-SN-01,', fn:concat(fn:concat(',', candidate.product.productId), ','))}">
+                            <c:url var="pictureUrl" value="/images/breeds/~{candidate.product.productId}.jpg" />
+                        </c:when>
+                        <c:otherwise><c:url var="pictureUrl" value="/images/paw-jpetaidopt.svg" /></c:otherwise>
+                    </c:choose>
+                    <img class="final-pet-image" src="<c:out value='${pictureUrl}'/>" alt="" loading="lazy" />
                     <h3>충족한 생활 조건</h3>
                     <ul>
                         <c:forEach var="condition" items="${candidate.matchedConditions}">
