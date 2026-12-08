@@ -39,7 +39,8 @@ SYSTEM_PROMPT = (
     "나머지는 그 점검을 하는 구체적인 방법이나 살펴볼 점입니다. dailyRoutine의 매일 하는 일은 날짜에 반복해 쓰지 않습니다. "
     "[생활 조건] 반드시 반영합니다. hasPets가 true면 기존 반려동물과 처음에는 공간을 나누고 보호자가 지켜보며 천천히 "
     "만나게 하라는 항목을 home과 family에 각각 1개 이상, 1~3일차 중 하루 이상에 씁니다. "
-    "canWalk가 false면 산책 대신 실내 활동을 씁니다. careMinutes가 있으면 family에 하루 돌봄 시간을 나누는 항목을 1개 씁니다. "
+    "canWalk가 false면 산책 대신 실내 활동을 씁니다. hasAllergy, hasYoungChild, needsQuiet가 true면 각각 "
+    "털 청소와 환기, 아이의 손 씻기와 접촉 지도, 소음 줄이기 항목을 home이나 family에 1개씩 씁니다. careMinutes가 있으면 family에 하루 돌봄 시간을 나누는 항목을 1개 씁니다. "
     "[금지] 상품 번호, 'sources', 'JSON', 'careMinutes' 같은 내부 용어를 쓰지 않습니다."
 )
 _TEXTS = {"type": "array", "items": {"type": "string"}}
@@ -98,7 +99,8 @@ def build_plan(settings: Settings, req: CarePlanRequest) -> Plan:
         day_checks[number] = _sentences(tail if mark else action, req.product_id)
         common = common or head.replace(routine_mark, "").strip()
     conditions = {"careMinutes": req.care_minutes, "widthCm": req.width_cm, "depthCm": req.depth_cm,
-                  "canWalk": req.can_walk, "hasPets": req.has_pets}
+                  "canWalk": req.can_walk, "hasPets": req.has_pets, "hasAllergy": req.has_allergy,
+                  "hasYoungChild": req.has_young_child, "needsQuiet": req.needs_quiet}
     payload = json.dumps({"livingConditions": conditions, "sources": {
         **topics, "dailyRoutine": common, "dayChecks": day_checks}}, ensure_ascii=False)
     try:

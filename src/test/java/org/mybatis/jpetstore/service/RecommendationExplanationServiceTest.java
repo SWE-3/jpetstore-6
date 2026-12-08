@@ -45,6 +45,8 @@ class RecommendationExplanationServiceTest {
 
   RecommendationExplanationServiceTest() {
     conditions.setCareMinutes(45);
+    conditions.setWidth(java.math.BigDecimal.TEN);
+    conditions.setDepth(java.math.BigDecimal.TEN);
     conditions.setWidth(new BigDecimal("1.5"));
     conditions.setUnit("m");
     conditions.setAdditionalConditions("private free text");
@@ -132,7 +134,8 @@ class RecommendationExplanationServiceTest {
   private static Candidate candidate(String id, String sourceId) {
     Product product = new Product();
     product.setProductId(id);
-    Profile profile = new Profile(id, true, 30, false, false, null, null, "summary", "note", sourceId, "v1");
+    Profile profile = new Profile(id, true, 30, false, false, java.math.BigDecimal.ONE, java.math.BigDecimal.ONE,
+        "summary", "note", sourceId, "v1");
     return new Candidate(product, profile, Collections.emptyList(), false);
   }
 

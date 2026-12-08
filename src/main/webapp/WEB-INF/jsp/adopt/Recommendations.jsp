@@ -50,7 +50,7 @@
                             <span class="info-tip-body" role="tooltip" id="evidence-${candidate.product.productId}"><c:out value="${candidate.evidence}"/></span>
                         </span>
                     </h3>
-                    <ul>
+                    <ul class="condition-chips">
                         <c:forEach var="condition" items="${candidate.matchedConditions}">
                             <li><c:out value="${condition}"/></li>
                         </c:forEach>

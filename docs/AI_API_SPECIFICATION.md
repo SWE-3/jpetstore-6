@@ -191,6 +191,8 @@ Java는 다섯 식별자 일치 확인 후 이미지를 디코딩해 형식(JPEG
 
 `approvedSourceVersions`는 Java가 허용한 **근거 ID → 버전** 맵이다. RAG 검색은 이 목록과 `productId`로 **범위를 제한**한다(`dataset_id = jpetstore-first14-care-v1`, `product_ids`에 `productId` 포함 문서). 사용자별 날짜·시간대·보유 용품·병원 확인 일정(`rag-data/care_plan_input.schema.json`)은 현재 Java DTO에 없어 이 버전에는 포함하지 않는다(§8).
 
+- 선택 필드(2026-12-09): `hasAllergy`, `hasYoungChild`, `needsQuiet` (boolean). `llm` 생성에서만 사용
+
 ### 5.2 응답 `200`
 
 ```json

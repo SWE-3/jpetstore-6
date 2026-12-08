@@ -69,7 +69,8 @@ class AdoptionPhotoControllerTest {
     animal.setName("Fixture animal");
     products = mock(ProductMapper.class);
     when(products.getAdoptionProducts()).thenReturn(Collections.singletonList(animal));
-    Profile profile = new Profile(true, 0, false, false, null, null, "Fixture source", "Fixture caution");
+    Profile profile = new Profile(true, 0, false, false, java.math.BigDecimal.ONE, java.math.BigDecimal.ONE,
+        "Fixture source", "Fixture caution");
     RecommendationService recommendations = new RecommendationService(products,
         Optional.of(() -> Collections.singletonMap(animal.getProductId(), profile)));
     AdoptionPhotoValidator validator = new AdoptionPhotoValidator("jpeg,png", 1024, 64, 16);
@@ -80,6 +81,8 @@ class AdoptionPhotoControllerTest {
         .build();
     LivingConditions conditions = new LivingConditions();
     conditions.setCareMinutes(30);
+    conditions.setWidth(java.math.BigDecimal.TEN);
+    conditions.setDepth(java.math.BigDecimal.TEN);
     setFlow(new AdoptionFlow(conditions).withSelectedAnimal(animal.getProductId()));
     session.setAttribute(LivingConditionsController.CSRF_ATTRIBUTE, TOKEN);
     png = image("png", 4);

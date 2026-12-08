@@ -355,6 +355,9 @@ class AdoptionFlowPostgresqlIT {
     input.setCareHours(BigDecimal.ONE);
     input.setCanWalk(false);
     input.setHasPets(false);
+    input.setHasAllergy(false);
+    input.setHasYoungChild(false);
+    input.setNeedsQuiet(false);
     MockHttpServletRequest request = request(session, token);
     if (png != null) {
       request.setContentType("multipart/form-data");

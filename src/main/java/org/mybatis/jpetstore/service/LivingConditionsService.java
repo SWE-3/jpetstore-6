@@ -75,6 +75,9 @@ public class LivingConditionsService {
     }
     requireChoice(errors, "hasPets", input.getHasPets());
     requireChoice(errors, "canWalk", input.getCanWalk());
+    requireChoice(errors, "hasAllergy", input.getHasAllergy());
+    requireChoice(errors, "hasYoungChild", input.getHasYoungChild());
+    requireChoice(errors, "needsQuiet", input.getNeedsQuiet());
 
     Integer minutes = input.getCareMinutes();
     BigDecimal hours = input.getCareHours();

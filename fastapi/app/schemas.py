@@ -107,6 +107,9 @@ class CarePlanRequest(_Request):
     depth_cm: Optional[float] = None
     can_walk: Optional[bool] = None
     has_pets: Optional[bool] = None
+    has_allergy: Optional[bool] = None
+    has_young_child: Optional[bool] = None
+    needs_quiet: Optional[bool] = None
     approved_source_versions: Dict[str, str]
 
 

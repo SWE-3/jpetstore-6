@@ -235,7 +235,8 @@ class LivingConditionsControllerTest {
 
   private MockHttpServletRequestBuilder submission(String space, String minutes, String walk, String pets) {
     return post(CONDITIONS).session(session).param("csrfToken", token).param("space", space)
-        .param("careMinutes", minutes).param("canWalk", walk).param("hasPets", pets);
+        .param("careMinutes", minutes).param("canWalk", walk).param("hasPets", pets).param("hasAllergy", "false")
+        .param("hasYoungChild", "false").param("needsQuiet", "false");
   }
 
   @Test
@@ -273,9 +274,11 @@ class LivingConditionsControllerTest {
     assertThat(reject(hours("25")).hasFieldErrors("careHours")).isTrue();
     assertThat(flow()).isSameAs(previous);
 
-    MvcResult saved = mvc.perform(multipart(CONDITIONS).session(session).param("csrfToken", token)
-        .param("space", "room").param("careHours", "0.5").param("canWalk", "false").param("hasPets", "false")
-        .param("preferredCategoryIds", "CATS")).andReturn();
+    MvcResult saved = mvc
+        .perform(multipart(CONDITIONS).session(session).param("csrfToken", token).param("space", "room")
+            .param("careHours", "0.5").param("canWalk", "false").param("hasPets", "false").param("hasAllergy", "false")
+            .param("hasYoungChild", "false").param("needsQuiet", "false").param("preferredCategoryIds", "CATS"))
+        .andReturn();
     assertThat(saved.getResponse().getRedirectedUrl()).isEqualTo(RECOMMENDATIONS);
     assertThat(flow().getConditions().getExcludedAnimalIds()).isEmpty();
     assertThat(flow().getConditions().getPreferredCategoryIds()).containsExactly("CATS");
@@ -346,12 +349,14 @@ class LivingConditionsControllerTest {
 
   private MockHttpServletRequestBuilder hours(String hours) {
     return post(CONDITIONS).session(session).param("csrfToken", token).param("space", "room").param("careHours", hours)
-        .param("canWalk", "false").param("hasPets", "false");
+        .param("canWalk", "false").param("hasPets", "false").param("hasAllergy", "false")
+        .param("hasYoungChild", "false").param("needsQuiet", "false");
   }
 
   private MockHttpServletRequestBuilder photoSubmission(MockPart photo) {
     return multipart(CONDITIONS).part(photo).session(session).param("csrfToken", token).param("space", "room")
-        .param("careHours", "1").param("canWalk", "false").param("hasPets", "false");
+        .param("careHours", "1").param("canWalk", "false").param("hasPets", "false").param("hasAllergy", "false")
+        .param("hasYoungChild", "false").param("needsQuiet", "false");
   }
 
   private MockPart photo() throws Exception {

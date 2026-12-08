@@ -80,7 +80,8 @@ public class LivingConditionsController {
   @InitBinder("livingConditions")
   void initBinder(WebDataBinder binder) {
     binder.setAllowedFields("space", "width", "depth", "unit", "careMinutes", "careHours", "canWalk", "hasPets",
-        "petKinds", "preferredCategoryIds", "preferredAnimalIds", "excludedAnimalIds", "additionalConditions");
+        "hasAllergy", "hasYoungChild", "needsQuiet", "petKinds", "preferredCategoryIds", "preferredAnimalIds",
+        "excludedAnimalIds", "additionalConditions");
     binder.setAutoGrowNestedPaths(false);
   }
 

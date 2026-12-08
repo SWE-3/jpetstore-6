@@ -46,6 +46,14 @@ public class RecommendationService {
           "FI-SW-01", "FI-SW-02", "FL-DLH-02", "FL-DSH-01", "FL-MC-01", "FL-RB-01", "FL-RD-01", "K9-BD-01", "K9-CW-01",
           "K9-DL-01", "K9-PO-02", "K9-RT-01", "K9-RT-02", "RP-BD-01", "RP-CG-01", "RP-LG-01", "RP-LI-02", "RP-SN-01")));
 
+  /** 추천 표시에 필요한 최소 충족 조건 수 */
+  private static final int MIN_MATCHED_CONDITIONS = 2;
+
+  /* 생활 확인 항목별 제외 분류: 털·깃털 알레르기, 5세 미만 아이(파충류의 살모넬라 위험), 소음 */
+  private static final List<String> ALLERGY_CATEGORIES = Arrays.asList("DOGS", "CATS", "BIRDS");
+  private static final List<String> CHILD_CATEGORIES = Collections.singletonList("REPTILES");
+  private static final List<String> NOISY_CATEGORIES = Arrays.asList("DOGS", "BIRDS");
+
   private final ProductMapper products;
   private final Optional<VerifiedCareProfiles> careProfiles;
 
@@ -70,8 +78,12 @@ public class RecommendationService {
         reasons.add("현재 추천 대상으로 등록되지 않은 동물이 있습니다.");
       } else {
         List<String> matched = new ArrayList<>();
-        if (meetsConditions(conditions, profile, matched, reasons)) {
+        boolean suitable = meetsConditions(conditions, profile, matched, reasons)
+            & meetsHousehold(conditions, product.getCategoryId(), matched, reasons);
+        if (suitable && matched.size() >= MIN_MATCHED_CONDITIONS) {
           candidates.add(new Candidate(product, profile, matched, conditions.getPreferredAnimalIds().contains(id)));
+        } else if (suitable) {
+          reasons.add("확인할 수 있는 필수 조건이 " + MIN_MATCHED_CONDITIONS + "개 미만인 동물은 추천에서 제외했습니다.");
         }
       }
     }
@@ -109,6 +121,24 @@ public class RecommendationService {
       recordCheck(space, "사육 공간 치수", matched, reasons);
     }
     return time && walk && pets && space;
+  }
+
+  private static boolean meetsHousehold(LivingConditions input, String category, List<String> matched,
+      Set<String> reasons) {
+    return household(input.getHasAllergy(), ALLERGY_CATEGORIES, category, "털·깃털 알레르기", "알레르기 제약 없음", matched, reasons)
+        & household(input.getHasYoungChild(), CHILD_CATEGORIES, category, "5세 미만 아이", "어린아이 제약 없음", matched, reasons)
+        & household(input.getNeedsQuiet(), NOISY_CATEGORIES, category, "조용한 환경", "소음 제약 없음", matched, reasons);
+  }
+
+  /** "없음" 답도 확인을 통과한 근거로 기록, 미응답은 근거에서 제외 */
+  private static boolean household(Boolean answer, List<String> excluded, String category, String label,
+      String noneLabel, List<String> matched, Set<String> reasons) {
+    if (answer == null) {
+      return true;
+    }
+    boolean passed = !answer || !excluded.contains(category);
+    recordCheck(passed, answer ? label : noneLabel, matched, reasons);
+    return passed;
   }
 
   private static boolean meetsDimension(BigDecimal actual, BigDecimal minimum) {

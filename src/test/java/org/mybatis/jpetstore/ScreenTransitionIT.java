@@ -96,6 +96,9 @@ class ScreenTransitionIT {
     $(By.id("careHours")).setValue("many");
     $("label:has(#canWalk-true)").click();
     $("label:has(#hasPets-false)").click();
+    $("label:has(#hasAllergy-false)").click();
+    $("label:has(#hasYoungChild-false)").click();
+    $("label:has(#needsQuiet-false)").click();
     $(By.id("additionalConditions")).setValue("<b>낮에 재택근무</b>");
     $("input[name='preferredCategoryIds'][value='FISH']").setSelected(true);
     $(By.cssSelector(".adopt-content input[type='submit']")).click();
@@ -126,6 +129,9 @@ class ScreenTransitionIT {
     $(By.id("careHours")).setValue("1");
     $("label:has(#canWalk-false)").click();
     $("label:has(#hasPets-false)").click();
+    $("label:has(#hasAllergy-false)").click();
+    $("label:has(#hasYoungChild-false)").click();
+    $("label:has(#needsQuiet-false)").click();
     $("input[name='preferredCategoryIds'][value='FISH']").setSelected(true);
     Path image = temp.resolve("test-room.png");
     ImageIO.write(new BufferedImage(8, 8, BufferedImage.TYPE_INT_RGB), "png", image.toFile());

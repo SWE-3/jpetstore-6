@@ -40,6 +40,9 @@ public interface CarePlanClient {
     public final BigDecimal depthCm;
     public final Boolean canWalk;
     public final Boolean hasPets;
+    public final Boolean hasAllergy;
+    public final Boolean hasYoungChild;
+    public final Boolean needsQuiet;
     public final Map<String, String> approvedSourceVersions;
 
     Request(UUID requestId, UUID flowRevision, String productId, LivingConditions conditions,
@@ -52,6 +55,9 @@ public interface CarePlanClient {
       this.depthCm = conditions.getDepthCm();
       this.canWalk = conditions.getCanWalk();
       this.hasPets = conditions.getHasPets();
+      this.hasAllergy = conditions.getHasAllergy();
+      this.hasYoungChild = conditions.getHasYoungChild();
+      this.needsQuiet = conditions.getNeedsQuiet();
       this.approvedSourceVersions = Collections.unmodifiableMap(new LinkedHashMap<>(approvedSourceVersions));
     }
   }

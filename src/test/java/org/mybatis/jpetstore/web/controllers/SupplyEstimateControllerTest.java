@@ -75,11 +75,14 @@ class SupplyEstimateControllerTest {
     product.setName("Fixture animal");
     ProductMapper products = mock(ProductMapper.class);
     when(products.getAdoptionProducts()).thenReturn(List.of(product));
-    Profile profile = new Profile(true, 0, false, false, null, null, "Fixture source", "Fixture caution");
+    Profile profile = new Profile(true, 0, false, false, java.math.BigDecimal.ONE, java.math.BigDecimal.ONE,
+        "Fixture source", "Fixture caution");
     RecommendationService recommendations = new RecommendationService(products,
         Optional.of(() -> Map.of(ANIMAL, profile)));
     LivingConditions conditions = new LivingConditions();
     conditions.setCareMinutes(30);
+    conditions.setWidth(java.math.BigDecimal.TEN);
+    conditions.setDepth(java.math.BigDecimal.TEN);
     flow = new AdoptionFlow(conditions).withSelectedAnimal(ANIMAL).skipPhoto();
     catalog("item", "10.00", "fixture-sale", 2);
     when(supplies.findForAnimal(any(), any()))
