@@ -84,17 +84,22 @@ psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-r
 
 실제 검토 데이터 없이 추천 → 합성 → 14일 계획 → 장바구니를 확인하기 위한 절차. 가상 용품과 시연용 승인이 들어가므로 **빈 시연 전용 DB에서만** 적용, 운영·공용 DB 적용 금지.
 
+빈 DB를 만든 뒤 파일 하나 실행. PowerShell·bash 공통, 기존 테이블이 있으면 변경 없이 중단.
+
 ```bash
-D=src/main/resources/database
-for f in jpetstore-postgresql-schema.sql jpetstore-postgresql-dataload.sql \
-         jpetstore-postgresql-adopt-care-profile.sql jpetstore-postgresql-adopt-data.sql \
-         jpetstore_first14_rag_seed.sql jpetstore-postgresql-adopt-data-drafts.sql \
-         jpetstore-postgresql-result-history.sql; do
-  psql -X -v ON_ERROR_STOP=1 -f $D/$f
-done
-PGOPTIONS="-c jpetstore.allow_demo_approval=on" psql -X -v ON_ERROR_STOP=1 -f $D/jpetstore-postgresql-demo-approval.sql
-PGOPTIONS="-c jpetstore.allow_demo_supplies=on" psql -X -v ON_ERROR_STOP=1 -f $D/jpetstore-postgresql-demo-supplies.sql
+createdb -h 호스트 -p 포트 -U 사용자 jpet_demo
+psql -X -h 호스트 -p 포트 -U 사용자 -d jpet_demo -f src/main/resources/database/jpetstore-postgresql-demo-all.sql
 ```
+
+PC에 `psql`이 없고 PostgreSQL이 Docker 컨테이너인 경우:
+
+```bash
+docker cp src/main/resources/database 컨테이너:/tmp/jpet-sql
+docker exec 컨테이너 createdb -U 사용자 jpet_demo
+docker exec 컨테이너 psql -X -U 사용자 -d jpet_demo -f /tmp/jpet-sql/jpetstore-postgresql-demo-all.sql
+```
+
+이후 `.env`의 `JPETSTORE_DB_URL`을 `jpet_demo`로 변경.
 
 - 열리는 동물 20종. 종 확인 필요 4종(`AV-CB-01`, `AV-SB-02`, `FI-SW-01`, `RP-LI-02`)과 제외 2종(`FI-SW-02`, `RP-SN-01`)은 미승인
 - 사육 조건은 제한 없음, 화면에 `[시연용]` 표시. 생활 조건에 따른 추천 걸러내기 확인 불가
