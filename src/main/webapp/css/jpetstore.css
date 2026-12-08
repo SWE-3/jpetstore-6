@@ -1156,3 +1156,10 @@ td { overflow-wrap: anywhere; }
 .adopt-content a.Button.secondary:hover { background: var(--brand-tint); }
 .upload-area summary { cursor: pointer; font-size: 1.2rem; font-weight: 600; margin-block: var(--space-4); }
 .final-result h3 .info-tip { margin-left: var(--space-1); font-weight: 400; }
+
+/* 버튼과 버튼, 버튼과 글자 사이 간격. 묶음 영역은 gap으로 처리 */
+.adopt-content :where(button, input[type="submit"], a.Button) { margin: var(--space-4) var(--space-3) var(--space-2) 0; }
+.adopt-content :where(.button-row, .total-bar) > * { margin: 0; }
+.adopt-content .button-row { gap: var(--space-3); margin-top: var(--space-5); }
+.adopt-content form { margin-bottom: var(--space-4); }
+.adopt-content label + :where(button, input[type="submit"]) { margin-top: var(--space-5); }
