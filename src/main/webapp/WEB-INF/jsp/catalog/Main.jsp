@@ -54,7 +54,7 @@
             </a>
             <a href="<c:url value='/catalog/viewCategory'><c:param name='categoryId' value='BIRDS' /></c:url>">
                 <img src="<c:url value='/images/home/birds.jpg' />" width="480" height="480" loading="lazy" alt="" />
-                <span>조류 <span aria-hidden="true">→</span></span>
+                <span>앵무새 <span aria-hidden="true">→</span></span>
             </a>
         </div>
     </section>
