@@ -55,6 +55,7 @@ Java 웹 설정: `JPETSTORE_AI_BASE_URL=http://localhost:8000`, 연결·읽기 �
 | 모드 | 동작 |
 | --- | --- |
 | `disabled` (기본) | 모든 AI 엔드포인트 `503 UPSTREAM_UNAVAILABLE` 반환, Java의 DB 결과 유지 |
+| `llm` | `rag` + 추천 설명(FR-02)을 OpenAI로 생성(아래 참고). 합성은 `503` |
 | `rag` | 양육 계획(FR-05)만 제공. 승인 문서 조립 방식(아래 참고), 설명·합성은 `503` |
 | `stub` | 통합 테스트용 임시 응답. 모든 문구 `[임시 응답]` 접두어, Java 전달 근거만 반환. 실제 추천·계획으로 표시 금지 |
 
@@ -79,9 +80,41 @@ flowchart LR
 - `follow_up`은 응답 구조에 대응 필드가 없어 제외
 - 근거 자료는 시연용(`is_demo`, `verified_for_production=false`), 운영 승인 데이터 아님
 
+## 추천 설명 `llm` 모드
+
+Java가 확정한 후보의 근거만으로 설명을 작성, 후보 추가·제외·순위 변경 불가.
+
+```mermaid
+flowchart LR
+    Q["요청<br/>생활 조건 · candidates[]"] --> P["프롬프트 구성<br/>생활 조건 · productId · 충족 조건 · 근거 요약<br/>식별자 · 사용자 정보 제외"]
+    P --> O["OpenAI<br/>구조화 JSON 출력"]
+    O -->|"타임아웃 · 한도 초과 · 오류"| E["504 · 429 · 502"]
+    O --> V{"서버 검증"}
+    V -->|"후보 외 productId · 중복 · 빈 reason · 글자 수 초과"| D["항목 제외"]
+    V -->|"통과"| M["Explanation 조립<br/>sourceVersions = 요청의 sourceId · 버전<br/>순서 = 요청 후보 순서"]
+    D --> Z{"남은 항목"}
+    Z -->|"0개"| E2["502 UPSTREAM_ERROR"]
+    Z -->|"1개 이상"| M
+```
+
+- 근거·수치·가격·의료 판단 생성 금지를 프롬프트로 지시, 근거 ID·버전은 모델이 아니라 서버가 채움
+- 후보 일부 누락 허용(Java가 DB 설명 유지)
+- 외부 서비스(OpenAI)로 전송되는 정보: 생활 조건 수치와 후보 근거 요약. 계정·이름·자유 입력·사진은 미전송
+- 자동 재시도 없음(`max_retries=0`), 요청 내용·키·공급자 오류 본문 로그 금지
+
+## 환경변수 로딩
+
+FastAPI는 `fastapi/.env`, 다음으로 저장소 루트 `.env`에서 `OPENAI_*`·`AI_*` 항목만 읽음. 실제 환경변수가 우선, 파일 간에는 앞 파일 우선. 루트 `.env`의 DB 접속 정보는 읽지 않음. `AI_ENV_FILE`로 단일 파일 지정 가능.
+
+| 변수 | 의미 |
+| --- | --- |
+| `OPENAI_API_KEY` | OpenAI 키, 파일·로그·PR 기록 금지 |
+| `OPENAI_MODEL` | 설명 생성 모델명 |
+| `AI_LLM_TIMEOUT_SECONDS` | 호출 제한 시간, 미설정 시 SDK 기본값 |
+
 ## 선택 제한값
 
-`AI_MAX_CANDIDATES`, `AI_MAX_TEXT_CHARS`, `AI_MAX_IMAGE_BYTES`. 미설정 시 제한 없음, 실측 후 확정. `AI_RAG_DATA_PATH`는 `rag` 모드 근거 파일 경로.
+`AI_MAX_CANDIDATES`, `AI_MAX_TEXT_CHARS`, `AI_MAX_IMAGE_BYTES`. 미설정 시 제한 없음, 실측 후 확정. `AI_RAG_DATA_PATH`는 `rag`·`llm` 모드 근거 파일 경로.
 
 ## 테스트
 
@@ -93,7 +126,7 @@ cd fastapi && python -m pytest -q
 
 ## 미구현
 
-- 추천 설명(FR-02)용 텍스트 모델, 벡터 검색 RAG
+- 벡터 검색 RAG
 - 이미지 합성 모델, 종별 합성 지시
 - 인증 헤더
 - Dockerfile·compose 서비스

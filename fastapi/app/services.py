@@ -2,14 +2,14 @@
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy at https://www.apache.org/licenses/LICENSE-2.0
-"""AI backends: `disabled`, `stub`, and `rag` (care plan only, assembled from approved documents; no model).
+"""AI backends: `disabled`, `stub`, `rag` (care plan from approved documents) and `llm` (rag + OpenAI explanations).
 
 The stub never invents facts. It only echoes what the Java server sent, and every text is
 prefixed with STUB_PREFIX so it cannot be mistaken for a real recommendation or care plan.
 It does not fabricate composite images: the composite endpoint reports the service as unavailable
 so the Java side records a failed attempt and the flow continues without a photo.
 """
-from . import care_plan_rag
+from . import care_plan_rag, llm_explain
 from .config import Settings
 from .errors import ApiError
 from .schemas import (CarePlanRequest, CarePlanResponse, CompositeRequest, CompositeResponse, Day, Explanation,
@@ -19,6 +19,8 @@ STUB_PREFIX = "[임시 응답]"
 
 
 def explain(settings: Settings, req: ExplainRequest) -> ExplainResponse:
+    if settings.mode == "llm":
+        return llm_explain.explain(settings, req)
     if settings.mode != "stub":
         raise ApiError("UPSTREAM_UNAVAILABLE", req.request_id)
     items = [
@@ -39,7 +41,7 @@ def composite(settings: Settings, req: CompositeRequest) -> CompositeResponse:
 
 
 def care_plan(settings: Settings, req: CarePlanRequest) -> CarePlanResponse:
-    if settings.mode == "rag":
+    if settings.mode in ("rag", "llm"):
         plan = care_plan_rag.build_plan(settings.rag_data_path, req)
         return CarePlanResponse(request_id=req.request_id, flow_revision=req.flow_revision,
                                 product_id=req.product_id, plan=plan)
