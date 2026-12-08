@@ -28,7 +28,7 @@
         <p role="status"><c:out value="${adoptNotice}"/></p>
     </c:if>
     <c:url var="conditionsAction" value="/adopt/conditions"/>
-    <form:form method="post" action="${conditionsAction}" modelAttribute="livingConditions" acceptCharset="UTF-8" enctype="multipart/form-data">
+    <form:form method="post" action="${conditionsAction}" cssClass="living-conditions-form" modelAttribute="livingConditions" acceptCharset="UTF-8" enctype="multipart/form-data">
         <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>"/>
         <spring:hasBindErrors name="livingConditions">
             <p role="alert">아래에 표시된 입력 오류를 확인해 주세요.</p>

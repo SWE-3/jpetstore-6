@@ -15,6 +15,7 @@
        limitations under the License.
 
 --%>
+<%@ page pageEncoding="UTF-8" %>
 <%@ include file="../common/IncludeTop.jsp"%>
 
 <section id="Catalog" class="shop-page final-page" lang="ko"><header class="shop-heading"><h1>장바구니 상품 확인</h1></header><p><a href="../cart">장바구니로 돌아가기</a></p>                <div class="shop-table-scroll" tabindex="0" role="region" aria-label="주문 정보"><table class="shop-table">

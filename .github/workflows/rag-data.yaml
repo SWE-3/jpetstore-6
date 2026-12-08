@@ -8,6 +8,17 @@ on:
       - 'scripts/validate_rag_data.py'
       - 'scripts/prepare_adoption_data.py'
       - 'scripts/prepare_demo_supply_catalog.py'
+      - 'scripts/validate_supply_photos.py'
+      - 'scripts/validate_animal_photos.py'
+      - 'docs/animal-photo-sources.json'
+      - 'src/main/webapp/images/animals/**'
+      - 'src/main/webapp/images/animal-photo-credits.html'
+      - 'src/main/java/org/mybatis/jpetstore/service/RecommendationService.java'
+      - 'src/main/webapp/WEB-INF/jsp/catalog/IncludeBreed*.jspf'
+      - 'docs/supply-photo-sources.json'
+      - 'src/main/webapp/images/supply-*'
+      - 'src/main/webapp/WEB-INF/jsp/catalog/Supplies.jsp'
+      - 'src/main/java/org/mybatis/jpetstore/service/SupplyCatalogService.java'
       - 'src/main/resources/database/*demo-supplies.sql'
       - 'src/test/java/org/mybatis/jpetstore/mapper/DemoSupplyCatalogPostgresqlIT.java'
       - 'src/main/java/org/mybatis/jpetstore/service/LivingConditionsService.java'
@@ -26,6 +37,17 @@ on:
       - 'scripts/validate_rag_data.py'
       - 'scripts/prepare_adoption_data.py'
       - 'scripts/prepare_demo_supply_catalog.py'
+      - 'scripts/validate_supply_photos.py'
+      - 'scripts/validate_animal_photos.py'
+      - 'docs/animal-photo-sources.json'
+      - 'src/main/webapp/images/animals/**'
+      - 'src/main/webapp/images/animal-photo-credits.html'
+      - 'src/main/java/org/mybatis/jpetstore/service/RecommendationService.java'
+      - 'src/main/webapp/WEB-INF/jsp/catalog/IncludeBreed*.jspf'
+      - 'docs/supply-photo-sources.json'
+      - 'src/main/webapp/images/supply-*'
+      - 'src/main/webapp/WEB-INF/jsp/catalog/Supplies.jsp'
+      - 'src/main/java/org/mybatis/jpetstore/service/SupplyCatalogService.java'
       - 'src/main/resources/database/*demo-supplies.sql'
       - 'src/test/java/org/mybatis/jpetstore/mapper/DemoSupplyCatalogPostgresqlIT.java'
       - 'src/main/java/org/mybatis/jpetstore/service/LivingConditionsService.java'
@@ -53,6 +75,10 @@ jobs:
         run: python3 scripts/prepare_adoption_data.py --check
       - name: Validate opt-in fictitious supply SQL
         run: python3 scripts/prepare_demo_supply_catalog.py --check
+      - name: Validate bundled reference photos and attribution
+        run: |
+          python3 scripts/validate_supply_photos.py
+          python3 scripts/validate_animal_photos.py
 
   approved-data-postgresql:
     runs-on: ubuntu-latest

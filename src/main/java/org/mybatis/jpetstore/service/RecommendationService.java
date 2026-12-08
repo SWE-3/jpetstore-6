@@ -17,6 +17,7 @@ package org.mybatis.jpetstore.service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
@@ -39,6 +40,11 @@ public class RecommendationService {
 
   private static final Pattern IMAGE = Pattern
       .compile("^<image src=\"/jpetstore(/images/[a-zA-Z0-9_-]+[.](?:gif|png|jpg|jpeg))\">");
+
+  private static final Set<String> REFERENCE_PHOTOS = Collections.unmodifiableSet(new LinkedHashSet<>(
+      Arrays.asList("AV-BG-01", "AV-CB-01", "AV-CN-01", "AV-CT-01", "AV-SB-02", "FI-BT-01", "FI-FW-01", "FI-FW-02",
+          "FI-SW-01", "FI-SW-02", "FL-DLH-02", "FL-DSH-01", "FL-MC-01", "FL-RB-01", "FL-RD-01", "K9-BD-01", "K9-CW-01",
+          "K9-DL-01", "K9-PO-02", "K9-RT-01", "K9-RT-02", "RP-BD-01", "RP-CG-01", "RP-LG-01", "RP-LI-02", "RP-SN-01")));
 
   private final ProductMapper products;
   private final Optional<VerifiedCareProfiles> careProfiles;
@@ -157,6 +163,9 @@ public class RecommendationService {
     }
 
     public String getImagePath() {
+      if (REFERENCE_PHOTOS.contains(product.getProductId())) {
+        return "/images/animals/" + product.getProductId() + ".jpg";
+      }
       String description = product.getDescription();
       Matcher matcher = IMAGE.matcher(description == null ? "" : description);
       return matcher.find() ? matcher.group(1) : null;

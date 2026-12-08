@@ -15,6 +15,7 @@
        limitations under the License.
 
 --%>
+<%@ page pageEncoding="UTF-8" %>
 <%@ include file="../common/IncludeTop.jsp"%>
 
 <section class="shop-page final-page shop-empty" lang="ko"><h1>요청을 완료할 수 없습니다</h1><p>이전 페이지로 돌아가 다시 시도해 주세요.</p><a class="Button" href="${pageContext.request.contextPath}/catalog">메인으로 돌아가기</a></section>

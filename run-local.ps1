@@ -15,7 +15,7 @@ function Read-DatabaseSettings {
     $names = 'JPETSTORE_DB_URL', 'JPETSTORE_DB_USER', 'JPETSTORE_DB_PASSWORD'
     $settings = @{}
     foreach ($line in Get-Content -LiteralPath $Path -Encoding UTF8) {
-        if ($line -notmatch '^\s*(JPETSTORE_DB_URL|JPETSTORE_DB_USER|JPETSTORE_DB_PASSWORD)\s*=(.*)$') {
+        if ($line -notmatch '^\s*(JPETSTORE_DB_URL|JPETSTORE_DB_USER|JPETSTORE_DB_PASSWORD|JPETSTORE_AI_BASE_URL|JPETSTORE_AI_CONNECT_TIMEOUT_MS|JPETSTORE_AI_READ_TIMEOUT_MS|JPETSTORE_AI_MAX_RESPONSE_BYTES)\s*=(.*)$') {
             continue
         }
 

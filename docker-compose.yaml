@@ -23,6 +23,12 @@ services:
       JPETSTORE_DB_URL: ${JPETSTORE_DB_URL:?Set JPETSTORE_DB_URL in .env or the shell}
       JPETSTORE_DB_USER: ${JPETSTORE_DB_USER:?Set JPETSTORE_DB_USER in .env or the shell}
       JPETSTORE_DB_PASSWORD: ${JPETSTORE_DB_PASSWORD:?Set JPETSTORE_DB_PASSWORD in .env or the shell}
+      # FastAPI AI service (optional). Unset keeps the web app on database results only.
+      # From a container, the host's FastAPI is reachable at http://host.docker.internal:8000.
+      JPETSTORE_AI_BASE_URL: ${JPETSTORE_AI_BASE_URL:-}
+      JPETSTORE_AI_CONNECT_TIMEOUT_MS: ${JPETSTORE_AI_CONNECT_TIMEOUT_MS:-}
+      JPETSTORE_AI_READ_TIMEOUT_MS: ${JPETSTORE_AI_READ_TIMEOUT_MS:-}
+      JPETSTORE_AI_MAX_RESPONSE_BYTES: ${JPETSTORE_AI_MAX_RESPONSE_BYTES:-}
     ports:
       - 8080:8080
     restart: always

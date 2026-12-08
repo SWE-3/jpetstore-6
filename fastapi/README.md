@@ -44,7 +44,7 @@ python -m venv .venv
 # macOS/Linux: source .venv/bin/activate     Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env   # Windows: copy .env.example .env, .env 커밋 금지
-# .env 자동 로딩 없음, 값은 셸 환경변수로 지정
+# .env의 OPENAI_*·AI_* 항목은 서버 시작 시 자동 로딩, 같은 이름의 셸 환경변수가 우선
 AI_SERVICE_MODE=stub uvicorn app.main:app --port 8000   # PowerShell: $env:AI_SERVICE_MODE='stub'; uvicorn app.main:app --port 8000
 ```
 

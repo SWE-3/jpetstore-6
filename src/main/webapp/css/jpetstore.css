@@ -878,3 +878,10 @@ td { overflow-wrap: anywhere; }
   .final-page .shop-table :is(th, td) { padding: var(--space-2); }
   .order-progress li { padding-inline: var(--space-1); font-size: .875rem; }
 }
+
+@media (min-width: 850px) {
+  .living-conditions-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .living-conditions-form > :not(fieldset), .living-conditions-form > fieldset:has(input[type="file"], .adopt-categories) { grid-column: 1 / -1; }
+  .living-conditions-form > fieldset { margin: 0; }
+  .living-conditions-form > input[type="submit"] { justify-self: start; }
+}

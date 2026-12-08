@@ -15,11 +15,13 @@
        limitations under the License.
 
 --%>
+<%@ page pageEncoding="UTF-8" %>
 <%@ include file="../common/IncludeTop.jsp"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 
 <section id="Catalog" class="shop-page final-page" lang="ko">
     <header class="shop-heading"><h1>상품 검색 결과</h1></header>
+    <p><a href="<c:url value='/images/animal-photo-credits.html'/>">동물 대표 사진 출처·종 구분 안내</a></p>
     <c:choose>
         <c:when test="${empty productList}">
             <div class="shop-empty"><h2>검색 결과가 없습니다</h2><p>다른 검색어로 다시 검색해 보세요.</p></div>

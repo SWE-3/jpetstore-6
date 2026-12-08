@@ -33,7 +33,7 @@
     <div class="shop-feature">
         <figure>
             <%@ include file="IncludeBreedImage.jspf"%>
-            <figcaption class="shop-image-note">동물 종류를 소개하기 위한 대표 이미지</figcaption>
+            <figcaption class="shop-image-note">동물 종류를 소개하기 위한 대표 사진 · <a href="<c:url value='/images/animal-photo-credits.html'/>">사진 출처·종 구분 안내</a></figcaption>
         </figure>
         <div class="shop-feature-copy">
             <h1><c:out value="${breedLabel}" /></h1>
@@ -43,7 +43,8 @@
                 <div><dt>품목 번호</dt><dd><c:out value="${item.itemId}" /></dd></div>
             </dl>
             <c:set var="descriptionStart" value="${fn:startsWith(product.description, '<image ') or fn:startsWith(product.description, '<img ') ? fn:indexOf(product.description, '>') + 1 : 0}" />
-            <c:if test="${not empty product.description}"><p class="shop-description"><c:out value="${fn:trim(fn:substring(product.description, descriptionStart, fn:length(product.description)))}" /></p></c:if>
+            <%@ include file="IncludeAnimalIntroduction.jspf"%>
+            <c:if test="${empty animalIntroductions[product.productId] and not empty product.description}"><p class="shop-description"><c:out value="${fn:trim(fn:substring(product.description, descriptionStart, fn:length(product.description)))}" /></p></c:if>
             <p class="shop-item-attributes"><c:out value="${item.attribute1}" /> <c:out value="${item.attribute2}" /> <c:out value="${item.attribute3}" /> <c:out value="${item.attribute4}" /> <c:out value="${item.attribute5}" /></p>
             <p class="shop-stock ${item.quantity > 0 ? 'is-available' : 'is-unavailable'}">
                 <c:choose>
