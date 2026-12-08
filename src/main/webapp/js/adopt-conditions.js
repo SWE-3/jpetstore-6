@@ -28,9 +28,9 @@
 
   const categories = document.querySelectorAll('input[name="preferredCategoryIds"]');
   function updateCategories() {
-    const selected = Array.from(categories).filter(input => input.checked).map(input => input.value);
+    const selected = Array.from(categories).filter(input => input.checked).map(input => input.closest('label').querySelector('.category-name').textContent.trim());
     document.getElementById('category-status').textContent = selected.length
-      ? '선택한 카테고리: ' + selected.join(', ') : '선택한 카테고리가 없습니다.';
+      ? '선택한 반려동물: ' + selected.join(', ') : '선택한 반려동물이 없습니다.';
   }
   categories.forEach(input => input.addEventListener('change', updateCategories));
   updateCategories();
