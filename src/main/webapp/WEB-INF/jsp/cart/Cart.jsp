@@ -57,9 +57,9 @@
                                         </div>
                                     </div>
                                     <dl class="cart-amounts">
-                                        <div><dt>단가</dt><dd class="shop-money">$<fmt:formatNumber value="${cartItem.item.listPrice}" pattern="#,##0.00" /></dd></div>
+                                        <div><dt>단가</dt><dd class="shop-money"><fmt:formatNumber value="${cartItem.item.listPrice}" pattern="#,##0" />원</dd></div>
                                         <div><dt><label for="cart-quantity-${line.index}">수량</label></dt><dd><input id="cart-quantity-${line.index}" type="text" inputmode="numeric" name="<c:out value='${cartItem.item.itemId}'/>" value="${cartItem.quantity}" /></dd></div>
-                                        <div><dt>상품 합계</dt><dd class="shop-money">$<fmt:formatNumber value="${cartItem.total}" pattern="#,##0.00" /></dd></div>
+                                        <div><dt>상품 합계</dt><dd class="shop-money"><fmt:formatNumber value="${cartItem.total}" pattern="#,##0" />원</dd></div>
                                     </dl>
                                     <a class="cart-remove" href="<c:out value='${removeItemUrl}'/>" aria-label="<c:out value='${cartItem.item.itemId}'/> 장바구니에서 삭제">삭제</a>
                                 </li>
@@ -72,7 +72,7 @@
                     </form>
                     <aside class="cart-summary" aria-labelledby="cart-summary-title">
                         <h2 id="cart-summary-title">주문 요약</h2>
-                        <dl><div><dt>전체 상품 합계</dt><dd id="cart-subtotal" class="shop-money">$<fmt:formatNumber value="${cart.subTotal}" pattern="#,##0.00" /></dd></div></dl>
+                        <dl><div><dt>전체 상품 합계</dt><dd id="cart-subtotal" class="shop-money"><fmt:formatNumber value="${cart.subTotal}" pattern="#,##0" />원</dd></div></dl>
                         <a class="Button" href="${pageContext.request.contextPath}/order/new">주문하기</a>
                     </aside>
                 </div>

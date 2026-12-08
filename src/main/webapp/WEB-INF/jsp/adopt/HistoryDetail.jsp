@@ -92,7 +92,7 @@
 </h3><p><c:out value="${s.specification}"/></p>
 <c:choose>
 <c:when test="${empty s.status}">연결된 상품을 확인할 수 없습니다.</c:when>
-<c:otherwise>현재 단가 <c:out value="${s.price}" default="미확인"/> · 재고 <c:out value="${s.stock}" default="미확인"/> · ${s.status eq 'SELLABLE' ? '판매 가능' : s.status eq 'NOT_FOR_SALE' ? '판매 불가' : '판매 상태 미확인'}</c:otherwise>
+<c:otherwise>현재 단가 <c:choose><c:when test="${s.price ne null}"><fmt:formatNumber value="${s.price}" pattern="#,##0"/>원</c:when><c:otherwise>미확인</c:otherwise></c:choose> · 재고 <c:out value="${s.stock}" default="미확인"/> · ${s.status eq 'SELLABLE' ? '판매 가능' : s.status eq 'NOT_FOR_SALE' ? '판매 불가' : '판매 상태 미확인'}</c:otherwise>
 </c:choose>
 </section>
 </c:forEach>

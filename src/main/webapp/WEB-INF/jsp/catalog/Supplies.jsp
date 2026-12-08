@@ -92,7 +92,7 @@
                             </c:if>
                             <div class="supply-purchase">
                                 <c:if test="${listing.price ne null}">
-                                    <strong class="supply-price">$<fmt:formatNumber value="${listing.price}" pattern="#,##0.00" /></strong>
+                                    <strong class="supply-price"><fmt:formatNumber value="${listing.price}" pattern="#,##0" />원</strong>
                                 </c:if>
                                 <p class="supply-meta">
                                     <c:choose>

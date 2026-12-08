@@ -54,9 +54,8 @@ function updateSupplies() {
   });
   if (addSupplies) {
     addSupplies.disabled = adding || selectedCount === 0 || !valid;
-    const dollars = (totalCents / 100n).toLocaleString('en-US');
-    const cents = String(totalCents % 100n).padStart(2, '0');
-    selectedTotal.value = selectedCount === 0 ? '미선택' : valid ? '$' + dollars + '.' + cents : '수량을 확인해 주세요';
+    const won = (totalCents / 100n).toLocaleString('ko-KR');
+    selectedTotal.value = selectedCount === 0 ? '미선택' : valid ? won + '원' : '수량을 확인해 주세요';
   }
 }
 

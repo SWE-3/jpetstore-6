@@ -38,6 +38,17 @@ psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-a
 
 기존 테이블이 있으면 스키마 생성이 실패하고 해당 트랜잭션이 롤백된다. 개발용 시드는 동일 PK를 건너뛰며 기존 가격·재고·주문 번호를 덮어쓰지 않는다. 시드에는 기존 데모 로그인 계정이 포함되어 있으므로 로컬 개발 및 격리 테스트에만 사용한다. 실제 회원·주문 데이터나 별도 환경의 팀 데이터 이관은 백업, ID 충돌 및 주문 번호 검토가 필요한 별도 작업이다.
 
+## 원화 가격 적용
+
+화면은 원화 표시, 기본 시드는 달러 값이므로 시드 적용 후 한 번 실행(1달러=1,400원, 10원 자리 이하 절삭). 기존 DB도 동일.
+
+```bash
+psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-krw.sql
+```
+
+- 단가 1,000 미만인 행만 환산, 재실행 안전. 달러 값 시드를 추가 적용한 경우 다시 실행
+- 시연용 통합 SQL(`jpetstore-postgresql-demo-all.sql`)에는 포함됨
+
 ## 추가 동물 데이터 적용
 
 기존 PostgreSQL DB에 신규 동물 10종과 ITEM 20개(EST-29~EST-48)를 넣을 때는 접속 대상을 위와 같이 설정한 뒤 데이터 파일만 다시 실행한다. 스키마 파일은 다시 실행하지 않는다.

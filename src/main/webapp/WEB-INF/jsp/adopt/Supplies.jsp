@@ -57,13 +57,13 @@
                             <c:if test="${row.changed}">
                                 이전 단가
                                 <c:choose>
-                                    <c:when test="${row.priorPrice ne null}">$<fmt:formatNumber value="${row.priorPrice}" pattern="#,##0.00"/></c:when>
+                                    <c:when test="${row.priorPrice ne null}"><fmt:formatNumber value="${row.priorPrice}" pattern="#,##0"/>원</c:when>
                                     <c:otherwise>미확인</c:otherwise>
                                 </c:choose>
                                 → 현재 단가
                             </c:if>
                             <c:choose>
-                                <c:when test="${row.price ne null}"><strong>$<fmt:formatNumber value="${row.price}" pattern="#,##0.00"/></strong></c:when>
+                                <c:when test="${row.price ne null}"><strong><fmt:formatNumber value="${row.price}" pattern="#,##0"/>원</strong></c:when>
                                 <c:otherwise>단가 미확인</c:otherwise>
                             </c:choose>
                             <input type="hidden" name="cartSupplyIds" value="<c:out value='${row.supplyId}'/>">
@@ -113,7 +113,7 @@
                         </c:if>
                         <p>상품 단가 ·
                             <c:choose>
-                                <c:when test="${line.unitPrice ne null}">$<fmt:formatNumber value="${line.unitPrice}" pattern="#,##0.00"/></c:when>
+                                <c:when test="${line.unitPrice ne null}"><fmt:formatNumber value="${line.unitPrice}" pattern="#,##0"/>원</c:when>
                                 <c:otherwise>미산정</c:otherwise>
                             </c:choose>
                         </p>
@@ -143,7 +143,7 @@
                         <p>예상 비용 ·
                             <c:choose>
                                 <c:when test="${line.owned}">보유로 제외</c:when>
-                                <c:when test="${line.estimatedAmount ne null}">$<fmt:formatNumber value="${line.estimatedAmount}" pattern="#,##0.00"/> (<c:out value="${line.purchaseQuantity}"/>개)</c:when>
+                                <c:when test="${line.estimatedAmount ne null}"><fmt:formatNumber value="${line.estimatedAmount}" pattern="#,##0"/>원 (<c:out value="${line.purchaseQuantity}"/>개)</c:when>
                                 <c:when test="${line.mappingState ne 'VERIFIED'}">미산정 (상품 매핑 미확인)</c:when>
                                 <c:when test="${line.costState eq 'DUPLICATE_ITEM'}">미산정 (연결 상품 중복)</c:when>
                                 <c:otherwise>미산정 (단가 미확인)</c:otherwise>
@@ -173,12 +173,12 @@
                 <h2 id="supplyTotal">전체 예상 비용</h2>
                 <c:choose>
                     <c:when test="${estimate.completeTotal ne null}">
-                        <p>총액 · <strong>$<fmt:formatNumber value="${estimate.completeTotal}" pattern="#,##0.00"/></strong></p>
+                        <p>총액 · <strong><fmt:formatNumber value="${estimate.completeTotal}" pattern="#,##0"/>원</strong></p>
                     </c:when>
                     <c:otherwise>
                         <p>총액 미산정 · <c:out value="${fn:length(estimate.unpricedSupplyIds)}"/>개 항목의 비용을 확인할 수 없습니다.</p>
                         <c:if test="${estimate.calculatedRequiredSubtotal ne null}">
-                            <p>확인된 금액의 부분 합계 · <strong>$<fmt:formatNumber value="${estimate.calculatedRequiredSubtotal}" pattern="#,##0.00"/></strong></p>
+                            <p>확인된 금액의 부분 합계 · <strong><fmt:formatNumber value="${estimate.calculatedRequiredSubtotal}" pattern="#,##0"/>원</strong></p>
                         </c:if>
                     </c:otherwise>
                 </c:choose>

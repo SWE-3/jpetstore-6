@@ -45,12 +45,12 @@
                                 ${cartItem.item.attribute5} ${cartItem.item.product.name}</td>
                             <td>${cartItem.inStock}</td>
                             <td>${cartItem.quantity}</td>
-                            <td><fmt:formatNumber value="${cartItem.item.listPrice}" pattern="$#,##0.00" /></td>
-                            <td><fmt:formatNumber value="${cartItem.total}" pattern="$#,##0.00" /></td>
+                            <td><fmt:formatNumber value="${cartItem.item.listPrice}" pattern="#,##0원" /></td>
+                            <td><fmt:formatNumber value="${cartItem.total}" pattern="#,##0원" /></td>
                         </tr>
                     </c:forEach>
                     <tr>
-                        <td colspan="7">상품 합계: <fmt:formatNumber value="${cart.subTotal}" pattern="$#,##0.00" /></td>
+                        <td colspan="7">상품 합계: <fmt:formatNumber value="${cart.subTotal}" pattern="#,##0원" /></td>
                     </tr>
                 </table></div></section>
 
