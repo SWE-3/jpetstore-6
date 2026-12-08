@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.SocketTimeoutException;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
@@ -48,11 +49,7 @@ class RecommendationExplanationServiceTest {
     conditions.setUnit("m");
     conditions.setAdditionalConditions("private free text");
     flow = new AdoptionFlow(conditions);
-    Product product = new Product();
-    product.setProductId("PET");
-    Profile approved = new Profile("PET", true, 30, false, false, null, null, "summary", "note", "source", "v1");
-    result = new Result(Collections.singletonList(new Candidate(product, approved, Collections.emptyList(), false)),
-        Collections.emptyList());
+    result = new Result(Collections.singletonList(candidate("PET", "source")), Collections.emptyList());
   }
 
   @Test
@@ -65,8 +62,30 @@ class RecommendationExplanationServiceTest {
       return new Response(request.requestId, request.flowRevision,
           Collections.singletonList(explanation("PET", "source", "v1")));
     });
-    assertThat(explanations.get("PET").reason).isEqualTo("test explanation");
+    assertThat(explanations.get("PET").getReason()).isEqualTo("test explanation");
+    assertThat(explanations.get("PET").getCautions()).containsExactly("test caution");
+    assertThat(explanations.get("PET").getSourceVersions()).containsOnlyKeys("source").containsEntry("source", "v1");
     assertThat(result.getCandidates().get(0).getEvidence()).isEqualTo("summary");
+  }
+
+  @Test
+  void keepsDatabaseCandidatesWhenAnExplanationIsOmittedOrItsSourceIsUnavailable() {
+    Candidate other = candidate("OTHER", "other-source");
+    Candidate missingSource = candidate("NO-SOURCE", null);
+    Result databaseResult = new Result(Arrays.asList(other, result.getCandidates().get(0), missingSource),
+        Collections.emptyList());
+    RecommendationExplanationClient client = request -> {
+      assertThat(request.candidates).extracting(candidate -> candidate.productId).containsExactly("OTHER", "PET");
+      return new Response(request.requestId, request.flowRevision,
+          Collections.singletonList(explanation("PET", "source", "v1")));
+    };
+    RecommendationExplanationService service = new RecommendationExplanationService(Optional.of(client));
+
+    assertThat(service.explain(flow, databaseResult, () -> flow)).containsOnlyKeys("PET");
+    assertThat(databaseResult.getCandidates()).extracting(candidate -> candidate.getProduct().getProductId())
+        .containsExactly("OTHER", "PET", "NO-SOURCE");
+    assertThat(service.explain(flow, new Result(Collections.singletonList(missingSource), Collections.emptyList()),
+        () -> flow)).isEmpty();
   }
 
   @Test
@@ -108,6 +127,13 @@ class RecommendationExplanationServiceTest {
 
   private Map<String, Explanation> run(RecommendationExplanationClient client) {
     return new RecommendationExplanationService(Optional.of(client)).explain(flow, result, () -> flow);
+  }
+
+  private static Candidate candidate(String id, String sourceId) {
+    Product product = new Product();
+    product.setProductId(id);
+    Profile profile = new Profile(id, true, 30, false, false, null, null, "summary", "note", sourceId, "v1");
+    return new Candidate(product, profile, Collections.emptyList(), false);
   }
 
   private static Explanation explanation(String candidate, String source, String version) {

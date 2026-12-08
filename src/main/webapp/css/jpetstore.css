@@ -483,6 +483,17 @@ td { overflow-wrap: anywhere; }
   text-align: left;
 }
 
+.adopt-recommendation-explanation {
+  margin-block: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--positive-tint);
+  overflow-wrap: anywhere;
+}
+
+.adopt-recommendation-explanation > :last-child { margin-bottom: 0; }
+
 .adopt-content fieldset {
   min-width: 0;
   margin: var(--space-4) 0;
