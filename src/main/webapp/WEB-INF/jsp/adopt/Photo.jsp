@@ -67,7 +67,7 @@
     </c:if>
 
     <c:if test="${photoSkipped}">
-        <p>사진과 이미지 합성을 건너뛰었습니다. 다음 단계인 양육 계획은 준비 중입니다.</p>
+        <p>사진과 이미지 합성을 건너뛰었습니다. 사진 없이 양육 계획을 확인할 수 있습니다.</p>
     </c:if>
 
     <h2><c:choose><c:when test="${not empty photo}">사진 교체</c:when><c:otherwise>사진 입력</c:otherwise></c:choose></h2>
@@ -100,7 +100,8 @@
             <button type="submit">사진과 이미지 합성 건너뛰기</button>
         </form>
     </c:if>
-    <p><c:if test="${not empty photo}">합성을 건너뛰어도 원본 사진은 유지됩니다. </c:if><a href="<c:url value='/adopt/supplies'/>">필수 준비물 및 예상 비용 확인</a></p>
+    <p><c:if test="${not empty photo}">합성을 건너뛰어도 원본 사진은 유지됩니다. </c:if><a class="Button" href="<c:url value='/adopt/care-plan'/>">양육 계획 확인</a></p>
+    <p><a href="<c:url value='/adopt/supplies'/>">필수 준비물 및 예상 비용 바로가기</a></p>
 </main>
 
 <%@ include file="../common/IncludeBottom.jsp"%>

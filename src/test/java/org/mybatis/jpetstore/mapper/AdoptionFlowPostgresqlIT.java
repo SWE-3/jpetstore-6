@@ -56,6 +56,7 @@ import org.mybatis.jpetstore.service.RecommendationService;
 import org.mybatis.jpetstore.service.SupplyCartService;
 import org.mybatis.jpetstore.service.SupplyEstimateService;
 import org.mybatis.jpetstore.web.controllers.AdoptionPhotoController;
+import org.mybatis.jpetstore.web.controllers.CarePlanController;
 import org.mybatis.jpetstore.web.controllers.LivingConditionsController;
 import org.mybatis.jpetstore.web.controllers.OrderController;
 import org.mybatis.spring.SqlSessionFactoryBean;
@@ -174,8 +175,13 @@ class AdoptionFlowPostgresqlIT {
 
     UUID revision = flow(session).getRevision();
     CarePlanClient.Request planRequest = plans.start(session, revision, ANIMAL).get();
+    CarePlanController planPage = new CarePlanController(plans);
+    ExtendedModelMap running = new ExtendedModelMap();
+    assertThat(planPage.show(request(session, token), new MockHttpServletResponse(), running,
+        new RedirectAttributesModelMap())).isEqualTo("adopt/CarePlan");
+    assertThat(running).containsEntry("carePlanState", "RUNNING").doesNotContainKey("days");
     List<CarePlanClient.Day> days = IntStream.rangeClosed(1, 14)
-        .mapToObj(day -> new CarePlanClient.Day(day, Collections.singletonList("fixture action")))
+        .mapToObj(day -> new CarePlanClient.Day(day, Arrays.asList("fixture action", "<b>fixture</b>")))
         .collect(Collectors.toList());
     CarePlanClient.Plan plan = new CarePlanClient.Plan(Collections.singletonList("fixture preparation"), days,
         Collections.emptyList(), SOURCES);
@@ -187,6 +193,15 @@ class AdoptionFlowPostgresqlIT {
     assertThat(plans.complete(session, answer)).isTrue();
     assertThat(plans.find(session, revision, ANIMAL).get().plan.days).hasSize(14);
     assertThat(plans.find(session, revision, ANIMAL).get().plan.preparation).containsExactly("fixture preparation");
+
+    ExtendedModelMap published = new ExtendedModelMap();
+    MockHttpServletResponse planPageResponse = new MockHttpServletResponse();
+    assertThat(planPage.show(request(session, token), planPageResponse, published, new RedirectAttributesModelMap()))
+        .isEqualTo("adopt/CarePlan");
+    assertThat(planPageResponse.getHeader("Cache-Control")).isEqualTo("no-store");
+    assertThat(published).containsEntry("carePlanState", "SUCCEEDED").containsEntry("days", days)
+        .containsEntry("preparation", plan.preparation).containsEntry("professionalChecks", plan.professionalChecks)
+        .containsEntry("sourceVersions", SOURCES);
 
     Supply buy = supply("buy", new Mapping(ITEM, ANIMAL));
     Supply owned = supply("owned", null);

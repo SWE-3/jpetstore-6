@@ -94,6 +94,14 @@ public interface CarePlanClient {
       this.number = number;
       this.actions = snapshot(actions);
     }
+
+    public int getNumber() {
+      return number;
+    }
+
+    public List<String> getActions() {
+      return actions;
+    }
   }
 
   static <T> List<T> snapshot(List<T> values) {
