@@ -543,6 +543,7 @@ td { overflow-wrap: anywhere; }
 
 .adopt-animal label { display: inline-block; margin: 0 var(--space-1) 0 0; }
 .adopt-error { display: block; color: var(--error); }
+.photo-privacy { padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--brand-tint); word-break: keep-all; }
 
 .adopt-category span {
   display: inline-block;

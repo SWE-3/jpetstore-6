@@ -421,11 +421,11 @@ class ScreenTransitionIT {
     enterCatalogAsGuest();
 
     $("#category-title").shouldHave(exactText("어떤 반려동물을 만나고 싶으신가요?"));
-    verifyCategoryAndReturn(homeCategoryLink("FISH").shouldHave(exactText("어류 →")), "Fish");
+    verifyCategoryAndReturn(homeCategoryLink("FISH").shouldHave(exactText("물고기 →")), "Fish");
     verifyCategoryAndReturn(homeCategoryLink("DOGS").shouldHave(exactText("강아지 →")), "Dogs");
     verifyCategoryAndReturn(homeCategoryLink("CATS").shouldHave(exactText("고양이 →")), "Cats");
     verifyCategoryAndReturn(homeCategoryLink("REPTILES").shouldHave(exactText("파충류 →")), "Reptiles");
-    verifyCategoryAndReturn(homeCategoryLink("BIRDS").shouldHave(exactText("앵무새 →")), "Birds");
+    verifyCategoryAndReturn(homeCategoryLink("BIRDS").shouldHave(exactText("새 →")), "Birds");
   }
 
   /**
