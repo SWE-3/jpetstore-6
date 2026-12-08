@@ -34,13 +34,6 @@
             <a href="<c:url value='/help.html' />">도움말</a>
             <a href="<c:url value='/cart' />">장바구니</a>
         </nav>
-        <div id="Banner"><c:if test="${sessionScope.accountBean != null }">
-            <c:if test="${sessionScope.accountBean.authenticated}">
-                <c:if test="${sessionScope.accountBean.account.bannerOption}">
-                    ${sessionScope.accountBean.account.bannerName}
-                </c:if>
-            </c:if>
-        </c:if></div>
         <p class="footer-credit">기반 프로젝트 <a href="http://www.mybatis.org">MyBatis JPetStore</a> · Apache License 2.0</p>
     </div>
 </footer>
