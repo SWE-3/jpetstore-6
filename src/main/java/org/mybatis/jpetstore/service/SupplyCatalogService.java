@@ -232,7 +232,7 @@ public class SupplyCatalogService {
       if (Arrays.asList("branches", "hide", "heat_guard", "lid", "lighting", "perches").contains(row.supplyId)) {
         return "용품 설치 환경 참고 사진";
       }
-      return "용품 종류 참고 사진 · 실제 판매품과 다를 수 있음";
+      return null; // 공통 안내는 목록 상단에 한 번만 표시
     }
 
     public BigDecimal getPrice() {

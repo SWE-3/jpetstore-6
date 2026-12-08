@@ -68,7 +68,7 @@
 </details>
 <h2>입양 전 준비 사항</h2>
 <ul>
-<c:forEach var="entry" items="${snapshot.plan.preparation}"><li><c:out value="${entry}"/></li>
+<c:forEach var="entry" items="${snapshot.plan.preparation}"><li><c:set var="idMark" value="(${snapshot.selectedAnimalId}). "/><c:out value="${fn:contains(entry, idMark) ? fn:substringAfter(entry, idMark) : entry}"/></li>
 </c:forEach>
 </ul>
 <h2>첫 14일 양육 계획</h2>
@@ -85,10 +85,10 @@
 </div>
 <h3>전문가 확인 사항</h3>
 <ul>
-<c:forEach var="entry" items="${snapshot.plan.professionalChecks}"><li><c:out value="${entry}"/></li>
+<c:forEach var="entry" items="${snapshot.plan.professionalChecks}"><li><c:set var="idMark" value="(${snapshot.selectedAnimalId}). "/><c:out value="${fn:contains(entry, idMark) ? fn:substringAfter(entry, idMark) : entry}"/></li>
 </c:forEach>
 </ul>
-<details class="source-details"><summary>계획에 사용한 근거와 버전</summary>
+<details class="source-details"><summary>참고한 자료</summary>
 <c:forEach var="src" items="${snapshot.plan.sourceVersions}"><p>근거 <c:out value="${src.key}"/> · 버전 <c:out value="${src.value}"/></p>
 </c:forEach>
 </details>

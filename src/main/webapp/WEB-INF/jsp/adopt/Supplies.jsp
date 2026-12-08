@@ -53,7 +53,6 @@
                 <ul>
                     <c:forEach var="row" items="${cartConfirmation}">
                         <li>
-                            <c:if test="${fn:startsWith(row.itemId, 'DMI-')}">시연용 가상 상품 · </c:if>
                             <c:out value="${row.itemId}"/> · <c:out value="${row.quantity}"/>개 ·
                             <c:if test="${row.changed}">
                                 이전 단가
@@ -90,15 +89,16 @@
                 <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                 <input type="hidden" name="revision" value="<c:out value='${revision}'/>">
                 <input type="hidden" name="cartRequestId" value="<c:out value='${cartRequestId}'/>">
-                <p class="info-note">상품·규격·가격·재고는 시연용 임시 데이터이며 실제 판매 및 사육 권장 정보와 별개입니다.</p>
+                <p class="supply-meta">이미지는 실제 상품과 다를 수 있습니다. <a href="<c:url value='/images/supply-photo-credits.html'/>">사진 출처</a></p>
                 <div class="card-grid card-grid--2">
                 <c:forEach var="line" items="${estimate.lines}" varStatus="row">
-                    <c:set var="demoItem" value="${fn:startsWith(line.itemId, 'DMI-')}"/>
                     <c:if test="${not empty line.itemId}">
                         <c:url var="itemUrl" value="/catalog/viewItem"><c:param name="itemId" value="${line.itemId}"/></c:url>
                     </c:if>
                     <fieldset>
                         <legend><c:out value="${line.supplyName}"/></legend>
+                        <c:set var="photoName" value="${fn:replace(line.supplyId, '_', '-')}"/>
+                        <img class="supply-thumb" src="<c:url value='/images/supply-${photoName}.jpg'/>" alt="" loading="lazy">
                         <c:set var="options" value="${supplyOptions[line.supplyId]}"/>
                         <c:if test="${fn:length(options) gt 1}">
                             <label for="supplyOption${row.index}">상품 선택</label>
@@ -121,7 +121,7 @@
                             <c:choose>
                                 <c:when test="${not empty line.itemId}">
                                     <a href="<c:out value='${itemUrl}'/>">
-                                        <c:if test="${demoItem}">시연용 가상 상품 · </c:if><c:out value="${line.itemId}"/>
+                                        <c:out value="${line.itemId}"/>
                                     </a>
                                 </c:when>
                                 <c:when test="${line.mappingState eq 'INVALID'}">연결 상품 불일치 또는 조회 불가</c:when>
@@ -137,7 +137,6 @@
                             </c:choose>
                             / 판매 상태 ·
                             <c:choose>
-                                <c:when test="${demoItem and saleStatuses[line.supplyId] eq 'SELLABLE'}">시연 전용</c:when>
                                 <c:when test="${saleStatuses[line.supplyId] eq 'SELLABLE'}">판매 가능</c:when>
                                 <c:when test="${saleStatuses[line.supplyId] eq 'NOT_FOR_SALE'}">판매 불가</c:when>
                                 <c:otherwise>미확정</c:otherwise>

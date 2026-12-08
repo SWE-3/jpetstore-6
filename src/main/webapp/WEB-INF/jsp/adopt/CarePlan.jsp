@@ -16,6 +16,7 @@
 
 --%>
 <%@ page pageEncoding="UTF-8"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 <%@ include file="../common/IncludeTop.jsp"%>
 
 <main id="Catalog" class="adopt-content care-plan wide-page" lang="ko">
@@ -32,7 +33,7 @@
         <c:when test="${carePlanState eq 'SUCCEEDED'}">
             <h2>입양 전 준비 사항</h2>
             <ul>
-                <c:forEach var="item" items="${preparation}"><li><c:out value="${item}"/></li></c:forEach>
+                <c:forEach var="item" items="${preparation}"><li><c:set var="idMark" value="(${animal.product.productId}). "/><c:out value="${fn:contains(item, idMark) ? fn:substringAfter(item, idMark) : item}"/></li></c:forEach>
             </ul>
             <h2>입양 후 1~14일 양육 계획</h2>
             <div class="card-grid card-grid--2">
@@ -48,13 +49,13 @@
             <c:if test="${not empty professionalChecks}">
                 <h2>전문가 확인 사항</h2>
                 <ul>
-                    <c:forEach var="item" items="${professionalChecks}"><li><c:out value="${item}"/></li></c:forEach>
+                    <c:forEach var="item" items="${professionalChecks}"><li><c:set var="idMark" value="(${animal.product.productId}). "/><c:out value="${fn:contains(item, idMark) ? fn:substringAfter(item, idMark) : item}"/></li></c:forEach>
                 </ul>
             </c:if>
             <p>양육 계획은 일반적인 관리 안내입니다. 진단과 처방은 수의사에게 받으세요.</p>
             <%@ include file="HistorySave.jspf"%>
             <details>
-                <summary>계획에 사용한 승인 근거와 데이터 버전</summary>
+                <summary>참고한 자료</summary>
                 <dl>
                     <c:forEach var="source" items="${sourceVersions}">
                         <dt>근거 ID · <c:out value="${source.key}"/></dt>

@@ -39,7 +39,6 @@
             </c:if>
         </c:when>
         <c:otherwise>
-            <p>검증된 DB 사육 조건을 기준으로 표시합니다.</p>
             <c:url var="selectAnimalUrl" value="/adopt/recommendations/select"/>
             <div class="card-grid card-grid--3">
             <c:forEach var="candidate" items="${recommendations.candidates}">
@@ -54,14 +53,14 @@
                             <li><c:out value="${condition}"/></li>
                         </c:forEach>
                     </ul>
-                    <h3>DB 추천 이유</h3>
+                    <h3>추천 이유</h3>
                     <p>입력한 생활 조건이 확인된 필수 사육 기준을 충족합니다.</p>
-                    <p>승인 근거
-                        <span class="info-tip" tabindex="0" role="button" aria-label="승인 근거 보기" aria-describedby="evidence-${candidate.product.productId}">i
+                    <p>참고 정보
+                        <span class="info-tip" tabindex="0" role="button" aria-label="참고 정보 보기" aria-describedby="evidence-${candidate.product.productId}">i
                             <span class="info-tip-body" role="tooltip" id="evidence-${candidate.product.productId}"><c:out value="${candidate.evidence}"/></span>
                         </span>
                     </p>
-                    <h3>DB 주의사항 및 추가 확인</h3>
+                    <h3>주의사항</h3>
                     <p><c:out value="${candidate.caution}"/></p>
                     <%-- Only publish results validated for the current recommendation flow. --%>
                     <c:set var="explanation" value="${requestScope.recommendationExplanations[candidate.product.productId]}"/>
@@ -84,7 +83,7 @@
                                 </ul>
                             </c:if>
                             <details class="source-details">
-                                <summary>검증된 근거</summary>
+                                <summary>참고한 자료</summary>
                                 <ul>
                                     <c:forEach var="source" items="${explanation.sourceVersions}">
                                         <li>근거 ID <c:out value="${source.key}"/> · 버전 <c:out value="${source.value}"/></li>

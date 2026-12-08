@@ -31,7 +31,7 @@
 
         <fieldset>
             <legend>결제 정보</legend>
-            <p class="order-demo" id="order-demo">이 화면에서는 실제 결제가 이루어지지 않습니다. 시연용 카드 정보를 사용해 주세요.</p>
+            <p class="order-demo" id="order-demo">결제는 처리되지 않습니다. 실제 카드 번호를 입력하지 마세요.</p>
             <div class="account-fields">
         <div class="account-field"><label for="order-cardType">카드 종류</label><select id="order-cardType" name="cardType">
                         <c:forEach var="type" items="${creditCardTypes}">

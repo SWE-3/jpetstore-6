@@ -22,8 +22,8 @@
 <main class="supplies-page" aria-labelledby="supplies-title">
     <h1 id="supplies-title">반려동물 용품</h1>
     <p>새로운 가족과 함께할 일상을 준비해 보세요.</p>
-    <p class="supply-meta">용품 종류별 참고 사진은 실제 판매 상품의 규격·구성과 다를 수 있습니다.
-        <a href="<c:url value='/images/supply-photo-credits.html'/>">참고 사진 출처·이용 조건</a></p>
+    <p class="supply-meta">이미지는 실제 상품과 다를 수 있습니다.
+        <a href="<c:url value='/images/supply-photo-credits.html'/>">사진 출처</a></p>
 
     <c:url var="suppliesUrl" value="/catalog/supplies" />
     <form class="supply-search" method="get" action="${suppliesUrl}" role="search" aria-label="반려동물 용품 검색">
@@ -81,7 +81,7 @@
                                 </c:forEach>
                             </p>
                             <h2 id="supply-name-${loop.index}"><c:out value="${listing.name}" /></h2>
-                            <c:if test="${listing.demo}"><p class="supply-meta">시연용 상품 · 실제 판매 아님</p></c:if>
+
                             <c:if test="${not empty listing.description}">
                                 <p><c:out value="${listing.description}" /></p>
                             </c:if>
