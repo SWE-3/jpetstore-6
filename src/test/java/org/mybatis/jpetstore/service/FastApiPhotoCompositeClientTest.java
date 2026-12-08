@@ -107,6 +107,7 @@ class FastApiPhotoCompositeClientTest {
   void 식별자가_하나라도_다르거나_형식이_잘못된_응답은_IOException이다() throws IOException {
     String ok = Base64.getEncoder().encodeToString(pngBytes());
     String other = java.util.UUID.randomUUID().toString();
+    String valid = responseJson(request.ticket.jobId.toString(), request.ticket.photoId.toString(), ok, "");
     String[] bad = {
         // jobId 불일치, photoId 불일치
         responseJson(other, request.ticket.photoId.toString(), ok, ""),
@@ -114,7 +115,9 @@ class FastApiPhotoCompositeClientTest {
         // 잘못된 base64
         responseJson(request.ticket.jobId.toString(), request.ticket.photoId.toString(), "***", ""),
         // 알 수 없는 필드
-        responseJson(request.ticket.jobId.toString(), request.ticket.photoId.toString(), ok, ",\"extra\":1"), "{}" };
+        responseJson(request.ticket.jobId.toString(), request.ticket.photoId.toString(), ok, ",\"extra\":1"), "{}",
+        valid + " {}",
+        responseJson(other, request.ticket.photoId.toString(), ok, ",\"jobId\":\"" + request.ticket.jobId + "\"") };
     for (String body : bad) {
       try (FakeAiServer server = new FakeAiServer()) {
         server.respond(200, body);

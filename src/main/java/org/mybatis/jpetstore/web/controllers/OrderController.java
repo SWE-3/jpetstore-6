@@ -259,7 +259,7 @@ public class OrderController {
       return "redirect:/account";
     }
     Order order = orderService.getOrder(orderId);
-    if (accountSession.getAccount().getUsername().equals(order.getUsername())) {
+    if (order != null && accountSession.getAccount().getUsername().equals(order.getUsername())) {
       model.addAttribute("order", order);
       return VIEW_ORDER_VIEW;
     } else {
