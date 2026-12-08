@@ -33,6 +33,7 @@ import org.mybatis.jpetstore.service.CarePlanClient.Day;
 import org.mybatis.jpetstore.service.CarePlanClient.Plan;
 import org.mybatis.jpetstore.service.CarePlanClient.Request;
 import org.mybatis.jpetstore.service.CarePlanClient.Response;
+import org.mybatis.jpetstore.service.RecommendationService.Candidate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.BeanPropertyBindingResult;
@@ -56,7 +57,19 @@ public class CarePlanService {
   }
 
   public boolean canEnter(HttpSession session, UUID revision, String productId) {
-    return inSession(session, flow -> eligibleConditions(flow, revision, productId)).isPresent();
+    return eligibleAnimal(session, revision, productId).isPresent();
+  }
+
+  public Optional<Candidate> eligibleAnimal(HttpSession session, UUID revision, String productId) {
+    return inSession(session, flow -> eligibleAnimal(flow, revision, productId));
+  }
+
+  public boolean hasApprovedSources(String productId) {
+    return !approvedSources(productId).isEmpty();
+  }
+
+  private Map<String, String> approvedSources(String productId) {
+    return sources.map(provider -> provider.findApprovedSourceVersions(productId)).orElse(Collections.emptyMap());
   }
 
   /** Only the caller receiving a new request may dispatch it outside the session lock. */
@@ -126,18 +139,15 @@ public class CarePlanService {
   }
 
   private boolean approvedNow(String productId, Map<String, String> versions) {
-    Map<String, String> current = sources.map(provider -> provider.findApprovedSourceVersions(productId))
-        .orElse(Collections.emptyMap());
-    return current != null && current.entrySet().containsAll(versions.entrySet());
+    return approvedSources(productId).entrySet().containsAll(versions.entrySet());
   }
 
   private Request reserve(HttpSession session, AdoptionFlow flow, UUID revision, String productId) {
-    LivingConditions conditions = eligibleConditions(flow, revision, productId);
-    if (conditions == null || !sources.isPresent()) {
+    if (eligibleAnimal(flow, revision, productId) == null) {
       return null;
     }
-    Map<String, String> approved = sources.get().findApprovedSourceVersions(productId);
-    if (approved == null || approved.isEmpty()) {
+    Map<String, String> approved = approvedSources(productId);
+    if (approved.isEmpty()) {
       return null;
     }
     Map<String, String> snapshot = new LinkedHashMap<>(approved);
@@ -145,19 +155,23 @@ public class CarePlanService {
         .anyMatch(entry -> !StringUtils.hasText(entry.getKey()) || !StringUtils.hasText(entry.getValue()))) {
       return null;
     }
-    Request request = new Request(UUID.randomUUID(), revision, productId, conditions, snapshot);
+    Request request = new Request(UUID.randomUUID(), revision, productId, flow.getConditions(), snapshot);
     store(session, request, State.RUNNING, null, null);
     return request;
   }
 
-  private LivingConditions eligibleConditions(AdoptionFlow flow, UUID revision, String productId) {
+  private Candidate eligibleAnimal(AdoptionFlow flow, UUID revision, String productId) {
     if (!flow.matchesSelection(revision, productId)) {
       return null;
     }
     LivingConditions conditions = flow.getConditions();
     BeanPropertyBindingResult errors = new BeanPropertyBindingResult(conditions, "livingConditions");
     conditionsService.validate(conditions, errors, conditionsService.getAnimalOptions().values());
-    return !errors.hasErrors() && recommendations.recommend(conditions).contains(productId) ? conditions : null;
+    if (errors.hasErrors()) {
+      return null;
+    }
+    return recommendations.recommend(conditions).getCandidates().stream()
+        .filter(candidate -> productId.equals(candidate.getProduct().getProductId())).findFirst().orElse(null);
   }
 
   private static Plan validate(Plan plan, Request request) {

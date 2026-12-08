@@ -165,9 +165,12 @@ class ScreenTransitionIT {
     $("#compositeHeading").shouldBe(visible);
     $(".adopt-content section").shouldHave(text("현재 AI 합성이 연결되지 않아 합성을 요청할 수 없습니다."));
     $(".adopt-content img[src^='data:']").shouldNot(exist);
-    $(".adopt-content a[href$='/adopt/supplies']").click();
+    $(".adopt-content a[href$='/adopt/care-plan']").click();
+    $(".care-plan").shouldHave(text("Angelfish"), text("아직 생성된 양육 계획이 없습니다."));
+    $(".care-plan a[href$='/adopt/supplies']").click();
     $(".adopt-content").shouldHave(text("Angelfish"));
-    open("/adopt/photo");
+    $(".adopt-content a[href$='/adopt/care-plan']").click();
+    $(".care-plan a[href$='/adopt/photo']").click();
     $(".adopt-content img[src*='/adopt/photo/original/']").shouldBe(visible)
         .shouldHave(domAttribute("src", originalPhoto));
     $("#devicePhoto").uploadFile(image.toFile());
@@ -188,6 +191,10 @@ class ScreenTransitionIT {
     koi.$("a[href$='/adopt/photo']").click();
     $(".adopt-content").shouldHave(text("선택한 동물 · Koi"));
     $(".adopt-content img[src*='/adopt/photo/original/']").shouldNot(exist);
+    $("form[action$='/adopt/photo/skip'] button").click();
+    $(".adopt-content").shouldHave(text("사진과 이미지 합성을 건너뛰었습니다."));
+    $(".adopt-content a[href$='/adopt/care-plan']").click();
+    $(".care-plan").shouldHave(text("Koi"), text("현재 AI 생성 기능이 연결되지 않아"));
   }
 
   /**

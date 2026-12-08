@@ -22,7 +22,7 @@
 <main id="Catalog" class="adopt-content" lang="ko">
     <h1>필수 준비물 및 예상 비용</h1>
     <p>선택한 동물 · <c:out value="${animalName}"/></p>
-    <p><a href="<c:url value='/adopt/photo'/>">집 사진 단계로 돌아가기</a></p>
+    <p><a href="<c:url value='/adopt/care-plan'/>">양육 계획로 돌아가기</a></p>
 
     <c:if test="${not empty supplyError}">
         <p class="adopt-error" role="alert"><c:out value="${supplyError}"/></p>
