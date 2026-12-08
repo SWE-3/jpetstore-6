@@ -94,8 +94,8 @@ class ScreenTransitionIT {
     // Bypass the number input only to exercise the server's existing binding-error validation.
     executeJavaScript("arguments[0].type = 'text';", $(By.id("careHours")));
     $(By.id("careHours")).setValue("many");
-    $(By.id("canWalk")).selectOptionByValue("true");
-    $(By.id("hasPets")).selectOptionByValue("false");
+    $("label:has(#canWalk-true)").click();
+    $("label:has(#hasPets-false)").click();
     $(By.id("additionalConditions")).setValue("<b>낮에 재택근무</b>");
     $("input[name='preferredCategoryIds'][value='FISH']").setSelected(true);
     $(By.cssSelector(".adopt-content input[type='submit']")).click();
@@ -124,8 +124,8 @@ class ScreenTransitionIT {
     $(By.id("depth")).setValue("0.4");
     $(By.id("unit")).shouldHave(domAttribute("type", "hidden"), value("m"));
     $(By.id("careHours")).setValue("1");
-    $(By.id("canWalk")).selectOptionByValue("false");
-    $(By.id("hasPets")).selectOptionByValue("false");
+    $("label:has(#canWalk-false)").click();
+    $("label:has(#hasPets-false)").click();
     $("input[name='preferredCategoryIds'][value='FISH']").setSelected(true);
     Path image = temp.resolve("test-room.png");
     ImageIO.write(new BufferedImage(8, 8, BufferedImage.TYPE_INT_RGB), "png", image.toFile());
@@ -421,11 +421,11 @@ class ScreenTransitionIT {
     enterCatalogAsGuest();
 
     $("#category-title").shouldHave(exactText("어떤 반려동물을 만나고 싶으신가요?"));
-    verifyCategoryAndReturn(homeCategoryLink("FISH").shouldHave(exactText("어류 →")), "Fish");
+    verifyCategoryAndReturn(homeCategoryLink("FISH").shouldHave(exactText("물고기 →")), "Fish");
     verifyCategoryAndReturn(homeCategoryLink("DOGS").shouldHave(exactText("강아지 →")), "Dogs");
     verifyCategoryAndReturn(homeCategoryLink("CATS").shouldHave(exactText("고양이 →")), "Cats");
     verifyCategoryAndReturn(homeCategoryLink("REPTILES").shouldHave(exactText("파충류 →")), "Reptiles");
-    verifyCategoryAndReturn(homeCategoryLink("BIRDS").shouldHave(exactText("조류 →")), "Birds");
+    verifyCategoryAndReturn(homeCategoryLink("BIRDS").shouldHave(exactText("새 →")), "Birds");
   }
 
   /**

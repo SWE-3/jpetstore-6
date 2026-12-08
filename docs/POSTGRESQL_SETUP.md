@@ -70,114 +70,24 @@ psql -X -v ON_ERROR_STOP=1 -f src/test/resources/database/adopt-care-profile-fix
 
 [승인 데이터 연결 가이드](APPROVED_ADOPTION_DATA.md)에 따라 새 빈 검토 테이블과 비활성 검토 행을 준비한다. 실제 사육 수치·내용 승인·판매 상품 및 가격·판매 상태 의미는 담당자가 확인한다. 검토용 시드는 기존 행을 덮어쓰지 않고 자동 승인하지 않는다. 이 선택 기능의 테이블이 없으면 해당 공급자는 미제공으로 처리한다. 기존 필수 테이블 점검과 자동 초기화 금지 원칙은 유지한다.
 
-## FR-08 결과 보관함 추가
 
-기존 ACCOUNT가 있는 앱 스키마에서 아래 파일을 한 번 적용한다. 재적용해도 기존 저장 행은 유지된다. 공유 DB는 담당자가 대상과 권한을 확인한 뒤 적용한다.
 
-```powershell
-psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-result-history.sql
+## 시연용 DB 한 번에 준비 (선택)
+
+실제 검토 데이터 없이 추천 → 합성 → 14일 계획 → 장바구니를 확인하기 위한 절차. 가상 용품과 시연용 승인이 들어가므로 **빈 시연 전용 DB에서만** 적용, 운영·공용 DB 적용 금지.
+
+```bash
+D=src/main/resources/database
+for f in jpetstore-postgresql-schema.sql jpetstore-postgresql-dataload.sql \
+         jpetstore-postgresql-adopt-care-profile.sql jpetstore-postgresql-adopt-data.sql \
+         jpetstore_first14_rag_seed.sql jpetstore-postgresql-adopt-data-drafts.sql \
+         jpetstore-postgresql-result-history.sql; do
+  psql -X -v ON_ERROR_STOP=1 -f $D/$f
+done
+PGOPTIONS="-c jpetstore.allow_demo_approval=on" psql -X -v ON_ERROR_STOP=1 -f $D/jpetstore-postgresql-demo-approval.sql
+PGOPTIONS="-c jpetstore.allow_demo_supplies=on" psql -X -v ON_ERROR_STOP=1 -f $D/jpetstore-postgresql-demo-supplies.sql
 ```
 
-[보관함 스키마와 검증 절차](FR-08_RESULT_HISTORY.md)
-
-## 애플리케이션 실행
-
-저장소 루트에 `.env`가 없으면 `.env.example`을 복사한다. 기존 `.env`의 팀원별 설정은 유지한다. 애플리케이션 계정에는 대상 스키마 사용 권한과 필요한 테이블 조회·삽입·수정 권한이 필요하다.
-
-```powershell
-if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
-```
-
-`.env`에 `JPETSTORE_DB_URL`, `JPETSTORE_DB_USER`, `JPETSTORE_DB_PASSWORD`를 한 줄에 하나씩 입력한다. URL 형식은 `jdbc:postgresql://호스트:포트/데이터베이스명`이며 사용자명과 비밀번호는 별도 항목에 둔다. 비밀번호에 달러 기호나 공백 등 특수 문자가 있으면 작은따옴표로 감싼다. 파일 내용이나 접속 정보를 출력·공유하지 않는다.
-
-### Windows PowerShell 자동 실행
-
-```powershell
-.\run-local.ps1
-```
-
-다른 디렉터리에서도 호출 연산자와 따옴표로 감싼 스크립트 경로를 사용할 수 있습니다. 예를 들어 `& 'C:\개발 작업\jpetstore-6\run-local.ps1'`처럼 실행합니다. 스크립트는 자신의 위치에서 `.env`를 읽으며 빈 줄과 주석을 건너뜁니다. 작은따옴표 또는 큰따옴표 안의 달러 기호와 공백을 보존합니다. 인용된 값에서 `\\`와 사용 중인 따옴표 앞의 역슬래시는 이스케이프로 처리합니다.
-
-- **환경변수 오류** — 루트의 `.env`에 세 필수 값을 입력하고 짝이 맞는 따옴표를 사용합니다. 비밀번호를 콘솔이나 이슈에 붙여 넣지 않습니다.
-- **DB 연결 및 인증 오류** — 서버에 접속할 수 없으면 PostgreSQL 서비스나 컨테이너와 JDBC 호스트·포트를 확인합니다. 인증 또는 접속 권한 오류가 표시되면 `.env`의 계정·비밀번호와 서버의 접속 허용 규칙을 확인합니다. 그 외 연결 실패는 DB 이름과 TLS 설정도 확인합니다.
-- **필수 테이블 점검** — `psql.exe`를 PATH에 추가하거나 Windows PostgreSQL 기본 설치 경로에 설치합니다. 자동 실행은 JDBC URL에 옵션이 없거나 `sslmode` 단독 옵션이 있는 경우를 지원합니다. 앱 계정의 검색 경로에서 기본 테이블 13개와 `adopt_care_profile`을 읽기 전용으로 확인한 뒤 Maven을 실행합니다. 테이블 존재 여부를 확인하며 컬럼, 데이터, 테이블별 권한은 별도로 확인합니다. JDBC 설정을 재현할 수 없는 환경에서는 같은 DB·계정·검색 경로를 JDBC 클라이언트에서 사용해 스크립트의 `schemaQuery`를 실행하고, 결과가 `schema-check:`이면 아래 수동 실행 절차를 따릅니다.
-- **포트 충돌** — 표시된 PID와 프로세스를 확인합니다. 해당 앱의 콘솔에서 Ctrl+C 또는 서비스 관리 도구로 정상 종료한 뒤 재실행합니다.
-- **빌드 또는 서버 오류** — 프로젝트 Maven Wrapper는 빌드와 테스트가 성공한 뒤에만 Tomcat을 실행합니다. 시작 로그를 확인하고 `http://localhost:8080/jpetstore/`에 접속합니다. 실행 창에서 Ctrl+C로 종료합니다.
-- **실행 정책** — 조직 정책이 허용한다면 해당 프로세스에만 적용되는 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\run-local.ps1"` 명령을 사용할 수 있습니다. 그룹 정책으로 제한되는 환경에서는 관리자에게 확인하거나 아래 수동 명령을 사용합니다.
-
-#### 필수 테이블 누락 복구
-
-1. 먼저 `.env`가 프로젝트 DB를 가리키는지 확인합니다. 같은 앱 계정으로 `SHOW search_path;`를 실행하고, `psql`의 `\dt *.*`로 대상 테이블이 다른 스키마에 이미 있는지 확인합니다. 테이블이 있으면 DB 담당자와 앱 계정의 검색 경로, 대상 스키마의 `USAGE` 권한, 테이블 권한을 확인합니다.
-2. `adopt_care_profile`만 실제로 없고 `product`가 준비되어 있으면 [FR-02 사육 조건 스키마 적용](#fr-02-사육-조건-스키마-적용)의 SQL 파일만 실행합니다. 적용 계정의 생성 대상과 앱 계정의 검색 경로가 같은 스키마를 가리키는지 확인합니다.
-3. 새 빈 프로젝트 DB임을 확인했다면 [데이터베이스 생성 및 초기화](#데이터베이스-생성-및-초기화)의 순서대로 기본 스키마, 개발용 시드, 사육 조건 스키마를 수동 적용합니다.
-4. 기존 DB의 기본 테이블이 실제로 누락됐다면 전체 초기화 파일을 다시 실행하지 않습니다. 저장소에는 부분 복구용 SQL이 없습니다. DB 담당자가 백업을 확보하고 `jpetstore-postgresql-schema.sql`의 누락 테이블 정의, FK·인덱스, 원래 데이터 및 주문 번호 복원 필요성을 확인한 뒤, 검토한 복구 SQL을 격리 DB에서 검증하고 적용합니다.
-
-자동 실행 스크립트는 위 SQL을 적용하거나 시드를 적재하지 않습니다.
-
-### PowerShell, Maven과 로컬 Tomcat
-
-Spring MVC와 Tomcat에는 `.env` 자동 로딩 기능이 없다. 저장소 루트의 PowerShell에 아래 블록을 붙여 넣고 **같은 셸**에서 Maven 또는 Tomcat을 시작한다. 값은 현재 프로세스와 자식 프로세스에만 전달된다.
-
-```powershell
-$dbEnvFile = '.env'
-$dbEnvNames = 'JPETSTORE_DB_URL', 'JPETSTORE_DB_USER', 'JPETSTORE_DB_PASSWORD'
-$dbEnvValues = @{}
-foreach ($line in Get-Content -LiteralPath $dbEnvFile -Encoding UTF8 -ErrorAction Stop) {
-    if ($line -match '^\s*(JPETSTORE_DB_URL|JPETSTORE_DB_USER|JPETSTORE_DB_PASSWORD)\s*=(.*)$') {
-        $name = $Matches[1]
-        $raw = $Matches[2].Trim()
-        if ($raw.StartsWith("'")) {
-            if ($raw -notmatch "^'((?:[^'\\]|\\.)*)'\s*(?:#.*)?$") { throw "Invalid value for $name." }
-            $dbEnvValues[$name] = $Matches[1] -replace '\\([''\\])', '$1'
-        } else {
-            if ($raw -match '^"' -or $raw -match '\$') { throw "Use single quotes for $name." }
-            $dbEnvValues[$name] = ($raw -replace '\s+#.*$', '').TrimEnd()
-        }
-    }
-}
-foreach ($name in $dbEnvNames) {
-    if ([string]::IsNullOrWhiteSpace($dbEnvValues[$name])) { throw "Set $name in $dbEnvFile." }
-}
-foreach ($name in $dbEnvNames) {
-    [Environment]::SetEnvironmentVariable($name, $dbEnvValues[$name], 'Process')
-}
-Remove-Variable dbEnvValues, line, raw, Matches -ErrorAction SilentlyContinue
-```
-
-```powershell
-mvn package
-mvn cargo:run -Ptomcat9
-```
-
-다른 셸에서는 같은 세 변수를 직접 내보낸 뒤 Maven 또는 Tomcat을 실행한다. Cargo 기본 주소는 `http://localhost:8080/jpetstore/`다. 직접 실행하는 Tomcat에는 같은 셸에서 `target/jpetstore.war`를 배포한 뒤 서버를 시작한다. 스토어 메뉴의 **JPetAIdopt** 또는 `/jpetstore/adopt/conditions`에서 생활 조건 입력을 연다.
-
-### IntelliJ
-
-Run/Debug Configurations에서 사용하는 Maven 또는 로컬 Tomcat 구성의 **Environment variables**에 프로젝트 루트의 `.env` 경로를 추가한다. 파일 선택 항목이 없는 구성은 세 변수를 개인 실행 구성에 입력하거나 위 PowerShell에서 실행한다. 비밀번호가 포함된 실행 구성을 프로젝트 파일로 공유하지 않는다.
-
-### Docker Compose
-
-Compose는 `.env`를 읽어 웹 컨테이너에 세 변수를 전달한다. 동일 변수의 값이 셸에도 설정되어 있으면 셸 값이 우선한다. JDBC에는 컨테이너에서 접속할 수 있는 호스트를 사용한다. Windows·macOS Docker Desktop에서 호스트 DB의 주소로 `host.docker.internal`을 사용할 수 있다. PostgreSQL의 접속 허용 여부는 환경 관리자에게 확인한다.
-
-```powershell
-docker compose --env-file .env config --quiet
-docker compose --env-file .env up --build -d
-```
-
-### GitHub Actions
-
-CI는 로컬 `.env`와 개발자 계정 대신 기존 PostgreSQL 초기화 액션으로 작업별 DB를 준비하고 임시 자격 증명을 실행 환경에 전달한다.
-
-## 검증
-
-- `mvn test` 또는 `mvn package`는 기존 단위 테스트와 HSQLDB Mapper 테스트를 실행한다.
-- Chrome과 사용 가능한 ChromeDriver 환경에서, 새로 초기화한 격리 PostgreSQL 테스트 DB를 JDBC 환경변수로 지정한 뒤 `mvn verify -Ptomcat9`를 실행한다. 기존 화면 통합 테스트는 회원과 주문을 생성하므로 반복 실행에도 새 테스트 DB를 사용한다.
-- PowerShell에서 격리 DB 접속값을 `.env.test`에 입력한 경우 위 블록의 `${d}dbEnvFile`을 `'.env.test'`로 바꿔 읽어 들인다. 실행 전 대상 DB를 확인한다.
-- 새 DB에는 13개 테이블과 카테고리 5개, 상품 26개, ITEM 48개, 재고 48개, 공급업체 2개가 들어 있어야 한다. 초기 주문 번호는 1000이다. 시드를 재적용해 행 수와 기존 재고·주문 번호가 유지되는지 확인한다.
-- 카테고리에서 상품 목록을 열고 상품명을 검색한다. 상품과 ITEM 상세를 확인한 뒤 개발용 계정으로 로그인하여 장바구니 추가·수량 변경·삭제를 확인한다. 주문 확정 전후에 해당 ITEM의 `inventory.qty`를 비교하고 `orders`, `orderstatus`, `lineitem`의 주문 기록을 확인한다. Tomcat만 재시작한 뒤 같은 주문과 재고를 다시 조회한다.
-
-## HSQLDB와의 차이
-
-실행용 WAR는 PostgreSQL JDBC를 사용한다. HSQLDB 드라이버는 테스트 범위에 있으며 원본 SQL 세 파일도 보존한다. 애플리케이션 시작 시 SQL을 자동 적용하지 않으므로 재시작해도 기존 DB의 데이터가 유지된다.
-
-PostgreSQL의 스키마는 기존 PK·FK·인덱스·NULL 허용 여부를 유지한다. 가격과 금액은 `decimal(10,2)`이고 주문일 및 주문 상태 날짜는 원본과 같은 `date`다. 주문 목록과 상세를 조회할 때는 JDBC가 기존 Java `LocalDateTime` 필드에 매핑할 수 있도록 주문일을 자정의 `timestamp`로 읽는다. 인용하지 않은 식별자는 PostgreSQL에서 소문자로 처리되므로 기존 Mapper의 대문자 SQL과 함께 사용할 수 있다. 주문 번호는 기존 `sequence` 테이블의 `ordernum` 행을 트랜잭션에서 잠그고 증가시킨다.
+- 열리는 동물 20종. 종 확인 필요 4종(`AV-CB-01`, `AV-SB-02`, `FI-SW-01`, `RP-LI-02`)과 제외 2종(`FI-SW-02`, `RP-SN-01`)은 미승인
+- 사육 조건은 제한 없음, 화면에 `[시연용]` 표시. 생활 조건에 따른 추천 걸러내기 확인 불가
+- AI 설명·합성은 FastAPI `llm` 모드와 API 키 필요, 14일 계획은 `rag` 모드로 가능

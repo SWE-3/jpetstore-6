@@ -14,21 +14,21 @@
  *    limitations under the License.
  */
 :root {
-  --brand: #7a3f35;
-  --brand-hover: #633129;
-  --brand-tint: #f2e5df;
-  --page: #fbf6ef;
+  --brand: #b0522f;
+  --brand-hover: #944223;
+  --brand-tint: #fcf1ec;
+  --page: #fbfaf5;
   --surface: #fff;
-  --surface-muted: #f1e8dd;
-  --text: #332923;
-  --text-muted: #706359;
-  --line: #e6ded3;
-  --control-line: #968578;
+  --surface-muted: #f4f4f2;
+  --text: #2f302d;
+  --text-muted: #66675f;
+  --line: #e8e8e4;
+  --control-line: #8b8b85;
   --positive: #4a6b55;
   --positive-tint: #edf3ee;
   --error: #b42318;
   --warning: #946200;
-  --font-ui: system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --font-ui: "Pretendard Variable", Pretendard, system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -90,7 +90,7 @@ input::file-selector-button {
   border-radius: var(--radius);
   background: var(--brand);
   color: var(--surface);
-  font-weight: 650;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -195,7 +195,7 @@ input[type="file"] {
   min-height: 44px;
   color: var(--brand);
   font-size: 1.45rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -.035em;
   text-decoration: none;
   white-space: nowrap;
@@ -279,7 +279,7 @@ input[type="file"] {
   border-radius: var(--radius);
   background: var(--brand-tint);
   color: var(--brand);
-  font-weight: 750;
+  font-weight: 500;
   transition: background-color .15s ease;
 }
 
@@ -453,7 +453,7 @@ td { overflow-wrap: anywhere; }
 :where(#Catalog > table, #Cart table, #Content > table, #Catalog table table) > tbody > tr > th {
   background: var(--surface-muted);
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 :where(#Cart, #Catalog > table) :where(input[size="3"], input[size="4"]) {
@@ -511,7 +511,7 @@ td { overflow-wrap: anywhere; }
   border-radius: var(--radius);
 }
 
-.adopt-content legend { font-weight: 650; }
+.adopt-content legend { font-weight: 600; }
 .adopt-content label { display: block; margin-top: var(--space-2); }
 
 .adopt-content :where(input[type="text"], input[type="number"], select, textarea) {
@@ -543,6 +543,7 @@ td { overflow-wrap: anywhere; }
 
 .adopt-animal label { display: inline-block; margin: 0 var(--space-1) 0 0; }
 .adopt-error { display: block; color: var(--error); }
+.photo-privacy { padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--brand-tint); word-break: keep-all; }
 
 .adopt-category span {
   display: inline-block;
@@ -654,7 +655,7 @@ td { overflow-wrap: anywhere; }
   border-radius: var(--radius);
   background: var(--surface);
   text-decoration: none;
-  font-weight: 650;
+  font-weight: 500;
 }
 
 .shop-categories a:hover { background: var(--brand-tint); }
@@ -707,10 +708,10 @@ td { overflow-wrap: anywhere; }
 .shop-meta dt { color: var(--text-muted); }
 .shop-page .shop-description { margin: var(--space-4) 0; max-width: 45ch; }
 .shop-item-attributes:empty { display: none; }
-.shop-stock { display: inline-block; width: fit-content; margin: var(--space-2) 0 0; font-size: .875rem; font-weight: 650; }
+.shop-stock { display: inline-block; width: fit-content; margin: var(--space-2) 0 0; font-size: .875rem; font-weight: 600; }
 .shop-page .is-available { color: var(--positive); }
 .shop-page .is-unavailable { color: var(--error); }
-.shop-page .shop-price { color: var(--brand); margin: var(--space-3) 0; font-size: 2rem; font-weight: 750; }
+.shop-page .shop-price { color: var(--brand); margin: var(--space-3) 0; font-size: 2rem; font-weight: 700; }
 .shop-money, .shop-price { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .shop-section { margin-top: var(--space-7); }
@@ -756,12 +757,12 @@ td { overflow-wrap: anywhere; }
 
 .shop-page .cart-amounts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
 .cart-amounts dt { font-size: .875rem; color: var(--text-muted); }
-.cart-amounts dd { display: flex; align-items: center; min-height: 44px; font-weight: 650; }
+.cart-amounts dd { display: flex; align-items: center; min-height: 44px; font-weight: 600; }
 .cart-amounts input { width: 100%; max-width: 5rem; }
 .cart-remove { display: inline-flex; align-items: center; min-height: 44px; justify-self: start; }
 .cart-summary { padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-muted); }
 .cart-summary dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); padding: var(--space-4) 0; border-top: 1px solid var(--line); }
-.cart-summary dd { color: var(--brand); font-size: 1.25rem; font-weight: 750; }
+.cart-summary dd { color: var(--brand); font-size: 1.25rem; font-weight: 700; }
 .cart-summary .Button { display: flex; }
 
 .signin-layout {
@@ -776,7 +777,7 @@ td { overflow-wrap: anywhere; }
 
 .signin-brand { display: flex; flex-direction: column; min-width: 0; background: var(--surface-muted); border-radius: var(--radius) 0 0 var(--radius); }
 .signin-brand-copy, .signin-form { padding: clamp(var(--space-5), 5vw, var(--space-8)); }
-.signin-wordmark { display: inline-block; margin-bottom: var(--space-4); color: var(--brand); font-weight: 750; }
+.signin-wordmark { display: inline-block; margin-bottom: var(--space-4); color: var(--brand); font-weight: 700; }
 .signin-brand h2 { font-size: clamp(1.5rem, 3vw, 2.125rem); }
 .signin-brand p { margin: 0; }
 .signin-brand img { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: auto; object-fit: cover; border-radius: 0 0 0 var(--radius); }
@@ -785,7 +786,7 @@ td { overflow-wrap: anywhere; }
 .signin-form form, .account-field { display: grid; gap: var(--space-2); min-width: 0; }
 .signin-form form :is(label:not(:first-child), button) { margin-top: var(--space-3); }
 .signin-form input, .account-field :is(input, select) { width: 100%; min-height: 44px; }
-.signin-form label, .account-field label { font-weight: 650; }
+.signin-form label, .account-field label { font-weight: 600; }
 .signin-register { margin: var(--space-5) 0 0; padding-top: var(--space-4); border-top: 1px solid var(--line); }
 
 .registration-heading, .registration-form { max-width: 960px; margin-inline: auto; }
@@ -837,23 +838,56 @@ td { overflow-wrap: anywhere; }
 
 .form-wide { grid-column: 1 / -1; }
 
-#Catalog.conditions-page { max-width: 61rem; }
+/* 생활 조건 입력(데스크톱 기준): 왼쪽 질문, 오른쪽 입력, 눌러서 고르는 선택지 */
+#Catalog.conditions-page { max-width: 61rem; padding-inline: var(--space-6); }
 .conditions-page :is(legend, label, p) { word-break: keep-all; overflow-wrap: break-word; }
 .conditions-page .living-conditions-form fieldset {
-  padding: clamp(1rem, 3vw, 2rem);
-  background: var(--surface);
+  display: flow-root;
+  margin: 0;
+  padding: var(--space-5) 0 var(--space-5) 17rem;
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 -1px 0 var(--line);
 }
-.conditions-page .living-conditions-form > fieldset:has(#additionalConditions) { grid-column: 1 / -1; }
-.conditions-page .living-conditions-form legend { font-size: 1.2rem; }
-.conditions-page .living-conditions-form label { margin-block: 0 var(--space-2); font-weight: 650; }
+.conditions-page .living-conditions-form legend { float: left; width: 15rem; margin-left: -17rem; padding: 0; font-size: 1.1rem; font-weight: 700; }
+.conditions-page .living-conditions-form :is(label, .field-label) { margin: var(--space-4) 0 var(--space-2); font-weight: 600; }
 .conditions-page .living-conditions-form :is(p, .adopt-error) { margin-top: var(--space-2); }
-.conditions-page .living-conditions-form .account-fields { grid-template-columns: minmax(0, 1fr); }
-.conditions-page .living-conditions-form select { height: 44px; }
+.conditions-page .living-conditions-form .field-help { color: var(--text-muted); font-size: .875rem; }
 .conditions-page .living-conditions-form :is(input[type="text"], input[type="number"], select, textarea) {
   box-sizing: border-box;
   max-width: none;
   width: 100%;
+  min-height: 48px;
 }
+.conditions-page .choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); max-width: 24rem; }
+.conditions-page .living-conditions-form #careHours { max-width: 12rem; }
+.conditions-page .living-conditions-form .choice label { position: relative; margin: 0; cursor: pointer; }
+.conditions-page .choice input { position: absolute; opacity: 0; }
+.conditions-page .choice span {
+  display: block;
+  padding: var(--space-3);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+}
+.conditions-page .living-conditions-form :is(.choice label, .adopt-category) { font-weight: 500; }
+.conditions-page .choice input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 3px; }
+.conditions-page .living-conditions-form:not(:has(#hasPets-true:checked)) .pet-kinds { display: none; }
+
+/* TDS 방식의 형태만 차용: 색은 기존 토큰 유지 */
+.conditions-page { --radius: 12px; }
+.conditions-page .living-conditions-form fieldset > legend + :is(label, .field-help) { margin-top: 0; }
+.conditions-page .shop-heading h1 { font-size: 1.75rem; letter-spacing: -0.02em; }
+.conditions-page .living-conditions-form :is(input[type="text"], input[type="number"], textarea, .choice span) {
+  border-color: transparent;
+  background: var(--surface-muted);
+}
+.conditions-page .living-conditions-form :is(input[type="text"], input[type="number"], textarea):focus {
+  border-color: var(--brand);
+  background: var(--surface);
+}
+.conditions-page .living-conditions-form .choice input:checked + span { border-color: var(--brand); background: var(--brand-tint); color: var(--brand); font-weight: 600; }
 .conditions-page .adopt-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -904,8 +938,8 @@ td { overflow-wrap: anywhere; }
   text-align: center;
 }
 .conditions-page #category-status { margin-bottom: 0; }
-.conditions-page .conditions-photo { border-style: dashed; }
-.conditions-page .form-actions { display: flex; justify-content: flex-end; }
+.conditions-page .form-actions { display: flex; justify-content: flex-end; box-shadow: 0 -1px 0 var(--line); padding-top: var(--space-5); }
+.conditions-page .form-actions input { min-width: 16rem; min-height: 48px; }
 
 .order-page .order-progress { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .order-progress .step-done { color: var(--brand); border-color: var(--control-line); }
@@ -960,6 +994,8 @@ td { overflow-wrap: anywhere; }
 .order-total strong, .order-summary dd { color: var(--brand); font-size: 1.25rem; font-weight: 700; }
 
 @media (max-width: 900px) {
+  .conditions-page .living-conditions-form fieldset { padding-left: 0; }
+  .conditions-page .living-conditions-form legend { float: none; width: auto; margin: 0 0 var(--space-4); }
   .conditions-page .adopt-categories { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 768px) {
@@ -970,7 +1006,6 @@ td { overflow-wrap: anywhere; }
 }
 @media (max-width: 520px) {
   .conditions-page .adopt-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .conditions-page .form-actions input { width: 100%; white-space: normal; }
   .account-edit button[type="submit"], .order-page button[type="submit"] { width: 100%; }
 }
 
@@ -1019,13 +1054,6 @@ td { overflow-wrap: anywhere; }
 @media (max-width: 560px) {
   .final-page .shop-table :is(th, td) { padding: var(--space-2); }
   .order-progress li { padding-inline: var(--space-1); font-size: .875rem; }
-}
-
-@media (min-width: 850px) {
-  .living-conditions-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
-  .living-conditions-form > :not(fieldset), .living-conditions-form > fieldset:has(input[type="file"], .adopt-categories) { grid-column: 1 / -1; }
-  .living-conditions-form > fieldset { margin: 0; }
-  .living-conditions-form > input[type="submit"] { justify-self: start; }
 }
 
 /* 근거 정보 아이콘(ⓘ): 호버·포커스 시 승인 근거 표시 */

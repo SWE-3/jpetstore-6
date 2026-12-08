@@ -55,11 +55,11 @@ public class SupplyCatalogController {
 
   static {
     Map<String, String> categories = new LinkedHashMap<>();
-    categories.put("FISH", "어류");
+    categories.put("FISH", "물고기");
     categories.put("DOGS", "강아지");
     categories.put("REPTILES", "파충류");
     categories.put("CATS", "고양이");
-    categories.put("BIRDS", "조류");
+    categories.put("BIRDS", "새");
     CATEGORIES = Collections.unmodifiableMap(categories);
     Map<String, String> supplies = new LinkedHashMap<>();
     supplies.put("feeding", "먹이·급수");
