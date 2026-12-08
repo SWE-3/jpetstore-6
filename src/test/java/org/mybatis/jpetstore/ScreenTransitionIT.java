@@ -162,6 +162,12 @@ class ScreenTransitionIT {
     angelfish.$("[role='status']").shouldHave(exactText("선택한 동물"));
     angelfish.$("a[href$='/adopt/photo']").click();
     $(".adopt-content").shouldHave(text("선택한 동물 · Angelfish"));
+    $("#compositeHeading").shouldBe(visible);
+    $(".adopt-content section").shouldHave(text("현재 AI 합성이 연결되지 않아 합성을 요청할 수 없습니다."));
+    $(".adopt-content img[src^='data:']").shouldNot(exist);
+    $(".adopt-content a[href$='/adopt/supplies']").click();
+    $(".adopt-content").shouldHave(text("Angelfish"));
+    open("/adopt/photo");
     $(".adopt-content img[src*='/adopt/photo/original/']").shouldBe(visible)
         .shouldHave(domAttribute("src", originalPhoto));
     $("#devicePhoto").uploadFile(image.toFile());

@@ -39,7 +39,31 @@
             <input type="hidden" name="revision" value="<c:out value='${revision}'/>">
             <button type="submit">저장된 사진 삭제</button>
         </form>
-        <p>사진이 준비됐습니다. 이미지 합성 기능은 준비 중입니다.</p>
+        <section aria-labelledby="compositeHeading">
+            <h2 id="compositeHeading">선택한 동물과의 가상 체험</h2>
+            <p>합성 이미지는 가상 체험용입니다. 동물의 실제 크기나 사육 적합성을 판단하는 근거로 사용할 수 없습니다.</p>
+            <c:choose>
+                <c:when test="${compositeState eq 'READY'}">
+                    <p role="status">합성 요청이 접수되어 대기 중입니다.</p>
+                </c:when>
+                <c:when test="${compositeState eq 'RUNNING'}">
+                    <p role="status">사진을 합성하고 있습니다. 다시 요청할 필요가 없습니다.</p>
+                </c:when>
+                <c:when test="${compositeState eq 'SUCCEEDED'}">
+                    <h3>합성 결과</h3>
+                    <img src="<c:out value='${compositeImage}'/>" alt="집 사진에 선택한 동물을 합성한 결과" style="max-width: 100%; max-height: 28rem;">
+                </c:when>
+                <c:when test="${compositeState eq 'FAILED'}">
+                    <p role="status">합성에 실패했습니다. 원본 사진과 동물 선택은 유지됩니다. 현재 재시도 기능은 준비 중입니다.</p>
+                </c:when>
+                <c:otherwise>
+                    <p>원본 사진이 준비되었습니다. 현재 AI 합성이 연결되지 않아 합성을 요청할 수 없습니다.</p>
+                </c:otherwise>
+            </c:choose>
+            <c:if test="${compositeState eq 'READY' or compositeState eq 'RUNNING'}">
+                <p><a href="<c:url value='/adopt/photo'/>">합성 상태 새로고침</a></p>
+            </c:if>
+        </section>
     </c:if>
 
     <c:if test="${photoSkipped}">
@@ -76,7 +100,7 @@
             <button type="submit">사진과 이미지 합성 건너뛰기</button>
         </form>
     </c:if>
-    <p><a href="<c:url value='/adopt/supplies'/>">필수 준비물 및 예상 비용 확인</a></p>
+    <p><c:if test="${not empty photo}">합성을 건너뛰어도 원본 사진은 유지됩니다. </c:if><a href="<c:url value='/adopt/supplies'/>">필수 준비물 및 예상 비용 확인</a></p>
 </main>
 
 <%@ include file="../common/IncludeBottom.jsp"%>
