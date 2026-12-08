@@ -83,7 +83,7 @@
             <p>선택한 동물의 승인된 필수 준비물 목록을 확인할 수 없어 예상 비용을 산정할 수 없습니다.</p>
         </c:when>
         <c:otherwise>
-            <p id="supplyQuantityHelp">미보유 준비물은 기본 1개와 추가 구매 개수로 계산합니다. 개수는 비용 계산용이며 사육 권장 수량과 별개입니다. 보유 항목은 비용에서 제외됩니다. 입력을 바꾼 뒤 다시 계산하면 예상 비용이 갱신됩니다.</p>
+            <p id="supplyQuantityHelp">기본 1개씩 계산하고 보유한 항목은 제외합니다. 수량은 사육 권장량이 아닙니다.</p>
             <c:url var="suppliesUrl" value="/adopt/supplies"/>
             <form id="supplyEstimateForm" action="${suppliesUrl}" method="post">
                 <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
@@ -108,12 +108,12 @@
                                 </c:forEach>
                             </select>
                         </c:if>
-                        <p>상품 단가 ·
+                        <c:if test="${fn:length(options) le 1}"><p>상품 단가 ·
                             <c:choose>
                                 <c:when test="${line.unitPrice ne null}"><fmt:formatNumber value="${line.unitPrice}" pattern="#,##0"/>원</c:when>
                                 <c:otherwise>미산정</c:otherwise>
                             </c:choose>
-                        </p>
+                        </p></c:if>
                         <details class="source-details">
                             <summary>상품 정보</summary>
                         <p>규격 · <c:out value="${empty line.specification ? '확인되지 않음' : line.specification}"/></p>
@@ -168,9 +168,8 @@
                             <label>
                                 <input type="checkbox" name="cartSupplyIds" value="<c:out value='${line.supplyId}'/>"
                                     ${not line.owned and (cartSelectedItems eq null or cartSelectedItems[line.supplyId] eq line.itemId) ? 'checked' : ''}>
-                                장바구니에 담을 상품으로 선택
+                                장바구니에 담기 (<output data-cart-quantity><c:out value="${line.purchaseQuantity}"/></output>개)
                             </label>
-                            <p>구매 수량 · <output data-cart-quantity><c:out value="${line.purchaseQuantity}"/></output>개</p>
                         </c:if>
                     </fieldset>
                 </c:forEach>
