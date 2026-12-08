@@ -1,6 +1,6 @@
 {
   "audit_date": "2026-12-08",
-  "basis": "PR65 내용 교정 후 저장소 및 로컬 개발 DB 재검증; 원격 master 2544106 기준 확인",
+  "basis": "PR65 내용 교정 후 저장소 및 로컬 개발 DB 재검증; 원격 master 2fd4529 (PR64 포함) 기준 확인",
   "counts": {
     "animal_products": 26,
     "animal_items": 48,

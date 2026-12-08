@@ -45,7 +45,7 @@ JPetStore RAG 더미 데이터 사용 안내
   psql -h localhost -U jpetstore -d jpetstore -v ON_ERROR_STOP=1 -f src/main/resources/database/postgresql_rag_seed.sql
 RAG 입력 파일 경로: rag-data/rag_documents.jsonl
 SQL 파일은 src/main/resources/database/에, 나머지 파일은 rag-data/에 배치했다.
-파일 배치만 수행했으며 DB 입력과 임베딩 생성은 별도 작업이다.
+신규 DB 입력은 위 절차를 따르며 실제 임베딩 생성은 별도 작업이다. 기존 DB 내용 교정은 docs/DATA_CONTENT_AUDIT.md의 보호된 갱신 절차를 사용한다.
 public.product(productid)가 있어야 하며 26개 상품 중 누락이 있으면 트랜잭션을 롤백한다.
 기존 product/item/inventory 데이터는 수정하지 않는다.
 같은 파일은 여러 번 실행해도 중복 행이 생기지 않는다. 동일 ID의 더미 문서는 갱신한다.
@@ -54,7 +54,7 @@ public.product(productid)가 있어야 하며 26개 상품 중 누락이 있으�
 4. RAG 입력
 - 아래는 개발용 검색 실험 절차다. 운영 검색에는 검토·승인된 문서 버전만 공급하고 합성 정책·비교·시연 카탈로그를 운영 양육 지식으로 일괄 승인하지 않는다.
 - 2026-12-08 내용 수정과 참고 자료, 기존 DB·인덱스 갱신 절차는 docs/ANIMAL_CONTENT_REVIEW.md를 참고한다. 전문 검토와 실제 검색 평가는 별도다.
-- rag_documents.jsonl만 문서 컬렉션에 입력한다. 1줄이 검색 문서 1건이다.
+- 기본 검색 실험에는 rag_documents.jsonl, 첫 14일 계획에는 jpetstore_first14_rag.jsonl을 구분해 공급한다. 1줄이 검색 문서 1건이다. 현재 FastAPI rag 모드는 first14 JSONL을 읽으며 벡터 검색 성공을 의미하지 않는다.
 - 임베딩 입력은 title + 줄바꿈 + content로 구성한다.
 - id는 문서 ID, metadata는 필터와 출처·상품 연결에 보존한다.
 - 이미 주제별로 짧게 나눠 두었으므로 최초 테스트에서는 추가 분할하지 않는다.

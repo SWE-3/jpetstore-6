@@ -15,7 +15,7 @@
     "dangerous_catalog_options_flagged"
   ],
   "files": {
-    "README_ko.txt": "db6dba618bf957aa5debaa1d3a1e5b9136b7f727597f0ed51e43e186ce572022",
+    "README_ko.txt": "dae01b91237770be3bbd5ce6fac508f4592ecb001213f79cabaf4449e1351d85",
     "animal_profiles.json": "4d02c2501506ba5532b2f816ec293b4332d02e835f8a9a472e365463bf86495c",
     "animal_traits_ko.txt": "1f6cb8c074eacc7a60b93a93a1ba571c780bf5a905721f8e9d18eb660a465162",
     "care_eligibility_drafts.json": "f020ee2f403f8b14cb1338ee5014fd9f5737d4d96a50eb4597339d4628fd01af",
@@ -23,7 +23,7 @@
     "database_validation_report.json": "1b642ca1813045957cba309abf8fc8d53fa834c3e272026e3ce49a5f6cb40882",
     "essential_supplies.json": "73d1d57a08de9fd743183c83fcba64338df9592001684b7f3c28b96d085668b2",
     "first14_eval_questions.jsonl": "d2dfe69ba8a23088bfff8b635edc19e0bb294b30142aad93cf9e6584debc555b",
-    "jpetstore_first14_README.md": "20f19e61bff57ad0e2742f51a36b14f066635c50fff7b252a60469f1edb1e84b",
+    "jpetstore_first14_README.md": "30b152162fae004f075c87d3d5820fdbf60133a6eeff90cc8eb9b7e178ae7789",
     "jpetstore_first14_rag.jsonl": "b4e80337c0bcadd0c5802ae81c2e4a46f50676522379610db378ffa4d6172da2",
     "rag_documents.jsonl": "9a53c9bf3e860c201831748768a8eb05529c2633396d39a68daa3511d8b4adce",
     "rag_eval_questions.jsonl": "4b7fc4e99cffa83a018f6d0bfab3e4b60e8302a872f2381161bd732617664ce1",

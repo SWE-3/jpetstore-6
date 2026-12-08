@@ -69,14 +69,14 @@ WHERE metadata @> jsonb_build_object(
 
 ## 서비스용 데이터 정리 결과 (2026-12-04)
 
-사용자 결정에 따라 준비물 추천은 **필수 용품만** 대상으로 하고, 추천 수량은 관리하지 않습니다. PRD·TRD의 기존 수량·필수/선택 표기는 이 작업 범위에서 해당 결정으로 조정합니다. 구매할 상품과 장바구니 수량은 별도의 사용자 선택이며 자동으로 추가하지 않습니다. 기존 486개 돌봄 문서의 본문은 보존했습니다.
+사용자 결정에 따라 준비물 추천은 **필수 용품만** 대상으로 하고, 추천 수량은 관리하지 않습니다. PRD·TRD의 기존 수량·필수/선택 표기는 이 작업 범위에서 해당 결정으로 조정합니다. 구매할 상품과 장바구니 수량은 별도의 사용자 선택이며 자동으로 추가하지 않습니다. 이후 내용 교정은 원문·SQL·참조 버전을 함께 갱신하며 아래 최신 교정 결과를 따릅니다.
 
 | 파일 | 용도 | 검색 색인 입력 |
 | --- | --- | --- |
-| `rag-data/essential_supplies.json` | 필수 용품 후보 35종류, 24종 동물과의 연결 184건 | 아니요. 준비물 목록·보유 체크의 구조화 데이터 |
+| `rag-data/essential_supplies.json` | 필수 용품 후보 35종류, 24종 동물과의 연결 195건 | 아니요. 준비물 목록·보유 체크의 구조화 데이터 |
 | `rag-data/care_eligibility_drafts.json` | 동물 26종의 추천 조건 검토 양식 | 아니요. 검토 전 조건을 추천에 사용하지 않음 |
 | `rag-data/care_plan_input.schema.json` | 입양일·시간대·생활 조건·종 확인·보유 용품·병원 확정 일정의 입력 계약 초안 | 아니요. 사용자별 입력 구조 |
-| `rag-data/source_registry.json` | 기존 출처와 보완한 용품 출처 39개의 검토 상태·문서 연결 | 아니요. 출처 관리 자료 |
+| `rag-data/source_registry.json` | 기존 출처와 보완한 용품 출처 40개의 검토 상태·문서 연결 | 아니요. 출처 관리 자료 |
 | `rag-data/first14_eval_questions.jsonl` | 새 문서의 검색·답변 평가 60건 | 아니요. 평가 정답 유출 방지 |
 | `rag-data/database_validation_report.json` | 격리 PostgreSQL 실행·반복 실행·롤백 검증 결과 | 아니요 |
 | `rag-data/validation_report.json`, `rag-data/manifest.json` | 정적 검증 결과 및 파일 해시 | 아니요 |
@@ -94,7 +94,7 @@ WHERE metadata @> jsonb_build_object(
 - [PR #11](https://github.com/SWE-3/jpetstore-6/pull/11)은 `adopt_care_profile` 테이블과 승인된 사육 조건 조회를 추가하는 작업입니다. 이 변경에서는 그 SQL·Mapper·Java 파일을 수정하지 않습니다.
 - 추천 조건 초안의 DB 대응 필드는 PR #11의 `productid`, `minimum_care_minutes`, `requires_walking`, `requires_pet_free_home`, `minimum_width_cm`, `minimum_depth_cm`, `source_id`, `source_version`, `evidence_summary`, `caution`과 맞췄습니다.
 - 근거가 없는 조건을 만들지 않았습니다. `active=false`, `conditions_supported=false`, `approved_at=null`이며 미확정 수치·불리언은 `null`입니다. 0이나 false로 치환하면 미확인 상태를 적합으로 오판할 수 있습니다. 출처·버전·검토 조건을 채우고 승인받은 뒤 PR #11의 공급자로 연결해야 합니다.
-- JSON은 검토 양식이며 DB 적재나 공급자 구현이 아닙니다. 기존 RAG 프로필·일정은 승인된 추천 조건의 대체물이 아닙니다.
+- JSON 자체는 검토 양식입니다. 현재 비활성 초안 SQL과 PostgreSQL 공급자가 구현되어 있으며, RAG 프로필·일정은 승인된 추천 조건의 대체물이 아닙니다.
 
 ### 사용자별 계획과 건강 정보
 
@@ -114,12 +114,19 @@ python3 scripts/test_rag_database.py
 python3 scripts/validate_rag_data.py --refresh --self-test
 ```
 
-정적 검증은 626개 문서의 ID·본문 해시·SQL 일치, 상품/카테고리·출처·평가 참조, 24종의 일차 누락·중복, 종 확인 조건, 필수 용품 연결, 미검토 추천 조건의 비활성 상태를 검사합니다. 잘못된 입력 8개를 거부하는 자체 검사도 포함합니다. 기존 manifest의 잘못된 해시를 갱신했고 first14 및 새 자료를 등록했습니다.
+정적 검증은 626개 문서의 ID·본문 해시·SQL 일치, 상품/카테고리·출처·평가 참조, 24종의 일차 누락·중복, 종 확인 조건, 필수 용품 연결, 미검토 추천 조건의 비활성 상태를 검사합니다. 잘못된 입력 16개를 거부하는 자체 검사도 포함합니다. 기존 manifest의 잘못된 해시를 갱신했고 first14 및 새 자료를 등록했습니다.
 
 새 격리 PostgreSQL 클러스터에서 기본·first14 시드를 두 번 실행해 626건 유지, JSONL과 DB 내용 일치, 기존 PRODUCT·ITEM·INVENTORY 보존, 카탈로그 누락 시 트랜잭션 롤백을 확인했습니다. 실제 사용자 DB는 사용하지 않았습니다. DB 보고서의 SQL 해시가 바뀌면 격리 DB 검증을 다시 수행해야 합니다.
 
-남은 작업은 판매 용품 등록·ITEM 연결, 필수 후보·추천 조건의 담당자 검토와 승인, 계획 입력 검증·화면·서비스 연동, 실제 임베딩·검색 품질 평가입니다. 원래 문서의 `source_review_status`는 제공자가 기록한 상태입니다. 이번 작업에서 37개 기존 출처 전체의 내용이나 의료적 정확성을 재검증한 것은 아니며 `source_registry.json`의 검토 상태를 확인해야 합니다.
+현재 시연 상품·ITEM·가격·장바구니 연결과 Java→FastAPI JSONL 양육 계획 연동은 구현·검증되어 있습니다. 실제 상품 SKU/사진/사양 확정, 필수 후보·추천 조건의 전문 검토·승인과 실제 임베딩·검색 품질 평가는 남아 있습니다. 출처 40개에 임상 승인을 부여한 것이 아니며 `source_registry.json`의 검토 상태를 확인해야 합니다.
 
 ## PostgreSQL 승인 연결
 
-원본 문서를 자동 승인하지 않고 문서 ID·본문 해시·적용 범위에 대한 별도 검토를 관리한다. `scripts/prepare_adoption_data.py`로 비활성 검토 SQL을 준비하고 [승인 데이터 연결 가이드](../docs/APPROVED_ADOPTION_DATA.md)를 따른다. PostgresqlApprovedCarePlanSources와 PostgresqlApprovedSupplies가 승인 후 데이터를 공급한다. 기존 문서·프로필 JSON의 내용은 변경하지 않는다.
+원본 문서를 자동 승인하지 않고 문서 ID·본문 해시·적용 범위에 대한 별도 검토를 관리한다. `scripts/prepare_adoption_data.py`로 비활성 검토 SQL을 준비하고 [승인 데이터 연결 가이드](../docs/APPROVED_ADOPTION_DATA.md)를 따른다. PostgresqlApprovedCarePlanSources와 PostgresqlApprovedSupplies가 승인 후 데이터를 공급한다. 비활성 초안 가져오기는 기존 문서·프로필 JSON을 변경하지 않는다. 본문 교정은 별도의 명시적 opt-in 절차로 수행한다.
+
+
+## 최신 내용 교정 및 기존 DB 갱신 (2026-12-08)
+
+35종 용품의 용도·제한 설명, 195개 연결, 파충류 준비물·먹이 보완과 일반 계획의 개체 적용 범위를 반영했습니다. 가격은 서비스의 USD·소수점 두 자리 및 현재 DB 값으로 처리합니다. 실제 구매 수량·접종일·투약량을 RAG가 만들어내지 않습니다.
+
+기존 DB는 원문 시드를 무조건 덮어쓰지 말고 [교정 SQL 적용 안내](../docs/DATA_CONTENT_AUDIT.md#다른-팀원-db에-적용)를 따릅니다. 로컬 개발 DB에는 사용자 요청으로 교정을 적용해 오래된 사육/용품 근거 버전을 0건으로 맞췄습니다. 가격·재고·실판매 상태·임상 승인 상태는 보존했습니다. 이는 별도 격리 PostgreSQL 검증과 구분합니다.
