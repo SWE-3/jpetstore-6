@@ -15,6 +15,7 @@
        limitations under the License.
 
 --%>
+<%@ page pageEncoding="UTF-8" %>
         <fieldset>
             <legend>기본 정보</legend>
             <div class="account-fields">

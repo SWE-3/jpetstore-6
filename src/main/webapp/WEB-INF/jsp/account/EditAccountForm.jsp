@@ -28,7 +28,7 @@
 
         <fieldset>
             <legend>계정 정보</legend>
-            <p>아이디 <strong><c:out value="<c:out value='${account.username}'/>" /></strong></p>
+            <p>아이디 <strong><c:out value="${account.username}" /></strong></p>
             <div class="account-fields">
                 <div class="account-field"><label for="edit-password">새 비밀번호</label><input id="edit-password" type="password" name="password" autocomplete="new-password" /></div>
                 <div class="account-field"><label for="edit-repeat">새 비밀번호 확인</label><input id="edit-repeat" type="password" name="repeatedPassword" autocomplete="new-password" /></div>

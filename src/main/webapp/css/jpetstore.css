@@ -416,10 +416,6 @@ input[type="file"] {
   border-top: 1px solid var(--line);
   color: var(--text-muted);
 }
-#Banner:empty { display: none; }
-
-#Banner img { max-width: 100%; height: auto; }
-
 /* 기존 JSP의 콘텐츠와 표 구조를 유지한다. */
 #Main, #Catalog {
   box-sizing: border-box;
@@ -841,12 +837,18 @@ td { overflow-wrap: anywhere; }
 
 .form-wide { grid-column: 1 / -1; }
 
+#Catalog.conditions-page { max-width: 61rem; }
+.conditions-page :is(legend, label, p) { word-break: keep-all; overflow-wrap: break-word; }
 .conditions-page .living-conditions-form fieldset {
   padding: clamp(1rem, 3vw, 2rem);
   background: var(--surface);
 }
 .conditions-page .living-conditions-form > fieldset:has(#additionalConditions) { grid-column: 1 / -1; }
 .conditions-page .living-conditions-form legend { font-size: 1.2rem; }
+.conditions-page .living-conditions-form label { margin-block: 0 var(--space-2); font-weight: 650; }
+.conditions-page .living-conditions-form :is(p, .adopt-error) { margin-top: var(--space-2); }
+.conditions-page .living-conditions-form .account-fields { grid-template-columns: minmax(0, 1fr); }
+.conditions-page .living-conditions-form select { height: 44px; }
 .conditions-page .living-conditions-form :is(input[type="text"], input[type="number"], select, textarea) {
   box-sizing: border-box;
   max-width: none;
