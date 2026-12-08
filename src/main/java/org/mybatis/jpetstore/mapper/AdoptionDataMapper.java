@@ -44,6 +44,7 @@ public interface AdoptionDataMapper {
     public String productName;
     public String productDescription;
     public String productCategory;
+    public String itemLabel;
   }
 
   List<KnowledgeRow> findApprovedKnowledge(String productId);

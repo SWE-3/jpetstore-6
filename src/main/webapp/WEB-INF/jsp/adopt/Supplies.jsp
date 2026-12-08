@@ -22,7 +22,7 @@
 <main id="Catalog" class="adopt-content final-adopt" lang="ko">
     <header class="shop-heading"><h1>준비물과 예상 비용</h1><p>품목과 수량을 확인하고 필요한 준비물을 선택하세요.</p></header>
     <p>선택한 동물 · <c:out value="${animalName}"/></p>
-    <p><a href="<c:url value='/adopt/care-plan'/>">양육 계획로 돌아가기</a></p>
+    <p><a href="<c:url value='/adopt/care-plan'/>">양육 계획으로 돌아가기</a></p>
 
     <c:if test="${not empty supplyError}">
         <p class="adopt-error" role="alert"><c:out value="${supplyError}"/></p>
@@ -111,6 +111,15 @@
                         <c:if test="${demoItem}">
                             <p>규격·가격·재고는 시연용 임시 데이터입니다. 실제 판매 및 사육 권장 정보와 별개입니다.</p>
                         </c:if>
+                        <c:set var="options" value="${supplyOptions[line.supplyId]}"/>
+                        <c:if test="${fn:length(options) gt 1}">
+                            <label for="supplyOption${row.index}">상품 선택</label>
+                            <select id="supplyOption${row.index}" name="cartItem.<c:out value='${line.supplyId}'/>" data-supply-option>
+                                <c:forEach var="option" items="${options}">
+                                    <option value="<c:out value='${option.itemId}'/>" ${option.itemId eq line.itemId ? 'selected' : ''}><c:out value="${option.attribute1}"/> · <fmt:formatNumber value="${option.listPrice}" pattern="#,##0"/>원<c:if test="${not empty option.attribute2}"> · <c:out value="${option.attribute2}"/></c:if></option>
+                                </c:forEach>
+                            </select>
+                        </c:if>
                         <p>상품 단가 ·
                             <c:choose>
                                 <c:when test="${line.unitPrice ne null}"><fmt:formatNumber value="${line.unitPrice}" pattern="#,##0"/>원</c:when>
@@ -150,11 +159,13 @@
                             </c:choose>
                         </p>
                         <c:if test="${not empty line.itemId and line.unitPrice ne null and saleStatuses[line.supplyId] eq 'SELLABLE' and line.stockState ne 'OUT_OF_STOCK' and line.stockState ne 'UNKNOWN'}">
-                            <input type="hidden" name="cartItem.<c:out value='${line.supplyId}'/>" value="<c:out value='${line.itemId}'/>">
+                            <c:if test="${fn:length(options) le 1}">
+                                <input type="hidden" name="cartItem.<c:out value='${line.supplyId}'/>" value="<c:out value='${line.itemId}'/>">
+                            </c:if>
                             <input type="hidden" name="cartPrice.<c:out value='${line.supplyId}'/>" value="<c:out value='${line.unitPrice}'/>" data-cart-price>
                             <label>
                                 <input type="checkbox" name="cartSupplyIds" value="<c:out value='${line.supplyId}'/>"
-                                    ${not line.owned and cartSelectedItems[line.supplyId] eq line.itemId ? 'checked' : ''}>
+                                    ${not line.owned and (cartSelectedItems eq null or cartSelectedItems[line.supplyId] eq line.itemId) ? 'checked' : ''}>
                                 장바구니에 담을 상품으로 선택
                             </label>
                             <p>구매 수량 · <output data-cart-quantity><c:out value="${line.purchaseQuantity}"/></output>개</p>
@@ -168,7 +179,7 @@
                     <button id="addSelectedSupplies" type="submit" formaction="${supplyCartUrl}">선택한 준비물 장바구니에 담기</button>
                 </c:if>
             </form>
-            <p><a href="<c:url value='/cart'/>">기존 장바구니 보기</a></p>
+            <p><a href="<c:url value='/catalog/supplies'/>">용품 더 보기</a> · <a href="<c:url value='/cart'/>">기존 장바구니 보기</a></p>
             <section aria-labelledby="supplyTotal">
                 <h2 id="supplyTotal">전체 예상 비용</h2>
                 <c:choose>

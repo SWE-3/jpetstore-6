@@ -116,6 +116,16 @@ docker exec 컨테이너 psql -X -U 사용자 -d jpet_demo -f /tmp/jpet-sql/jpet
 - 사육 조건은 제한 없음, 화면에 `[시연용]` 표시. 생활 조건에 따른 추천 걸러내기 확인 불가
 - AI 설명·합성은 FastAPI `llm` 모드와 API 키 필요, 14일 계획은 `rag` 모드로 가능
 
+### 가상 용품 후보(보급형·기본형·고급형)
+
+통합 SQL에는 포함. 가상 용품을 이미 적용한 DB는 아래 파일 추가 실행.
+
+```bash
+PGOPTIONS="-c jpetstore.allow_demo_supplies=on" psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-demo-supply-options.sql
+```
+
+- 같은 연결 상품의 품목이 선택 후보, 기본값은 승인된 연결 품목. 실제 상품 연결 시에도 동일 규칙
+
 ## 애플리케이션 실행
 
 저장소 루트에 `.env`가 없으면 `.env.example`을 복사한다. 기존 `.env`의 팀원별 설정은 유지한다. 애플리케이션 계정에는 대상 스키마 사용 권한과 필요한 테이블 조회·삽입·수정 권한이 필요하다.
