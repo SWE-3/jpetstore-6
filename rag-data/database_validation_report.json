@@ -14,8 +14,8 @@
   "sql_sha256": {
     "jpetstore-postgresql-schema.sql": "11433f2fef7e4c558a36481ecb1a314995b1c277ba6c5cd2312432acb0e99afe",
     "jpetstore-postgresql-dataload.sql": "5c3161e141e2fcd83ceede40f41992252f9dcdd9b8e51d5e7b79bf9972127210",
-    "postgresql_rag_seed.sql": "cff184744811baa893e63403136c8db96a26b3c3ac6f46c389b7c947617d6074",
-    "jpetstore_first14_rag_seed.sql": "560952d8746734f54b14289588f429dd598e2e19aa6c5e371b6f2df04732f10f"
+    "postgresql_rag_seed.sql": "056ad28a257e1241da4f55787f46cb4a00d1890795c675f4afb2806a6a2b3d85",
+    "jpetstore_first14_rag_seed.sql": "59e242529e0ed8e8b7fe0233f0373f20b3d066609a7a400fac17900ef2632ec5"
   },
   "not_tested": [
     "embeddings",

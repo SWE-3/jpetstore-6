@@ -50,6 +50,9 @@ with tempfile.TemporaryDirectory(prefix='jpet-rag-isolated-') as temporary:
             counts.append(query("SELECT count(*) FROM demo_rag.document;"))
         assert counts==['626','626'],counts
         assert query(catalog)==before
+        profiles=json.loads((root/'rag-data/animal_profiles.json').read_text())
+        stored_profiles=query("SELECT profile FROM demo_rag.animal_profile ORDER BY product_id;")
+        assert {p['product_id']:p for p in map(json.loads,stored_profiles.splitlines())}=={p['product_id']:p for p in profiles}
         for filename in ['rag_documents.jsonl','jpetstore_first14_rag.jsonl']:
             expected={r['id']:r for r in [json.loads(l) for l in (root/'rag-data'/filename).read_text().splitlines() if l.strip()]}
             dataset=next(iter(expected.values()))['metadata']['dataset_id']
