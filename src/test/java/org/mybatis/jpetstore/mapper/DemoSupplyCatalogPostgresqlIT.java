@@ -159,7 +159,7 @@ class DemoSupplyCatalogPostgresqlIT {
   private void loadDemo() throws Exception {
     // Keep the entire opt-in seed inside the test transaction so every test rolls back.
     String sql = Files.readString(Paths.get("src/main/resources/database/jpetstore-postgresql-demo-supplies.sql"),
-        StandardCharsets.UTF_8).replace("\nBEGIN;\n", "\n").replace("\nCOMMIT;\n", "\n");
+        StandardCharsets.UTF_8).replace("\r\n", "\n").replace("\nBEGIN;\n", "\n").replace("\nCOMMIT;\n", "\n");
     execute(sql);
     session.clearCache();
   }

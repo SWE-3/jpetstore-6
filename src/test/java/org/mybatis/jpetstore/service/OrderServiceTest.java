@@ -64,6 +64,11 @@ class OrderServiceTest {
   @InjectMocks
   private OrderService orderService;
 
+  @Test
+  void returnsNullForMissingOrder() {
+    assertThat(orderService.getOrder(1)).isNull();
+  }
+
   /**
    * Should return order when given order id with out line items.
    */
