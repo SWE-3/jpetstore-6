@@ -17,78 +17,33 @@
 --%>
 <%@ include file="../common/IncludeTop.jsp"%>
 
-<div id="Catalog">
-    <form method="post" action="${pageContext.request.contextPath}/order/new">
+<div id="Catalog" class="shop-page final-page" lang="ko">
+    <header class="shop-heading"><h1>주문 정보</h1><p>결제 화면에서는 예시 카드 정보를 사용하세요.</p></header>
+    <ol class="order-progress" aria-label="주문 단계"><li aria-current="step">주문 정보</li><li>주문 확인</li><li>주문 완료</li></ol>
+    <form class="registration-form" method="post" action="${pageContext.request.contextPath}/order/new">
 
-        <table>
-            <tr>
-                <th colspan=2>Payment Details</th>
-            </tr>
-            <tr>
-                <td>Card Type:</td>
-                <td>
-                    <select name="cardType">
+<fieldset><legend>결제 정보</legend><div class="account-fields">
+        <div class="account-field"><label for="order-cardType">카드 종류</label><select id="order-cardType" name="cardType">
                         <c:forEach var="type" items="${creditCardTypes}">
                             <option value="${type}">${type}</option>
                     </c:forEach>
-                    </select>
-                </td>
-            </tr>
-            <tr>
-                <td>Card Number:</td>
-                <td><input type="text" name="creditCard" value="${order.creditCard}" /> * Use a fake number!</td>
-            </tr>
-            <tr>
-                <td>Expiry Date (MM/YYYY):</td>
-                <td><input type="text" name="expiryDate" value="${order.expiryDate}" /></td>
-            </tr>
-            <tr>
-                <th colspan=2>Billing Address</th>
-            </tr>
+                    </select></div>
+        <div class="account-field"><label for="order-creditCard">카드 번호</label><input id="order-creditCard" type="text" name="creditCard" value="${order.creditCard}" /></div>
+        <div class="account-field"><label for="order-expiryDate">유효 기간 (MM/YYYY)</label><input id="order-expiryDate" type="text" name="expiryDate" value="${order.expiryDate}" /></div>
+        </div></fieldset>
+        <fieldset><legend>청구지</legend><div class="account-fields">
+        <div class="account-field"><label for="order-billToFirstName">이름</label><input id="order-billToFirstName" type="text" name="billToFirstName" value="${order.billToFirstName}" /></div>
+        <div class="account-field"><label for="order-billToLastName">성</label><input id="order-billToLastName" type="text" name="billToLastName" value="${order.billToLastName}" /></div>
+        <div class="account-field"><label for="order-billAddress1">기본 주소</label><input id="order-billAddress1" type="text" size="40" name="billAddress1" value="${order.billAddress1}" /></div>
+        <div class="account-field"><label for="order-billAddress2">상세 주소</label><input id="order-billAddress2" type="text" size="40" name="billAddress2" value="${order.billAddress2}" /></div>
+        <div class="account-field"><label for="order-billCity">도시</label><input id="order-billCity" type="text" name="billCity" value="${order.billCity}" /></div>
+        <div class="account-field"><label for="order-billState">주·도</label><input id="order-billState" type="text" size="4" name="billState" value="${order.billState}" /></div>
+        <div class="account-field"><label for="order-billZip">우편번호</label><input id="order-billZip" type="text" size="10" name="billZip" value="${order.billZip}" /></div>
+        <div class="account-field"><label for="order-billCountry">국가</label><input id="order-billCountry" type="text" size="15" name="billCountry" value="${order.billCountry}" /></div>
+        <label class="account-option"><input type="checkbox" name="shippingAddressRequired" value="true" /> 다른 배송지 사용</label>
+        </div></fieldset>
 
-            <tr>
-                <td>First name:</td>
-                <td><input type="text" name="billToFirstName" value="${order.billToFirstName}" /></td>
-            </tr>
-            <tr>
-                <td>Last name:</td>
-                <td><input type="text" name="billToLastName" value="${order.billToLastName}" /></td>
-            </tr>
-            <tr>
-                <td>Address 1:</td>
-                <td><input type="text" size="40" name="billAddress1" value="${order.billAddress1}" /></td>
-            </tr>
-            <tr>
-                <td>Address 2:</td>
-                <td><input type="text" size="40" name="billAddress2" value="${order.billAddress2}" /></td>
-            </tr>
-            <tr>
-                <td>City:</td>
-                <td><input type="text" name="billCity" value="${order.billCity}" /></td>
-            </tr>
-            <tr>
-                <td>State:</td>
-                <td><input type="text" size="4" name="billState" value="${order.billState}" /></td>
-            </tr>
-            <tr>
-                <td>Zip:</td>
-                <td><input type="text" size="10" name="billZip" value="${order.billZip}" /></td>
-            </tr>
-            <tr>
-                <td>Country:</td>
-                <td><input type="text" size="15" name="billCountry" value="${order.billCountry}" /></td>
-            </tr>
-
-            <tr>
-                <td colspan=2>
-                    <input type="checkbox" name="shippingAddressRequired" value="true" />
-                    Ship to different address...
-                </td>
-            </tr>
-
-        </table>
-
-        <input type="submit" name="newOrder" value="Continue" />
+        <button type="submit" name="newOrder" value="Continue">계속</button>
 
     </form>
 </div>

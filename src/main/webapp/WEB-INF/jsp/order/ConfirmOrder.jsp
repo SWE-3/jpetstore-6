@@ -17,95 +17,98 @@
 --%>
 <%@ include file="../common/IncludeTop.jsp"%>
 
-<div id="BackLink"><a href="${pageContext.request.contextPath}/catalog">Return to Main Menu</a></div>
+<div id="BackLink"><a href="${pageContext.request.contextPath}/catalog">메인으로 돌아가기</a></div>
 
-    <div id="Catalog">Please confirm the information below and then press continue...
+    <div id="Catalog" class="shop-page final-page" lang="ko">
+    <header class="shop-heading"><h1>주문 확인</h1></header>
+    <ol class="order-progress" aria-label="주문 단계"><li>주문 정보</li><li aria-current="step">주문 확인</li><li>주문 완료</li></ol>
+    <p>아래 주문 정보를 확인한 뒤 주문을 확정하세요.</p>
 
-        <table>
+        <div class="shop-table-scroll" tabindex="0" role="region" aria-label="주문 정보"><table class="shop-table">
             <tr>
                 <th align="center" colspan="2">
-                    <font size="4"><b>Order</b></font>
+                    주문 정보
                     <br />
                     <font size="3"><b>${order.formattedOrderDate}</b></font>
                 </th>
             </tr>
 
             <tr>
-                <th colspan="2">Billing Address</th>
+                <th colspan="2">청구지</th>
             </tr>
             <tr>
-                <td>First name:</td>
+                <td>이름</td>
                 <td><c:out value="${order.billToFirstName}" /></td>
             </tr>
             <tr>
-                <td>Last name:</td>
+                <td>성</td>
                 <td><c:out value="${order.billToLastName}" /></td>
             </tr>
             <tr>
-                <td>Address 1:</td>
+                <td>기본 주소</td>
                 <td><c:out value="${order.billAddress1}" /></td>
             </tr>
             <tr>
-                <td>Address 2:</td>
+                <td>상세 주소</td>
                 <td><c:out value="${order.billAddress2}" /></td>
             </tr>
             <tr>
-                <td>City:</td>
+                <td>도시</td>
                 <td><c:out value="${order.billCity}" /></td>
             </tr>
             <tr>
-                <td>State:</td>
+                <td>주·도</td>
                 <td><c:out value="${order.billState}" /></td>
             </tr>
             <tr>
-                <td>Zip:</td>
+                <td>우편번호</td>
                 <td><c:out value="${order.billZip}" /></td>
             </tr>
             <tr>
-                <td>Country:</td>
+                <td>국가</td>
                 <td><c:out value="${order.billCountry}" /></td>
             </tr>
             <tr>
-                <th colspan="2">Shipping Address</th>
+                <th colspan="2">배송지</th>
             </tr>
             <tr>
-                <td>First name:</td>
+                <td>이름</td>
                 <td><c:out value="${order.shipToFirstName}" /></td>
             </tr>
             <tr>
-                <td>Last name:</td>
+                <td>성</td>
                 <td><c:out value="${order.shipToLastName}" /></td>
             </tr>
             <tr>
-                <td>Address 1:</td>
+                <td>기본 주소</td>
                 <td><c:out value="${order.shipAddress1}" /></td>
             </tr>
             <tr>
-                <td>Address 2:</td>
+                <td>상세 주소</td>
                 <td><c:out value="${order.shipAddress2}" /></td>
             </tr>
             <tr>
-                <td>City:</td>
+                <td>도시</td>
                 <td><c:out value="${order.shipCity}" /></td>
             </tr>
             <tr>
-                <td>State:</td>
+                <td>주·도</td>
                 <td><c:out value="${order.shipState}" /></td>
             </tr>
             <tr>
-                <td>Zip:</td>
+                <td>우편번호</td>
                 <td><c:out value="${order.shipZip}" /></td>
             </tr>
             <tr>
-                <td>Country:</td>
+                <td>국가</td>
                 <td><c:out value="${order.shipCountry}" /></td>
             </tr>
 
-        </table>
+        </table></div>
 
         <form method="post" action="${pageContext.request.contextPath}/order/new">
             <input type="hidden" name="confirmed" value="true" />
-            <input type="submit" class="Button" value="Confirm" />
+            <button type="submit" class="Button">주문 확정</button>
         </form>
     </div>
 

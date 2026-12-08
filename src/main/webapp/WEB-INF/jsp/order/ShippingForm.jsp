@@ -17,51 +17,24 @@
 --%>
 <%@ include file="../common/IncludeTop.jsp"%>
 
-<div id="Catalog">
-    <form method="post" action="${pageContext.request.contextPath}/order/new">
+<div id="Catalog" class="shop-page final-page" lang="ko">
+    <header class="shop-heading"><h1>배송지 입력</h1><p>상품을 받을 주소를 확인하세요.</p></header>
+    <ol class="order-progress" aria-label="주문 단계"><li aria-current="step">주문 정보</li><li>주문 확인</li><li>주문 완료</li></ol>
+    <form class="registration-form" method="post" action="${pageContext.request.contextPath}/order/new">
         <input type="hidden" name="confirmed" value="false" />
 
-        <table>
-            <tr>
-                <th colspan=2>Shipping Address</th>
-            </tr>
+<fieldset><legend>배송지</legend><div class="account-fields">
+        <div class="account-field"><label for="order-shipToFirstName">이름</label><input id="order-shipToFirstName" type="text" name="shipToFirstName" value="${order.shipToFirstName}" /></div>
+        <div class="account-field"><label for="order-shipToLastName">성</label><input id="order-shipToLastName" type="text" name="shipToLastName" value="${order.shipToLastName}" /></div>
+        <div class="account-field"><label for="order-shipAddress1">기본 주소</label><input id="order-shipAddress1" type="text" size="40" name="shipAddress1" value="${order.shipAddress1}" /></div>
+        <div class="account-field"><label for="order-shipAddress2">상세 주소</label><input id="order-shipAddress2" type="text" size="40" name="shipAddress2" value="${order.shipAddress2}" /></div>
+        <div class="account-field"><label for="order-shipCity">도시</label><input id="order-shipCity" type="text" name="shipCity" value="${order.shipCity}" /></div>
+        <div class="account-field"><label for="order-shipState">주·도</label><input id="order-shipState" type="text" size="4" name="shipState" value="${order.shipState}" /></div>
+        <div class="account-field"><label for="order-shipZip">우편번호</label><input id="order-shipZip" type="text" size="10" name="shipZip" value="${order.shipZip}" /></div>
+        <div class="account-field"><label for="order-shipCountry">국가</label><input id="order-shipCountry" type="text" size="15" name="shipCountry" value="${order.shipCountry}" /></div>
+        </div></fieldset>
 
-            <tr>
-                <td>First name:</td>
-                <td><input type="text" name="shipToFirstName" value="${order.shipToFirstName}" /></td>
-            </tr>
-            <tr>
-                <td>Last name:</td>
-                <td><input type="text" name="shipToLastName" value="${order.shipToLastName}" /></td>
-            </tr>
-            <tr>
-                <td>Address 1:</td>
-                <td><input type="text" size="40" name="shipAddress1" value="${order.shipAddress1}" /></td>
-            </tr>
-            <tr>
-                <td>Address 2:</td>
-                <td><input type="text" size="40" name="shipAddress2" value="${order.shipAddress2}" /></td>
-            </tr>
-            <tr>
-                <td>City:</td>
-                <td><input type="text" name="shipCity" value="${order.shipCity}" /></td>
-            </tr>
-            <tr>
-                <td>State:</td>
-                <td><input type="text" size="4" name="shipState" value="${order.shipState}" /></td>
-            </tr>
-            <tr>
-                <td>Zip:</td>
-                <td><input type="text" size="10" name="shipZip" value="${order.shipZip}" /></td>
-            </tr>
-            <tr>
-                <td>Country:</td>
-                <td><input type="text" size="15" name="shipCountry" value="${order.shipCountry}" /></td>
-            </tr>
-
-        </table>
-
-        <input type="submit" name="newOrder" value="Continue" />
+        <button type="submit" name="newOrder" value="Continue">계속</button>
 
     </form>
 </div>

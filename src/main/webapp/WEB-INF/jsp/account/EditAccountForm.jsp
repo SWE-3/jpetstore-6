@@ -17,34 +17,26 @@
 --%>
 <%@ include file="../common/IncludeTop.jsp"%>
 
-<div id="Catalog">
-    <form method="post" action="${pageContext.request.contextPath}/account/edit">
+<div id="Catalog" class="shop-page final-page" lang="ko">
+    <header class="shop-heading"><h1>회원 정보 수정</h1><p>연락처, 주소와 관심 동물 설정을 관리하세요.</p></header>
+    <nav class="shop-categories" aria-label="계정 메뉴"><a aria-current="page" href="./edit">회원 정보</a><a href="../order/list">주문 내역</a></nav>
+    <form class="registration-form" method="post" action="${pageContext.request.contextPath}/account/edit">
         <input type="hidden" name="username" value="${account.username}" />
 
-        <h3>User Information</h3>
-
-        <table>
-            <tr>
-                <td>User ID:</td>
-                <td>${account.username}</td>
-            </tr>
-            <tr>
-                <td>New password:</td>
-                <td><input type="password" name="password" /></td>
-            </tr>
-            <tr>
-                <td>Repeat password:</td>
-                <td><input type="password" name="repeatedPassword" /></td>
-            </tr>
-        </table>
+        <fieldset>
+            <legend>계정 정보</legend>
+            <p>아이디 <strong><c:out value="${account.username}" /></strong></p>
+            <div class="account-fields">
+                <div class="account-field"><label for="edit-password">새 비밀번호</label><input id="edit-password" type="password" name="password" autocomplete="new-password" /></div>
+                <div class="account-field"><label for="edit-repeat">새 비밀번호 확인</label><input id="edit-repeat" type="password" name="repeatedPassword" autocomplete="new-password" /></div>
+            </div>
+        </fieldset>
 
         <%@ include file="IncludeAccountFields.jsp"%>
 
-        <input type="submit" name="editAccount" value="Save Account Information" />
+        <button type="submit" name="editAccount" value="Save Account Information">회원 정보 저장</button>
 
     </form>
-
-    <a href="${pageContext.request.contextPath}/order/list">My Orders</a>
 </div>
 
 <%@ include file="../common/IncludeBottom.jsp"%>
