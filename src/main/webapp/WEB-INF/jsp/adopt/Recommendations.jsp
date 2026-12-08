@@ -46,7 +46,7 @@
                     <h2><c:out value="${candidate.product.name}"/></h2>
                     <c:set var="product" value="${candidate.product}" />
                     <%@ include file="../catalog/IncludeBreedPresentation.jspf" %>
-                    <img class="final-pet-image" src="<c:out value='${breedImageUrl}'/>" alt="" loading="lazy" />" alt="" loading="lazy" />
+                    <img class="final-pet-image" src="<c:out value='${breedImageUrl}'/>" alt="" loading="lazy" />
                     <h3>충족한 생활 조건</h3>
                     <ul>
                         <c:forEach var="condition" items="${candidate.matchedConditions}">
