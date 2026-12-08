@@ -19,7 +19,7 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 <%@ include file="../common/IncludeTop.jsp"%>
 
-<main id="Catalog" class="adopt-content final-adopt" lang="ko">
+<main id="Catalog" class="adopt-content final-adopt wide-page" lang="ko">
     <header class="shop-heading"><h1>준비물과 예상 비용</h1><p>품목과 수량을 확인하고 필요한 준비물을 선택하세요.</p></header>
     <%@ include file="../catalog/IncludeBreedNames.jspf"%>
     <p>선택한 동물 · <c:out value="${empty breedNames[animalId] ? animalName : breedNames[animalId]}"/></p>
@@ -90,6 +90,8 @@
                 <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
                 <input type="hidden" name="revision" value="<c:out value='${revision}'/>">
                 <input type="hidden" name="cartRequestId" value="<c:out value='${cartRequestId}'/>">
+                <p class="info-note">상품·규격·가격·재고는 시연용 임시 데이터이며 실제 판매 및 사육 권장 정보와 별개입니다.</p>
+                <div class="card-grid card-grid--2">
                 <c:forEach var="line" items="${estimate.lines}" varStatus="row">
                     <c:set var="demoItem" value="${fn:startsWith(line.itemId, 'DMI-')}"/>
                     <c:if test="${not empty line.itemId}">
@@ -97,21 +99,6 @@
                     </c:if>
                     <fieldset>
                         <legend><c:out value="${line.supplyName}"/></legend>
-                        <p>규격 · <c:out value="${empty line.specification ? '확인되지 않음' : line.specification}"/></p>
-                        <p>연결 상품 ·
-                            <c:choose>
-                                <c:when test="${not empty line.itemId}">
-                                    <a href="<c:out value='${itemUrl}'/>">
-                                        <c:if test="${demoItem}">시연용 가상 상품 · </c:if><c:out value="${line.itemId}"/>
-                                    </a>
-                                </c:when>
-                                <c:when test="${line.mappingState eq 'INVALID'}">연결 상품 불일치 또는 조회 불가</c:when>
-                                <c:otherwise>연결 상품 없음</c:otherwise>
-                            </c:choose>
-                        </p>
-                        <c:if test="${demoItem}">
-                            <p>규격·가격·재고는 시연용 임시 데이터입니다. 실제 판매 및 사육 권장 정보와 별개입니다.</p>
-                        </c:if>
                         <c:set var="options" value="${supplyOptions[line.supplyId]}"/>
                         <c:if test="${fn:length(options) gt 1}">
                             <label for="supplyOption${row.index}">상품 선택</label>
@@ -125,6 +112,20 @@
                             <c:choose>
                                 <c:when test="${line.unitPrice ne null}"><fmt:formatNumber value="${line.unitPrice}" pattern="#,##0"/>원</c:when>
                                 <c:otherwise>미산정</c:otherwise>
+                            </c:choose>
+                        </p>
+                        <details class="source-details">
+                            <summary>상품 정보</summary>
+                        <p>규격 · <c:out value="${empty line.specification ? '확인되지 않음' : line.specification}"/></p>
+                        <p>연결 상품 ·
+                            <c:choose>
+                                <c:when test="${not empty line.itemId}">
+                                    <a href="<c:out value='${itemUrl}'/>">
+                                        <c:if test="${demoItem}">시연용 가상 상품 · </c:if><c:out value="${line.itemId}"/>
+                                    </a>
+                                </c:when>
+                                <c:when test="${line.mappingState eq 'INVALID'}">연결 상품 불일치 또는 조회 불가</c:when>
+                                <c:otherwise>연결 상품 없음</c:otherwise>
                             </c:choose>
                         </p>
                         <p>재고 ·
@@ -142,6 +143,7 @@
                                 <c:otherwise>미확정</c:otherwise>
                             </c:choose>
                         </p>
+                        </details>
                         <label>
                             <input type="checkbox" name="ownedIds" value="<c:out value='${line.supplyId}'/>"
                                 ${line.owned ? 'checked' : ''}> 이미 보유함
@@ -173,12 +175,15 @@
                         </c:if>
                     </fieldset>
                 </c:forEach>
-                <button type="submit">예상 비용 다시 계산</button>
+                </div>
+                <div class="total-bar">
+                <button type="submit" class="secondary">예상 비용 다시 계산</button>
                 <c:if test="${empty cartConfirmation}">
                     <p>선택 상품 예상 비용 · <output id="selectedSupplyTotal">미선택</output></p>
                     <noscript><p>선택한 상품의 금액은 각 준비물의 예상 비용에서 확인할 수 있습니다.</p></noscript>
                     <button id="addSelectedSupplies" type="submit" formaction="${supplyCartUrl}">선택한 준비물 장바구니에 담기</button>
                 </c:if>
+                </div>
             </form>
             <p><a href="<c:url value='/catalog/supplies'/>">용품 더 보기</a> · <a href="<c:url value='/cart'/>">기존 장바구니 보기</a></p>
             <section aria-labelledby="supplyTotal">

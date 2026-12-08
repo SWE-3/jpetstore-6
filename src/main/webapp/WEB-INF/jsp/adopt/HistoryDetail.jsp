@@ -18,36 +18,38 @@
 <%@ page pageEncoding="UTF-8"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 <%@ include file="../common/IncludeTop.jsp"%>
-<main id="Catalog" class="adopt-content care-plan" lang="ko">
+<main id="Catalog" class="adopt-content care-plan wide-page" lang="ko">
 <p><a href="<c:url value='/adopt/history'/>">입양 결과 보관함</a></p>
 <%@ include file="../catalog/IncludeBreedNames.jspf"%>
 <c:set var="categoryNames" value="${{'FISH':'물고기','DOGS':'강아지','REPTILES':'파충류','CATS':'고양이','BIRDS':'새'}}"/>
 <h1><c:out value="${empty breedNames[snapshot.selectedAnimalId] ? result.animalName : breedNames[snapshot.selectedAnimalId]}"/> 입양 결과</h1>
 <p role="status"><c:out value="${historyNotice}"/></p>
-<p>저장일 <fmt:formatDate value="${result.savedAt}" pattern="yyyy-MM-dd HH:mm"/> · 계획 생성 시각
-<fmt:parseDate var="generated" value="${fn:substring(snapshot.generatedAt, 0, 19)}" pattern="yyyy-MM-dd'T'HH:mm:ss" timeZone="UTC"/>
-<fmt:formatDate value="${generated}" pattern="yyyy-MM-dd HH:mm"/></p>
-<h2>저장 당시 생활 조건</h2>
-<dl>
-<dt>생활 공간</dt><dd><c:out value="${snapshot.conditions.space}"/></dd>
-<dt>가로</dt><dd><c:out value="${snapshot.conditions.width}"/></dd>
-<dt>세로</dt><dd><c:out value="${snapshot.conditions.depth}"/></dd>
-<dt>치수 단위</dt><dd><c:out value="${snapshot.conditions.unit}"/></dd>
-<dt>하루 돌봄 시간(분)</dt><dd><c:out value="${snapshot.conditions.careMinutes}"/></dd>
-<dt>함께 사는 반려동물</dt><dd><c:out value="${snapshot.conditions.petKinds}"/></dd>
-<dt>선호 카테고리</dt><dd><c:if test="${empty snapshot.conditions.preferredCategoryIds}">없음</c:if>
-<c:forEach var="choice" varStatus="item" items="${snapshot.conditions.preferredCategoryIds}"><c:if test="${not item.first}">, </c:if><c:out value="${empty categoryNames[choice] ? choice : categoryNames[choice]}"/></c:forEach></dd>
-<dt>선호 동물</dt><dd><c:if test="${empty snapshot.conditions.preferredAnimalIds}">없음</c:if>
-<c:forEach var="choice" varStatus="item" items="${snapshot.conditions.preferredAnimalIds}"><c:if test="${not item.first}">, </c:if><c:out value="${empty breedNames[choice] ? choice : breedNames[choice]}"/></c:forEach></dd>
-<dt>제외 동물</dt><dd><c:if test="${empty snapshot.conditions.excludedAnimalIds}">없음</c:if>
-<c:forEach var="choice" varStatus="item" items="${snapshot.conditions.excludedAnimalIds}"><c:if test="${not item.first}">, </c:if><c:out value="${empty breedNames[choice] ? choice : breedNames[choice]}"/></c:forEach></dd>
-<dt>추가 조건</dt><dd><c:out value="${snapshot.conditions.additionalConditions}"/></dd>
-<dt>산책 가능</dt><dd>${snapshot.conditions.canWalk ? '예' : '아니요'}</dd>
-<dt>기존 반려동물</dt><dd>${snapshot.conditions.hasPets ? '있음' : '없음'}</dd>
-</dl>
+<p class="history-date"><fmt:formatDate value="${result.savedAt}" pattern="yyyy년 M월 d일 HH:mm"/>에 저장한 결과입니다.</p>
+<c:set var="c" value="${snapshot.conditions}"/>
+<fmt:parseNumber var="minutes" value="${c.careMinutes}" integerOnly="true"/>
+<fmt:parseNumber var="hours" value="${(minutes - minutes % 60) / 60}" integerOnly="true"/>
+<section class="result-summary${empty result.imageType ? ' result-summary--text' : ''}">
+<c:if test="${not empty result.imageType}">
+<figure><img src="<c:url value='/adopt/history/${result.id}/image'/>" alt="저장에 동의한 가상 합성 결과"><figcaption>가상 합성 이미지이며 실제 크기·사육 적합성과 다를 수 있습니다.</figcaption></figure>
+</c:if>
+<div>
+<h2>이런 생활 환경이었습니다</h2>
+<p><strong><c:out value="${c.space}"/></strong>(가로 <fmt:formatNumber value="${c.width}" maxFractionDigits="2"/><c:out value="${c.unit}"/> × 세로 <fmt:formatNumber value="${c.depth}" maxFractionDigits="2"/><c:out value="${c.unit}"/>)에서
+<strong>하루 <c:if test="${hours gt 0}">${hours}시간</c:if><c:if test="${minutes % 60 gt 0 or hours eq 0}"> ${minutes % 60}분</c:if></strong> 돌볼 수 있고,
+산책은 <strong>${c.canWalk ? '가능' : '어렵'}</strong>${c.canWalk ? '합니다' : '습니다'}.
+<c:choose><c:when test="${c.hasPets}">함께 사는 반려동물이 있습니다<c:if test="${not empty c.petKinds}">(<c:out value="${c.petKinds}"/>)</c:if>.</c:when><c:otherwise>함께 사는 반려동물은 없습니다.</c:otherwise></c:choose></p>
+<c:if test="${not empty c.preferredCategoryIds}"><p>좋아하는 종류: <c:forEach var="choice" varStatus="item" items="${c.preferredCategoryIds}"><c:if test="${not item.first}">, </c:if><c:out value="${empty categoryNames[choice] ? choice : categoryNames[choice]}"/></c:forEach></p></c:if>
+<c:if test="${not empty c.preferredAnimalIds}"><p>마음에 둔 동물: <c:forEach var="choice" varStatus="item" items="${c.preferredAnimalIds}"><c:if test="${not item.first}">, </c:if><c:out value="${empty breedNames[choice] ? choice : breedNames[choice]}"/></c:forEach></p></c:if>
+<c:if test="${not empty c.excludedAnimalIds}"><p>제외한 동물: <c:forEach var="choice" varStatus="item" items="${c.excludedAnimalIds}"><c:if test="${not item.first}">, </c:if><c:out value="${empty breedNames[choice] ? choice : breedNames[choice]}"/></c:forEach></p></c:if>
+<c:if test="${not empty c.additionalConditions}"><p>추가로 알려 준 내용: <c:out value="${c.additionalConditions}"/></p></c:if>
+<c:if test="${empty result.imageType}"><p>합성 이미지는 보관하지 않았습니다.</p></c:if>
+</div>
+</section>
 <h2>저장 당시 추천 동물</h2>
+<details><summary>추천 목록 펼치기</summary>
+<div class="card-grid card-grid--3">
 <c:forEach var="animal" items="${snapshot.recommendations}">
-<section>
+<section class="upload-card">
 <h3><c:out value="${empty breedNames[animal.id] ? animal.name : breedNames[animal.id]}"/> <c:if test="${animal.id eq snapshot.selectedAnimalId}">(최종 선택)</c:if>
 </h3>
 <ul>
@@ -57,42 +59,44 @@
 <ul>
 <c:forEach var="entry" items="${animal.cautions}"><li><c:out value="${entry}"/></li>
 </c:forEach>
-</ul><p><c:out value="${animal.sourceId}"/> · <c:out value="${animal.sourceVersion}"/></p>
+</ul><details class="source-details"><summary>근거</summary><p><c:out value="${animal.sourceId}"/> · <c:out value="${animal.sourceVersion}"/></p>
 <c:forEach var="src" items="${animal.explanationSources}"><p>근거 <c:out value="${src.key}"/> · 버전 <c:out value="${src.value}"/></p>
-</c:forEach>
+</c:forEach></details>
 </section>
 </c:forEach>
-<h2>합성 이미지</h2>
-<c:choose>
-<c:when test="${not empty result.imageType}"><img style="max-width:100%;height:auto" src="<c:url value='/adopt/history/${result.id}/image'/>" alt="저장에 동의한 가상 합성 결과">
-</c:when>
-<c:otherwise><p>보관한 합성 이미지가 없습니다.</p>
-</c:otherwise>
-</c:choose>
+</div>
+</details>
 <h2>입양 전 준비 사항</h2>
 <ul>
 <c:forEach var="entry" items="${snapshot.plan.preparation}"><li><c:out value="${entry}"/></li>
 </c:forEach>
 </ul>
 <h2>첫 14일 양육 계획</h2>
+<div class="card-grid card-grid--2">
 <c:forEach var="day" items="${snapshot.plan.days}">
+<section class="care-plan-day">
 <h3><c:out value="${day.number}"/>일차</h3>
 <ul>
 <c:forEach var="entry" items="${day.actions}"><li><c:out value="${entry}"/></li>
 </c:forEach>
 </ul>
+</section>
 </c:forEach>
+</div>
 <h3>전문가 확인 사항</h3>
 <ul>
 <c:forEach var="entry" items="${snapshot.plan.professionalChecks}"><li><c:out value="${entry}"/></li>
 </c:forEach>
 </ul>
+<details class="source-details"><summary>계획에 사용한 근거와 버전</summary>
 <c:forEach var="src" items="${snapshot.plan.sourceVersions}"><p>근거 <c:out value="${src.key}"/> · 버전 <c:out value="${src.value}"/></p>
 </c:forEach>
+</details>
 <h2>관련 준비물과 현재 상품 정보</h2><p>가격·재고·판매 상태는 조회 시점 기준입니다.</p>
 <c:if test="${empty snapshot.supplies}"><p>저장된 준비물 참조가 없습니다.</p></c:if>
+<div class="card-grid card-grid--3">
 <c:forEach var="s" items="${snapshot.supplies}">
-<section>
+<section class="upload-card">
 <h3><c:out value="${s.name}"/>
 </h3><p><c:out value="${s.specification}"/></p>
 <c:choose>
@@ -101,6 +105,7 @@
 </c:choose>
 </section>
 </c:forEach>
+</div>
 <%@ include file="HistoryDelete.jspf"%>
 </main>
 <%@ include file="../common/IncludeBottom.jsp"%>

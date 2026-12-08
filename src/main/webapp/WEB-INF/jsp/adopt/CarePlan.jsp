@@ -18,7 +18,7 @@
 <%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
 
-<main id="Catalog" class="adopt-content care-plan" lang="ko">
+<main id="Catalog" class="adopt-content care-plan wide-page" lang="ko">
     <header class="shop-heading"><h1>입양 준비와 첫 14일</h1><p>입양 전 준비 사항과 날짜별 돌봄 계획을 확인하세요.</p></header>
     <p><a href="<c:url value='/adopt/photo'/>">집 사진 단계로 돌아가기</a></p>
     <c:if test="${not empty animal.imagePath}">
@@ -30,12 +30,12 @@
 
     <c:choose>
         <c:when test="${carePlanState eq 'SUCCEEDED'}">
-            <%@ include file="HistorySave.jspf"%>
             <h2>입양 전 준비 사항</h2>
             <ul>
                 <c:forEach var="item" items="${preparation}"><li><c:out value="${item}"/></li></c:forEach>
             </ul>
             <h2>입양 후 1~14일 양육 계획</h2>
+            <div class="card-grid card-grid--2">
             <c:forEach var="day" items="${days}">
                 <section class="care-plan-day">
                     <h3><c:out value="${day.number}"/>일차</h3>
@@ -44,6 +44,7 @@
                     </ul>
                 </section>
             </c:forEach>
+            </div>
             <c:if test="${not empty professionalChecks}">
                 <h2>전문가 확인 사항</h2>
                 <ul>
@@ -51,6 +52,7 @@
                 </ul>
             </c:if>
             <p>양육 계획은 일반적인 관리 안내입니다. 진단과 처방은 수의사에게 받으세요.</p>
+            <%@ include file="HistorySave.jspf"%>
             <details>
                 <summary>계획에 사용한 승인 근거와 데이터 버전</summary>
                 <dl>
