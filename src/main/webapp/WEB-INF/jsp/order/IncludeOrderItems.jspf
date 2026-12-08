@@ -1,0 +1,54 @@
+<%--
+
+       Copyright 2010-2026 the original author or authors.
+
+       Licensed under the Apache License, Version 2.0 (the "License");
+       you may not use this file except in compliance with the License.
+       You may obtain a copy of the License at
+
+          https://www.apache.org/licenses/LICENSE-2.0
+
+       Unless required by applicable law or agreed to in writing, software
+       distributed under the License is distributed on an "AS IS" BASIS,
+       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+       See the License for the specific language governing permissions and
+       limitations under the License.
+
+--%>
+<%@ page pageEncoding="UTF-8" %>
+<h2>주문 상품</h2>
+<div class="shop-table-scroll" tabindex="0" role="region" aria-label="주문 상품">
+    <table class="shop-table">
+        <tr>
+            <th>품목 번호</th>
+            <th>상품 설명</th>
+            <th>수량</th>
+            <th>단가</th>
+            <th>상품 합계</th>
+        </tr>
+        <c:forEach var="lineItem" items="${order.lineItems}">
+            <tr>
+                <td><a href="${pageContext.request.contextPath}/catalog/viewItem?itemId=${lineItem.item.itemId}">${lineItem.item.itemId}</a></td>
+                <td><c:if test="${lineItem.item != null}">
+                    ${lineItem.item.attribute1}
+                    ${lineItem.item.attribute2}
+                    ${lineItem.item.attribute3}
+                    ${lineItem.item.attribute4}
+                    ${lineItem.item.attribute5}
+                    ${lineItem.item.product.name}
+                    </c:if>
+                    <c:if test="${lineItem.item == null}">
+                        <i>상품 설명을 확인할 수 없습니다</i>
+                    </c:if>
+                </td>
+
+                <td>${lineItem.quantity}</td>
+                <td>$<fmt:formatNumber value="${lineItem.unitPrice}" pattern="#,##0.00" /></td>
+                <td>$<fmt:formatNumber value="${lineItem.total}" pattern="#,##0.00" /></td>
+            </tr>
+        </c:forEach>
+        <tr>
+            <th colspan="5">주문 금액: $<fmt:formatNumber value="${order.totalPrice}" pattern="#,##0.00" /></th>
+        </tr>
+    </table>
+</div>

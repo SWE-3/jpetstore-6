@@ -18,8 +18,8 @@
 <%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
 
-<main id="Catalog" class="adopt-content" lang="ko">
-    <h1>집 사진 촬영 및 업로드</h1>
+<main id="Catalog" class="adopt-content final-adopt" lang="ko">
+    <header class="shop-heading"><h1>함께할 공간 등록</h1><p>집 사진을 등록하거나 건너뛸 수 있습니다.</p></header>
     <p>선택한 동물 · <c:out value="${animalName}"/></p>
     <p><a href="<c:url value='/adopt/recommendations'/>">동물 선택으로 돌아가기</a></p>
     <p>집 사진은 선택한 동물의 가상 합성 체험을 준비하는 데 사용합니다. 현재 사진을 외부 AI 서버에 전송하지 않습니다. 향후 외부 AI를 연결할 경우 전송 여부와 처리 방식을 별도로 안내할 예정입니다.</p>

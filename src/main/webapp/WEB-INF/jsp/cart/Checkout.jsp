@@ -15,27 +15,19 @@
        limitations under the License.
 
 --%>
+<%@ page pageEncoding="UTF-8" %>
 <%@ include file="../common/IncludeTop.jsp"%>
 
-<div id="BackLink"><a href="${pageContext.request.contextPath}/cart">Return to Shopping Cart</a></div>
-
-<div id="Catalog">
-
-    <table>
-        <tr>
-            <td>
-                <h2>Checkout Summary</h2>
-
-                <table>
+<section id="Catalog" class="shop-page final-page" lang="ko"><header class="shop-heading"><h1>장바구니 상품 확인</h1></header><p><a href="../cart">장바구니로 돌아가기</a></p>                <div class="shop-table-scroll" tabindex="0" role="region" aria-label="주문 정보"><table class="shop-table">
 
                     <tr>
-                        <td><b>Item ID</b></td>
-                        <td><b>Product ID</b></td>
-                        <td><b>Description</b></td>
-                        <td><b>In Stock?</b></td>
-                        <td><b>Quantity</b></td>
-                        <td><b>List Price</b></td>
-                        <td><b>Total Cost</b></td>
+                        <td><b>품목 번호</b></td>
+                        <td><b>상품 번호</b></td>
+                        <td><b>상품 설명</b></td>
+                        <td><b>재고 상태</b></td>
+                        <td><b>수량</b></td>
+                        <td><b>단가</b></td>
+                        <td><b>상품 합계</b></td>
                     </tr>
 
                     <c:forEach var="cartItem" items="${cart.cartItemList}">
@@ -51,16 +43,8 @@
                         </tr>
                     </c:forEach>
                     <tr>
-                        <td colspan="7">Sub Total: <fmt:formatNumber value="${cart.subTotal}" pattern="$#,##0.00" /></td>
+                        <td colspan="7">상품 합계: <fmt:formatNumber value="${cart.subTotal}" pattern="$#,##0.00" /></td>
                     </tr>
-                </table>
-            </td>
-
-            <td>&nbsp;</td>
-
-        </tr>
-    </table>
-
-</div>
+                </table></div></section>
 
 <%@ include file="../common/IncludeBottom.jsp"%>

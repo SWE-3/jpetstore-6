@@ -25,7 +25,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>JPetAIdopt</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/jpetstore.css?v=ui-catalog-cart-account-1" media="screen" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/jpetstore.css?v=ui-final-unification-2" media="screen" />
     <c:if test="${homePage}">
         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/homepage.css?v=ui-homepage-1" />
     </c:if>
@@ -79,7 +79,7 @@
                         <img name="img_cart" src="${pageContext.request.contextPath}/images/cart-jpetaidopt.svg" alt="" width="18" height="18" />
                         장바구니
                     </a>
-                    <a class="help-link" href="${pageContext.request.contextPath}/help.html" aria-label="도움말">?</a>
+                    <a class="help-link" href="${pageContext.request.contextPath}/help.html" aria-label="도움말">도움말</a>
                 </div>
             </nav>
         </div>
@@ -96,5 +96,8 @@
 
     <div id="Content">
         <c:if test="${not empty message}">
-            <ul class="messages"><li>${message}</li></ul>
+            <ul class="messages"><li><c:choose>
+                <c:when test="${message eq 'Thank you, your order has been submitted.'}">주문이 접수되었습니다.</c:when>
+                <c:otherwise><c:out value="${message}" /></c:otherwise>
+            </c:choose></li></ul>
         </c:if>

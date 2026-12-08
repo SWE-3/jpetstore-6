@@ -21,14 +21,14 @@
 <%@ taglib uri="http://www.springframework.org/tags" prefix="spring"%>
 <spring:htmlEscape defaultHtmlEscape="true"/>
 
-<main id="Catalog" class="adopt-content" lang="ko">
-    <h1>생활 조건 입력</h1>
+<main id="Catalog" class="adopt-content final-adopt" lang="ko">
+    <header class="shop-heading"><h1>나에게 맞는 반려동물 찾기</h1><p>생활 환경과 돌봄 조건을 알려주세요. 집 사진은 선택 사항입니다.</p></header>
     <p>함께할 동물을 찾기 위해 생활 환경을 알려 주세요. 사진 없이도 추천받을 수 있습니다.</p>
     <c:if test="${not empty adoptNotice}">
         <p role="status"><c:out value="${adoptNotice}"/></p>
     </c:if>
     <c:url var="conditionsAction" value="/adopt/conditions"/>
-    <form:form method="post" action="${conditionsAction}" modelAttribute="livingConditions" acceptCharset="UTF-8" enctype="multipart/form-data">
+    <form:form method="post" action="${conditionsAction}" cssClass="living-conditions-form" modelAttribute="livingConditions" acceptCharset="UTF-8" enctype="multipart/form-data">
         <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>"/>
         <spring:hasBindErrors name="livingConditions">
             <p role="alert">아래에 표시된 입력 오류를 확인해 주세요.</p>
