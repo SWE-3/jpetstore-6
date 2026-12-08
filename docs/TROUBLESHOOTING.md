@@ -39,8 +39,8 @@ flowchart LR
 
 ### 1. 시작·재시도 판단이 컨트롤러에 위치 (우선)
 
-- **문제**: `CarePlanController.generate`, `AdoptionPhotoController.compose`가 업무 규칙을 직접 판단
-- **이유**: 같은 규칙의 중복 구현. 실제로 같은 결함이 두 곳에 발생(#64에서 각각 수정). 규칙 검증에 HTTP·세션 모사 필요
+- **문제**: `CarePlanController.generate`, `AdoptionPhotoController.compose`가 "새로 시작할지, 다시 시도할지, 아무것도 안 할지"를 직접 결정
+- **이유**: 이 결정은 화면 처리가 아니라 서비스의 동작 방식인데 두 컨트롤러에 따로 작성. 실제로 같은 결함이 두 곳에 발생(#64에서 각각 수정). 결정 방식만 시험하려 해도 HTTP 요청·세션 흉내 필요
 - **개선**: Service에 `startOrRetry(session, revision, productId, failedId)` 추가, 컨트롤러는 검증·호출·화면 이동만 담당
 
 ### 2. 세션·CSRF 처리 분산
