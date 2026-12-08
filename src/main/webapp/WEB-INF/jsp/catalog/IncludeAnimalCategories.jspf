@@ -1,0 +1,2 @@
+<%@ page pageEncoding="UTF-8"%>
+<c:set var="animalCategories" value="${{'FISH':'어류','DOGS':'강아지','REPTILES':'파충류','CATS':'고양이','BIRDS':'조류'}}" />

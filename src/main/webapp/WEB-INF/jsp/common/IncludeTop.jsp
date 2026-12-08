@@ -25,7 +25,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>JPetAIdopt</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/jpetstore.css?v=supply-catalog-1" media="screen" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/jpetstore.css?v=ui-catalog-cart-account-1" media="screen" />
     <c:if test="${homePage}">
         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/homepage.css?v=ui-homepage-1" />
     </c:if>

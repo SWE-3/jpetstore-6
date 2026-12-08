@@ -15,40 +15,46 @@
        limitations under the License.
 
 --%>
+<%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
-
-<div id="BackLink"><a href="${pageContext.request.contextPath}/catalog/viewProduct?productId=${product.productId}">Return to ${product.productId}</a></div>
-
-<div id="Catalog">
-
-    <table>
-        <tr>
-            <td>${product.description}</td>
-        </tr>
-        <tr>
-            <td><b> ${item.itemId} </b></td>
-        </tr>
-        <tr>
-            <td><b><font size="4"> ${item.attribute1} ${item.attribute2} ${item.attribute3} ${item.attribute4} ${item.attribute5} ${product.name} </font></b></td>
-        </tr>
-        <tr>
-            <td>${product.name}</td>
-        </tr>
-        <tr>
-            <td>
-                <c:if test="${item.quantity <= 0}">Back ordered.</c:if>
-                <c:if test="${item.quantity > 0}">${item.quantity} in stock.</c:if>
-            </td>
-        </tr>
-        <tr>
-            <td><fmt:formatNumber value="${item.listPrice}" pattern="$#,##0.00" /></td>
-        </tr>
-
-        <tr>
-            <td><a class="Button" href="${pageContext.request.contextPath}/cart/addItem?workingItemId=${item.itemId}">Add to Cart</a></td>
-        </tr>
-    </table>
-
+<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
+<%@ include file="IncludeAnimalCategories.jspf"%>
+<%@ include file="IncludeBreedPresentation.jspf"%>
+<c:url var="categoryUrl" value="/catalog/viewCategory"><c:param name="categoryId" value="${product.categoryId}" /></c:url>
+<c:url var="productUrl" value="/catalog/viewProduct"><c:param name="productId" value="${product.productId}" /></c:url>
+<div id="Catalog" class="shop-page" lang="ko">
+    <nav class="shop-path" aria-label="현재 위치">
+        <a href="${pageContext.request.contextPath}/catalog">홈</a>
+        <a href="${pageContext.request.contextPath}/catalog#animal-categories">동물 살펴보기</a>
+        <a href="<c:out value='${categoryUrl}'/>"><c:out value="${empty animalCategories[product.categoryId] ? product.categoryId : animalCategories[product.categoryId]}" /></a>
+        <a href="<c:out value='${productUrl}'/>"><c:out value="${breedLabel}" /></a>
+        <span aria-current="page"><c:out value="${item.itemId}" /></span>
+    </nav>
+    <div class="shop-feature">
+        <figure>
+            <%@ include file="IncludeBreedImage.jspf"%>
+            <figcaption class="shop-image-note">동물 종류를 소개하기 위한 대표 이미지</figcaption>
+        </figure>
+        <div class="shop-feature-copy">
+            <h1><c:out value="${breedLabel}" /></h1>
+            <c:if test="${not empty breedNames[product.productId]}"><p lang="en"><c:out value="${product.name}" /></p></c:if>
+            <dl class="shop-meta">
+                <div><dt>상품 번호</dt><dd><c:out value="${product.productId}" /></dd></div>
+                <div><dt>품목 번호</dt><dd><c:out value="${item.itemId}" /></dd></div>
+            </dl>
+            <c:set var="descriptionStart" value="${fn:startsWith(product.description, '<image ') or fn:startsWith(product.description, '<img ') ? fn:indexOf(product.description, '>') + 1 : 0}" />
+            <c:if test="${not empty product.description}"><p class="shop-description"><c:out value="${fn:trim(fn:substring(product.description, descriptionStart, fn:length(product.description)))}" /></p></c:if>
+            <p class="shop-item-attributes"><c:out value="${item.attribute1}" /> <c:out value="${item.attribute2}" /> <c:out value="${item.attribute3}" /> <c:out value="${item.attribute4}" /> <c:out value="${item.attribute5}" /></p>
+            <p class="shop-stock ${item.quantity > 0 ? 'is-available' : 'is-unavailable'}">
+                <c:choose>
+                    <c:when test="${item.quantity > 0}">재고 <c:out value="${item.quantity}" />개</c:when>
+                    <c:otherwise>재고 없음 · 입고 대기</c:otherwise>
+                </c:choose>
+            </p>
+            <p class="shop-price">$<fmt:formatNumber value="${item.listPrice}" pattern="#,##0.00" /></p>
+            <c:url var="addUrl" value="/cart/addItem"><c:param name="workingItemId" value="${item.itemId}" /></c:url>
+                <a class="Button" href="<c:out value='${addUrl}'/>">장바구니 담기</a>
+        </div>
+    </div>
 </div>
-
 <%@ include file="../common/IncludeBottom.jsp"%>

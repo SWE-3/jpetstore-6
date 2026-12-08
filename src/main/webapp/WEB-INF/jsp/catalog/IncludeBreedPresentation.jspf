@@ -1,0 +1,8 @@
+<%@ include file="IncludeBreedNames.jspf"%>
+<c:set var="breedLabel" value="${empty breedNames[product.productId] ? product.name : breedNames[product.productId]}" />
+<c:set var="speciesImages" value="${{'FISH':'fish','DOGS':'dogs','REPTILES':'reptiles','CATS':'cats','BIRDS':'birds'}}" />
+<c:choose>
+    <c:when test="${not empty breedNames[product.productId]}"><c:url var="breedImageUrl" value="/images/breeds/${product.productId}.jpg" /></c:when>
+    <c:when test="${not empty speciesImages[product.categoryId]}"><c:url var="breedImageUrl" value="/images/home/${speciesImages[product.categoryId]}.jpg" /></c:when>
+    <c:otherwise><c:url var="breedImageUrl" value="/images/paw-jpetaidopt.svg" /></c:otherwise>
+</c:choose>

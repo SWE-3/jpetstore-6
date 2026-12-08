@@ -15,18 +15,30 @@
        limitations under the License.
 
 --%>
+<%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
-
-<div id="Catalog">
-    <form method="post" action="${pageContext.request.contextPath}/account/signon">
-
-        <p>Please enter your username and password.</p>
-        <p>Username:<input type="text" name="username" value="j2ee" /> <br />
-        Password:<input type="password" name="password" value="j2ee" /></p>
-        <input type="submit" name="signon" value="Login" />
-
-    </form>
-    Need a user name and password? <a href="${pageContext.request.contextPath}/account/new">Register Now!</a>
+<div id="Catalog" class="shop-page account-page" lang="ko">
+    <div class="signin-layout">
+        <section class="signin-brand" aria-labelledby="signin-brand-title">
+            <div class="signin-brand-copy">
+                <span class="signin-wordmark">JPetAIdopt</span>
+                <h2 id="signin-brand-title">반려동물과 함께하는<br />따뜻한 일상</h2>
+                <p>새로운 가족을 만나는 여정을 함께하세요.</p>
+            </div>
+            <img src="${pageContext.request.contextPath}/images/home/companions.jpg" alt="함께 쉬고 있는 강아지와 고양이" />
+        </section>
+        <section class="signin-form" aria-labelledby="signin-title">
+            <h1 id="signin-title">로그인</h1>
+            <p>아이디와 비밀번호를 입력해 주세요.</p>
+            <form method="post" action="${pageContext.request.contextPath}/account/signon">
+                <label for="signin-username">아이디</label>
+                <input id="signin-username" type="text" name="username" value="j2ee" autocomplete="username" />
+                <label for="signin-password">비밀번호</label>
+                <input id="signin-password" type="password" name="password" value="j2ee" autocomplete="current-password" />
+                <button type="submit" name="signon" value="Login">로그인</button>
+            </form>
+            <p class="signin-register">아직 회원이 아니신가요? <a href="${pageContext.request.contextPath}/account/new">회원가입</a></p>
+        </section>
+    </div>
 </div>
-
 <%@ include file="../common/IncludeBottom.jsp"%>
