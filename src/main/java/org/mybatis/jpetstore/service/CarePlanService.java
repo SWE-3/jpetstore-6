@@ -94,6 +94,26 @@ public class CarePlanService {
     });
   }
 
+  /**
+   * 버튼 입력 한 번의 처리 결정. 호출해야 할 요청이 있을 때만 반환.
+   * <ul>
+   * <li>만든 적 없고 실패 ID도 없음: 새로 시작</li>
+   * <li>현재 실패한 시도의 ID가 일치: 재시도</li>
+   * <li>그 밖(생성 중, 성공, 오래된 실패 화면): 동작 없음</li>
+   * </ul>
+   */
+  public Optional<Request> startOrRetry(HttpSession session, UUID revision, String productId, String failedRequestId) {
+    synchronized (WebUtils.getSessionMutex(session)) {
+      Status status = find(session, revision, productId).orElse(null);
+      if (failedRequestId == null || failedRequestId.isEmpty()) {
+        return status == null ? start(session, revision, productId) : Optional.empty();
+      }
+      boolean current = status != null && status.state == State.FAILED
+          && status.requestId.toString().equals(failedRequestId);
+      return current ? retry(session, status.requestId) : Optional.empty();
+    }
+  }
+
   public Optional<Status> find(HttpSession session, UUID revision, String productId) {
     return inSession(session, flow -> {
       Attempt attempt = current(session, flow);

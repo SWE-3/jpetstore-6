@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>트러블슈팅 기록</title>
+<style>
+:root { color-scheme: light dark; --line: #8884; --soft: #8881; }
+body { max-width: 62rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; line-height: 1.65;
+       font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+h1 { font-size: 1.6rem; }
+h2 { margin-top: 2.5rem; border-bottom: 1px solid var(--line); padding-bottom: .3rem; }
+h3 { margin-top: 1.8rem; font-size: 1.1rem; }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { border: 1px solid var(--line); padding: .5rem .65rem; text-align: left; vertical-align: top; }
+th { background: var(--soft); }
+td:first-child { white-space: nowrap; }
+code { background: var(--soft); border-radius: 4px; padding: .05rem .3rem; font-size: .92em; }
+pre { background: var(--soft); border-radius: 8px; padding: 1rem; overflow-x: auto; }
+</style>
+</head>
+<body>
+<h1 id="트러블슈팅-기록">트러블슈팅 기록</h1>
+<p>AI·FastAPI 연동 작업의 문제와 해결 기록. 새 문제는 이 파일에 추가. 비밀번호·API 키 등 인증 정보 기록 금지.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>일자</th>
+<th>증상</th>
+<th>원인</th>
+<th>해결</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-12-08</td>
+<td>Tomcat 500, <code>role "local_jpet_role" does not exist</code></td>
+<td>호스트 PostgreSQL이 <code>127.0.0.1:5432</code>·<code>[::1]:5432</code> 점유, Docker DB 접속이 호스트로 전달</td>
+<td>별도 컨테이너 <code>jpet-postgres</code>를 <code>127.0.0.1:55432</code>로 실행, <code>.env</code> URL 변경</td>
+</tr>
+<tr>
+<td>2026-12-08</td>
+<td>추천 화면에 동물 없음</td>
+<td><code>adopt_care_profile</code> 26건 전부 비활성(승인 값 없음)</td>
+<td>데이터 담당자의 승인 값 필요. 근거 없는 값 입력 금지</td>
+</tr>
+<tr>
+<td>2026-12-08</td>
+<td>OpenAI 401 <code>expired_secret_key</code></td>
+<td>API 키 만료</td>
+<td>키 재발급</td>
+</tr>
+<tr>
+<td>2026-12-08</td>
+<td>합성 400 <code>invalid_value</code>(model)</td>
+<td>계정에서 <code>gpt-image-1-mini</code> 사용 불가</td>
+<td><code>OPENAI_IMAGE_MODEL=gpt-image-2</code> 지정</td>
+</tr>
+<tr>
+<td>2026-12-08</td>
+<td>로컬 Maven OpenRewrite 오류</td>
+<td>JDK 27 사용(프로젝트 기준 21)</td>
+<td><code>-Drewrite.skip=true -Dlicense.skip=true</code> 또는 JDK 21 사용</td>
+</tr>
+<tr>
+<td>2026-12-08</td>
+<td>빌드 후 무관한 파일 변경</td>
+<td>Maven 포매터 자동 적용</td>
+<td>커밋 전 <code>git status</code> 확인, 무관 파일 복원</td>
+</tr>
+<tr>
+<td>2026-12-08</td>
+<td>삭제한 테스트가 계속 실행</td>
+<td><code>target/</code>의 이전 클래스 잔존</td>
+<td><code>mvn clean test</code></td>
+</tr>
+<tr>
+<td>2026-12-08</td>
+<td>계약 테스트 설명 요청 503</td>
+<td><code>rag</code> 모드는 설명 모델 없음(의도된 동작)</td>
+<td>설명 계약은 <code>stub</code> 서버로 검증</td>
+</tr>
+<tr>
+<td>2026-12-08</td>
+<td>오류 메시지에 로컬 DB 비밀번호 출력</td>
+<td><code>sh -c</code> 인자로 비밀번호 전달</td>
+<td>비밀번호 교체, <code>docker exec -e PGPASSWORD</code> 방식으로 변경</td>
+</tr>
+<tr>
+<td>2026-12-08</td>
+<td>개발 DB에서 추천 이후 단계 확인 불가</td>
+<td>승인된 사육 조건·근거·용품 데이터 부재</td>
+<td>로컬 개발 DB에만 팀 통합 테스트 fixture와 시연용 가상 용품 적용(화면에 <code>Fixture only</code>·<code>[가상]</code> 표시). 빈 DB는 <code>local_jpet_db_empty</code>로 보관. 실제 데이터 아님, 저장소·운영 반영 금지</td>
+</tr>
+<tr>
+<td>2026-12-08</td>
+<td>시연용 용품 SQL 실행 거부</td>
+<td>선택 적용 보호 장치</td>
+<td>승인된 시연 DB에서만 <code>SET jpetstore.allow_demo_supplies=on</code> 후 실행</td>
+</tr>
+<tr>
+<td>2026-12-08</td>
+<td><code>master</code> 갱신 후 로컬 DB의 돌봄 문서 불일치</td>
+<td>원천 문서·파생 SQL 변경(#62), 시드는 자동 적용되지 않음</td>
+<td>기존 DB를 <code>local_jpet_db_old</code>로 보관하고 최신 SQL로 <code>local_jpet_db</code> 재생성</td>
+</tr>
+<tr>
+<td>2026-12-08</td>
+<td>사진 교체 후 이전 탭의 동의 폼으로 새 사진 전송 가능</td>
+<td>사진을 바꿔도 흐름 리비전이 같고, 동의 폼에 사진 식별 값 없음</td>
+<td>폼 토큰에 사진 ID 결합(#64), 회귀 테스트 추가</td>
+</tr>
+<tr>
+<td>2026-12-08</td>
+<td>오래된 실패 ID 제출로 새 AI 작업 시작</td>
+<td>"시작·재시도" 판단을 두 컨트롤러에 중복 구현, 같은 결함이 두 곳에 발생</td>
+<td>두 컨트롤러 각각 수정(#64). 구조 개선은 아래 <a href="#구조-문제">구조 문제</a> 1번</td>
+</tr>
+<tr>
+<td>2026-12-08</td>
+<td>CI 서버 통합 작업 대량 실패</td>
+<td>화면 통합 테스트가 이전 영문 이름·위치에 의존</td>
+<td><code>support.yaml</code> 삭제(#67). 테스트 수정은 #65에서 진행, 병합 후 CI 복구 검토</td>
+</tr>
+<tr>
+<td>2026-12-08</td>
+<td>병합 브랜치 자동 삭제 설정 실패(404)</td>
+<td>저장소 관리자 권한 없음</td>
+<td>GitHub Actions 워크플로로 대체(#68)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="구조-문제">구조 문제</h2>
+<p>2026-12-08 코드 점검 결과. 1~4번 리팩토링 완료(동작·URL·화면 속성 변경 없음), 5번 보류.</p>
+<pre class="mermaid">flowchart LR
+    C["Controller&lt;br/&gt;요청·화면만"] --&gt; S["AdoptionSession&lt;br/&gt;흐름·CSRF·잠금"]
+    C --&gt; V["Service&lt;br/&gt;시작·재시도 판단"]
+    V --&gt; D["Dispatcher&lt;br/&gt;비동기 실행"]
+    D --&gt; A["FastAPI 어댑터"]
+    C --&gt; E["설명 보관소&lt;br/&gt;상태 조회"]
+    D --&gt; E
+</pre>
+<p><em>위 그림은 1~4번 개선 후 구조.</em></p>
+<h3 id="1.-시작·재시도-판단이-컨트롤러에-위치-(완료)">1. 시작·재시도 판단이 컨트롤러에 위치 (완료)</h3>
+<ul>
+<li><strong>문제</strong>: <code>CarePlanController.generate</code>, <code>AdoptionPhotoController.compose</code>가 "새로 시작할지, 다시 시도할지, 아무것도 안 할지"를 직접 결정</li>
+<li><strong>이유</strong>: 이 결정은 화면 처리가 아니라 서비스의 동작 방식인데 두 컨트롤러에 따로 작성. 실제로 같은 결함이 두 곳에 발생(#64에서 각각 수정). 결정 방식만 시험하려 해도 HTTP 요청·세션 흉내 필요</li>
+<li><strong>지켜야 할 동작</strong>(화면 모양과 무관한 서비스의 약속)</li>
+</ul>
+<div class="table"><table>
+<thead>
+<tr>
+<th>현재 상태</th>
+<th>버튼 입력 시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>만든 적 없음</td>
+<td>새로 생성</td>
+</tr>
+<tr>
+<td>실패 상태에서 그 실패를 다시 시도</td>
+<td>재생성</td>
+</tr>
+<tr>
+<td>생성 중이거나 성공</td>
+<td>동작 없음</td>
+</tr>
+<tr>
+<td>예전 실패 화면에서 입력</td>
+<td>동작 없음</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>개선</strong>: Service에 <code>startOrRetry(session, revision, productId, failedId)</code> 추가, 컨트롤러는 검증·호출·화면 이동만 담당</li>
+</ul>
+<h3 id="2.-세션·CSRF-처리-분산-(완료)">2. 세션·CSRF 처리 분산 (완료)</h3>
+<ul>
+<li><strong>문제</strong>: 흐름 조회 헬퍼가 4개 파일에 중복, CSRF·리비전 비교를 컨트롤러마다 작성</li>
+<li><strong>이유</strong>: 새 POST에서 검사 누락 위험, 규칙 변경 시 다수 파일 수정. 이 항목으로 인한 사고는 아직 없음</li>
+<li><strong>개선</strong>: <code>AdoptionSession</code>에 <code>flow(session)</code>, <code>isAuthorized(request, flow)</code> 통합. 사진 화면의 "토큰 + 사진 ID" 규칙 유지</li>
+</ul>
+<h3 id="3.-테스트-전용-코드가-운영-코드에-존재-(완료)">3. 테스트 전용 코드가 운영 코드에 존재 (완료)</h3>
+<ul>
+<li><strong>문제</strong>: 기존 테스트 호환용 생성자와 <code>dispatcher == null</code> 분기</li>
+<li><strong>이유</strong>: 운영에서 발생하지 않는 분기를 해석해야 함. 의존성 주입 오류 시 AI 기능이 오류 없이 꺼질 위험</li>
+<li><strong>개선</strong>: 테스트 전용 생성자·<code>null</code> 분기 삭제, 테스트는 mock 주입</li>
+</ul>
+<h3 id="4.-디스패처의-이중-책임-(완료)">4. 디스패처의 이중 책임 (완료)</h3>
+<ul>
+<li><strong>문제</strong>: <code>AdoptionAiDispatcher</code>가 비동기 실행과 추천 설명의 세션 보관·상태 조회를 함께 담당</li>
+<li><strong>이유</strong>: 변경 이유가 두 가지(단일 책임 원칙 위반)</li>
+<li><strong>개선</strong>: 설명 보관·조회를 <code>RecommendationExplanationStore</code>로 분리</li>
+</ul>
+<h3 id="5.-Service의-웹-계층-의존-(팀-합의-필요,-현재-보류-권장)">5. Service의 웹 계층 의존 (팀 합의 필요, 현재 보류 권장)</h3>
+<p><strong>문제</strong>: Service가 웹 접속자의 임시 보관함(<code>HttpSession</code>)을 직접 읽고, 쓰고, 잠금</p>
+<pre><code class="language-java">// CarePlanService
+public Optional&lt;Request&gt; start(HttpSession session, UUID revision, String productId)
+public Optional&lt;Status&gt;  find (HttpSession session, UUID revision, String productId)
+public boolean       complete(HttpSession session, Response response)
+</code></pre>
+<div class="table"><table>
+<thead>
+<tr>
+<th>서비스</th>
+<th>의존하는 웹 타입</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CarePlanService</code>, <code>PhotoCompositeService</code>, <code>AdoptionAiDispatcher</code></td>
+<td><code>HttpSession</code></td>
+</tr>
+<tr>
+<td><code>SupplyCatalogService</code>, <code>SupplyEstimateService</code>, <code>SupplyCartService</code></td>
+<td><code>HttpSession</code></td>
+</tr>
+<tr>
+<td><code>AdoptionPhotoValidator</code></td>
+<td>업로드 파일(<code>Part</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>이유</strong></p>
+<ol>
+<li>웹 밖(배치, 앱용 API)에서 재사용하려면 가짜 세션 필요</li>
+<li>계산 규칙 하나를 시험해도 <code>MockHttpSession</code> 준비 필요</li>
+<li>작업 상태가 서버 메모리에 있어 재시작 시 유실, DB 저장으로 바꾸려면 서비스 6개 수정</li>
+<li>AI 호출 스레드가 요청 종료 후에도 세션을 보유, 그 사이 세션 만료 시 결과 폐기(오류는 처리됨)</li>
+</ol>
+<p><strong>개선</strong>: 저장 위치를 인터페이스 뒤로 분리</p>
+<pre><code class="language-java">interface AdoptionStateStore {
+  &lt;T&gt; T update(String flowKey, Function&lt;AdoptionState, T&gt; change);  // 읽기·변경·잠금 일괄 처리
+}
+
+public Optional&lt;Request&gt; start(String flowKey, UUID revision, String productId)
+</code></pre>
+<pre class="mermaid">flowchart TB
+    subgraph now["지금"]
+        direction LR
+        C1[Controller] --&gt; S1[Service] --&gt; H1[(HttpSession)]
+    end
+    subgraph next["개선"]
+        direction LR
+        C2[Controller] --&gt; S2[Service] --&gt; I["AdoptionStateStore&lt;br/&gt;인터페이스"]
+        I --&gt; H2[(세션 구현)]
+        I -.추후 교체.-&gt; D[(DB 구현)]
+    end
+    now ~~~ next
+</pre>
+<p><strong>비용과 판단</strong></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>범위</td>
+<td>서비스 6개, 컨트롤러, 관련 테스트 동시 수정</td>
+</tr>
+<tr>
+<td>위험</td>
+<td>세션 잠금으로 중복 실행을 막는 중. 이전 실수 시 AI 이중 호출·장바구니 이중 담기 가능</td>
+</tr>
+<tr>
+<td>담당</td>
+<td>대부분 Java 백엔드 영역</td>
+</tr>
+<tr>
+<td>판단</td>
+<td>배포 계획이 없고 서버 1대 시연이므로 보류. 알려진 설계 한계로 설명. DB 저장·다중 서버가 필요해지면 착수</td>
+</tr>
+</tbody>
+</table></div>
+<script type="module">
+// 구조도 렌더링. 오프라인이면 원문 텍스트 그대로 표시
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: false });
+await mermaid.run({ querySelector: "pre.mermaid" });
+</script>
+</body>
+</html>

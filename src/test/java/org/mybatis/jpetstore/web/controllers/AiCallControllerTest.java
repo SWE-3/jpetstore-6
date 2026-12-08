@@ -26,6 +26,7 @@ package org.mybatis.jpetstore.web.controllers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -35,6 +36,7 @@ import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mybatis.jpetstore.domain.AdoptionFlow;
 import org.mybatis.jpetstore.domain.AdoptionPhoto;
@@ -62,6 +64,14 @@ class AiCallControllerTest {
   private final CarePlanService plans = mock(CarePlanService.class);
   private final AdoptionAiDispatcher dispatcher = mock(AdoptionAiDispatcher.class);
   private final CarePlanController controller = new CarePlanController(plans, dispatcher);
+
+  /** 판단 메서드는 실제 구현을 사용해 컨트롤러와 Service의 동작을 함께 확인 */
+  @BeforeEach
+  void useRealDecisions() {
+    doCallRealMethod().when(plans).startOrRetry(any(), any(), any(), any());
+    doCallRealMethod().when(composites).startOrRetry(any(), any(), any());
+    doCallRealMethod().when(composites).isCurrentAttempt(any(), any());
+  }
 
   private MockHttpServletRequest post(AdoptionFlow flow, String token) {
     MockHttpSession session = new MockHttpSession();
@@ -164,8 +174,11 @@ class AiCallControllerTest {
         .withSelectedAnimal("PET");
   }
 
-  private MockHttpServletRequest composePost(AdoptionFlow flow, String consent) {
+  private MockHttpServletRequest composePost(AdoptionFlow flow, String consent) throws Exception {
     MockHttpServletRequest request = post(flow, TOKEN);
+    ExtendedModelMap page = new ExtendedModelMap();
+    photos.show(request, new MockHttpServletResponse(), page, new RedirectAttributesModelMap());
+    request.setParameter("csrfToken", (String) page.get("csrfToken"));
     if (consent != null) {
       request.setParameter("consent", consent);
     }
@@ -173,7 +186,7 @@ class AiCallControllerTest {
   }
 
   @Test
-  void 동의가_없으면_합성을_시작하지_않는다() {
+  void 동의가_없으면_합성을_시작하지_않는다() throws Exception {
     AdoptionFlow flow = photoFlow();
 
     photos.compose(composePost(flow, null), new RedirectAttributesModelMap());
@@ -183,7 +196,7 @@ class AiCallControllerTest {
   }
 
   @Test
-  void 동의하면_시작하고_이후_실패는_동의_기록으로_재시도한다() {
+  void 동의하면_시작하고_이후_실패는_동의_기록으로_재시도한다() throws Exception {
     AdoptionFlow flow = photoFlow();
     PhotoCompositeJob ready = mock(PhotoCompositeJob.class);
     PhotoCompositeJob.Ticket ticket = new PhotoCompositeJob.Ticket(UUID.randomUUID(), UUID.randomUUID(),
@@ -218,9 +231,41 @@ class AiCallControllerTest {
   }
 
   @Test
+  void consentFromPreviousPhotoDoesNotAuthorizeReplacement() throws Exception {
+    AdoptionFlow flow = photoFlow();
+    MockHttpServletRequest request = composePost(flow, "true");
+    AdoptionFlow replacement = flow.withPhoto(new AdoptionPhoto("image/png", new byte[] { 2 }));
+    request.getSession(false).setAttribute(AdoptionFlow.SESSION_ATTRIBUTE, replacement);
+
+    photos.compose(request, new RedirectAttributesModelMap());
+
+    assertThat(request.getSession(false).getAttribute(AdoptionPhotoController.CONSENT_ATTRIBUTE)).isNull();
+    verify(composites, never()).start(any(), any(), any(), any());
+    verify(dispatcher, never()).dispatchComposite(any(), any());
+  }
+
+  @Test
+  void retryWithoutMatchingCompositeDoesNotStartANewJob() throws Exception {
+    MockHttpServletRequest request = composePost(photoFlow(), "true");
+    request.setParameter("failedJobId", UUID.randomUUID().toString());
+    photos.compose(request, new RedirectAttributesModelMap());
+    verify(composites, never()).start(any(), any(), any(), any());
+    verify(composites, never()).retry(any(), any());
+  }
+
+  @Test
+  void retryWithoutMatchingPlanDoesNotStartANewPlan() {
+    MockHttpServletRequest request = post(eligibleFlow(), TOKEN);
+    request.setParameter("failedRequestId", UUID.randomUUID().toString());
+    controller.generate(request, new RedirectAttributesModelMap());
+    verify(plans, never()).start(any(), any(), any());
+    verify(plans, never()).retry(any(), any());
+  }
+
+  @Test
   void 사진_GET_화면은_합성을_시작하지_않는다() throws Exception {
     AdoptionFlow flow = photoFlow();
-    MockHttpServletRequest request = composePost(flow, null);
+    MockHttpServletRequest request = post(flow, TOKEN);
 
     photos.show(request, new MockHttpServletResponse(), new ExtendedModelMap(), new RedirectAttributesModelMap());
 
