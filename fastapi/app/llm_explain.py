@@ -11,6 +11,7 @@ Request content, the API key and provider error bodies are never logged or retur
 import json
 from typing import Dict, List
 
+from . import openai_support
 from .config import Settings
 from .errors import ApiError
 from .schemas import Explanation, ExplainRequest, ExplainResponse
@@ -63,22 +64,14 @@ def _payload(req: ExplainRequest) -> str:
 
 def _complete(settings: Settings, user_content: str) -> str:
     """One OpenAI call, returning the raw JSON text. Provider errors are mapped without leaking details."""
-    import openai
-
-    client = openai.OpenAI(api_key=settings.openai_api_key, timeout=settings.llm_timeout_seconds, max_retries=0)
-    try:
+    with openai_support.provider_errors():
+        client = openai_support.client(settings, settings.llm_timeout_seconds)
         result = client.chat.completions.create(
             model=settings.openai_model,
             messages=[{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user_content}],
             response_format={"type": "json_schema", "json_schema": SCHEMA},
         )
         return result.choices[0].message.content or ""
-    except openai.APITimeoutError:
-        raise ApiError("UPSTREAM_TIMEOUT")
-    except openai.RateLimitError:
-        raise ApiError("RATE_LIMITED")
-    except openai.OpenAIError:
-        raise ApiError("UPSTREAM_ERROR")
 
 
 def _clean(text) -> str:

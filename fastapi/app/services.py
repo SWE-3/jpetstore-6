@@ -2,14 +2,14 @@
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy at https://www.apache.org/licenses/LICENSE-2.0
-"""AI backends: `disabled`, `stub`, `rag` (care plan from approved documents) and `llm` (rag + OpenAI explanations).
+"""AI backends: `disabled`, `stub`, `rag` (care plan from approved documents) and `llm` (rag + OpenAI explanations and photo composites).
 
 The stub never invents facts. It only echoes what the Java server sent, and every text is
 prefixed with STUB_PREFIX so it cannot be mistaken for a real recommendation or care plan.
 It does not fabricate composite images: the composite endpoint reports the service as unavailable
 so the Java side records a failed attempt and the flow continues without a photo.
 """
-from . import care_plan_rag, llm_explain
+from . import care_plan_rag, composite_openai, llm_explain
 from .config import Settings
 from .errors import ApiError
 from .schemas import (CarePlanRequest, CarePlanResponse, CompositeRequest, CompositeResponse, Day, Explanation,
@@ -36,7 +36,9 @@ def explain(settings: Settings, req: ExplainRequest) -> ExplainResponse:
 
 
 def composite(settings: Settings, req: CompositeRequest) -> CompositeResponse:
-    # No real image model yet: never return the original photo as if it were a composite.
+    if settings.mode == "llm":
+        return composite_openai.composite(settings, req)
+    # no image model in other modes: never return the original photo as if it were a composite
     raise ApiError("UPSTREAM_UNAVAILABLE", req.request_id)
 
 
