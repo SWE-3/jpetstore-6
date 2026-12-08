@@ -15,6 +15,7 @@
        limitations under the License.
 
 --%>
+<%@ page pageEncoding="UTF-8" %>
 <h2>주문 상품</h2>
 <div class="shop-table-scroll" tabindex="0" role="region" aria-label="주문 상품">
     <table class="shop-table">
