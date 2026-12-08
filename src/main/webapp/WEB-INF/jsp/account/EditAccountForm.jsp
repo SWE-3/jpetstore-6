@@ -18,15 +18,17 @@
 <%@ page pageEncoding="UTF-8" %>
 <%@ include file="../common/IncludeTop.jsp"%>
 
-<div id="Catalog" class="shop-page final-page" lang="ko">
+<%@ include file="../catalog/IncludeAnimalCategories.jspf"%>
+<div id="Catalog" class="shop-page account-page account-edit final-page" lang="ko">
+    <nav class="shop-path" aria-label="현재 위치"><a href="${pageContext.request.contextPath}/catalog">홈</a><span aria-current="page">회원 정보 수정</span></nav>
     <header class="shop-heading"><h1>회원 정보 수정</h1><p>연락처, 주소와 관심 동물 설정을 관리하세요.</p></header>
     <nav class="shop-categories" aria-label="계정 메뉴"><a aria-current="page" href="./edit">회원 정보</a><a href="../order/list">주문 내역</a></nav>
     <form class="registration-form" method="post" action="${pageContext.request.contextPath}/account/edit">
-        <input type="hidden" name="username" value="${account.username}" />
+        <input type="hidden" name="username" value="<c:out value='${account.username}'/>" />
 
         <fieldset>
             <legend>계정 정보</legend>
-            <p>아이디 <strong><c:out value="${account.username}" /></strong></p>
+            <p>아이디 <strong><c:out value="<c:out value='${account.username}'/>" /></strong></p>
             <div class="account-fields">
                 <div class="account-field"><label for="edit-password">새 비밀번호</label><input id="edit-password" type="password" name="password" autocomplete="new-password" /></div>
                 <div class="account-field"><label for="edit-repeat">새 비밀번호 확인</label><input id="edit-repeat" type="password" name="repeatedPassword" autocomplete="new-password" /></div>
@@ -35,7 +37,7 @@
 
         <%@ include file="IncludeAccountFields.jsp"%>
 
-        <button type="submit" name="editAccount" value="Save Account Information">회원 정보 저장</button>
+        <button type="submit" name="editAccount" value="Save Account Information">변경 사항 저장</button>
 
     </form>
 </div>

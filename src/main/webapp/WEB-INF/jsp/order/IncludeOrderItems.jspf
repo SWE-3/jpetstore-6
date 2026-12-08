@@ -28,14 +28,14 @@
         </tr>
         <c:forEach var="lineItem" items="${order.lineItems}">
             <tr>
-                <td><a href="${pageContext.request.contextPath}/catalog/viewItem?itemId=${lineItem.item.itemId}">${lineItem.item.itemId}</a></td>
+                <td><a href="${pageContext.request.contextPath}/catalog/viewItem?itemId=${lineItem.itemId}"><c:out value="${lineItem.itemId}"/></a></td>
                 <td><c:if test="${lineItem.item != null}">
-                    ${lineItem.item.attribute1}
-                    ${lineItem.item.attribute2}
-                    ${lineItem.item.attribute3}
-                    ${lineItem.item.attribute4}
-                    ${lineItem.item.attribute5}
-                    ${lineItem.item.product.name}
+                    <c:out value="${lineItem.item.attribute1}"/>
+                    <c:out value="${lineItem.item.attribute2}"/>
+                    <c:out value="${lineItem.item.attribute3}"/>
+                    <c:out value="${lineItem.item.attribute4}"/>
+                    <c:out value="${lineItem.item.attribute5}"/>
+                    <c:out value="${lineItem.item.product.name}"/>
                     </c:if>
                     <c:if test="${lineItem.item == null}">
                         <i>상품 설명을 확인할 수 없습니다</i>
@@ -47,8 +47,6 @@
                 <td>$<fmt:formatNumber value="${lineItem.total}" pattern="#,##0.00" /></td>
             </tr>
         </c:forEach>
-        <tr>
-            <th colspan="5">주문 금액: $<fmt:formatNumber value="${order.totalPrice}" pattern="#,##0.00" /></th>
-        </tr>
     </table>
 </div>
+<p class="order-total"><span>전체 주문 금액</span><strong>$<fmt:formatNumber value="${order.totalPrice}" pattern="#,##0.00"/></strong></p>

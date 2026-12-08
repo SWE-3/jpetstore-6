@@ -18,7 +18,14 @@
 <%@ page pageEncoding="UTF-8" %>
 <%@ include file="../common/IncludeTop.jsp"%>
 
-<section id="Catalog" class="shop-page final-page" lang="ko"><header class="shop-heading"><h1>장바구니 상품 확인</h1></header><p><a href="../cart">장바구니로 돌아가기</a></p>                <div class="shop-table-scroll" tabindex="0" role="region" aria-label="주문 정보"><table class="shop-table">
+<section id="Catalog" class="shop-page final-page order-page" lang="ko"><header class="shop-heading"><h1>장바구니 상품 확인</h1></header>
+    <ol class="order-progress" aria-label="주문 단계">
+        <li aria-current="step">장바구니</li>
+        <li>주문 정보</li>
+        <li>주문 확인</li>
+        <li>주문 완료</li>
+    </ol>
+    <p><a href="../cart">장바구니로 돌아가기</a></p>                <div class="shop-table-scroll" tabindex="0" role="region" aria-label="주문 정보"><table class="shop-table">
 
                     <tr>
                         <td><b>품목 번호</b></td>

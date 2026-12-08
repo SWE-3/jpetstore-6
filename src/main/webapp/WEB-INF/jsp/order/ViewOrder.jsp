@@ -18,112 +18,33 @@
 <%@ page pageEncoding="UTF-8" %>
 <%@ include file="../common/IncludeTop.jsp"%>
 
-<div id="BackLink"><a href="${pageContext.request.contextPath}/catalog">메인으로 돌아가기</a></div>
+<div id="Catalog" class="shop-page final-page order-page" lang="ko">
+    <c:set var="orderCompleted" value="${message eq 'Thank you, your order has been submitted.'}"/>
+    <header class="shop-heading"><h1><c:choose><c:when test="${orderCompleted}">주문 완료</c:when><c:otherwise>주문 상세</c:otherwise></c:choose></h1></header>
+    <nav class="shop-actions" aria-label="주문 메뉴"><a href="./list">주문 내역</a><a href="${pageContext.request.contextPath}/catalog">쇼핑 계속하기</a></nav>
 
-<div id="Catalog" class="shop-page final-page" lang="ko">
-    <header class="shop-heading"><h1><c:choose><c:when test="${message eq 'Thank you, your order has been submitted.'}">주문 완료</c:when><c:otherwise>주문 상세</c:otherwise></c:choose></h1></header>
-    <nav class="shop-actions" aria-label="주문 메뉴"><a href="./list">주문 내역</a></nav>
-
-    <div class="shop-table-scroll" tabindex="0" role="region" aria-label="주문 정보"><table class="shop-table">
-        <tr>
-            <th align="center" colspan="2">주문 번호 ${order.orderId} ${order.formattedOrderDate}</th>
-        </tr>
-        <tr>
-            <th colspan="2">결제 정보</th>
-        </tr>
-        <tr>
-            <td>카드 종류</td>
-            <td><c:out value="${order.cardType}" /></td>
-        </tr>
-        <tr>
-            <td>카드 번호</td>
-            <td>••••</td>
-        </tr>
-        <tr>
-            <td>유효 기간 (MM/YYYY)</td>
-            <td><c:out value="${order.expiryDate}" /></td>
-        </tr>
-        <tr>
-            <th colspan="2">청구지</th>
-        </tr>
-        <tr>
-            <td>이름</td>
-            <td><c:out value="${order.billToFirstName}" /></td>
-        </tr>
-        <tr>
-            <td>성</td>
-            <td><c:out value="${order.billToLastName}" /></td>
-        </tr>
-        <tr>
-            <td>기본 주소</td>
-            <td><c:out value="${order.billAddress1}" /></td>
-        </tr>
-        <tr>
-            <td>상세 주소</td>
-            <td><c:out value="${order.billAddress2}" /></td>
-        </tr>
-        <tr>
-            <td>도시</td>
-            <td><c:out value="${order.billCity}" /></td>
-        </tr>
-        <tr>
-            <td>주·도</td>
-            <td><c:out value="${order.billState}" /></td>
-        </tr>
-        <tr>
-            <td>우편번호</td>
-            <td><c:out value="${order.billZip}" /></td>
-        </tr>
-        <tr>
-            <td>국가</td>
-            <td><c:out value="${order.billCountry}" /></td>
-        </tr>
-        <tr>
-            <th colspan="2">배송지</th>
-        </tr>
-        <tr>
-            <td>이름</td>
-            <td><c:out value="${order.shipToFirstName}" /></td>
-        </tr>
-        <tr>
-            <td>성</td>
-            <td><c:out value="${order.shipToLastName}" /></td>
-        </tr>
-        <tr>
-            <td>기본 주소</td>
-            <td><c:out value="${order.shipAddress1}" /></td>
-        </tr>
-        <tr>
-            <td>상세 주소</td>
-            <td><c:out value="${order.shipAddress2}" /></td>
-        </tr>
-        <tr>
-            <td>도시</td>
-            <td><c:out value="${order.shipCity}" /></td>
-        </tr>
-        <tr>
-            <td>주·도</td>
-            <td><c:out value="${order.shipState}" /></td>
-        </tr>
-        <tr>
-            <td>우편번호</td>
-            <td><c:out value="${order.shipZip}" /></td>
-        </tr>
-        <tr>
-            <td>국가</td>
-            <td><c:out value="${order.shipCountry}" /></td>
-        </tr>
-        <tr>
-            <td>배송 업체</td>
-            <td><c:out value="${order.courier}" /></td>
-        </tr>
-        <tr>
-            <td colspan="2">상태: <c:out value="${order.status}" /></td>
-        </tr>
-
-
-    </table></div>
+    <c:if test="${orderCompleted}">
+        <ol class="order-progress" aria-label="주문 단계">
+        <li class="step-done">장바구니</li>
+        <li class="step-done">주문 정보</li>
+        <li class="step-done">주문 확인</li>
+        <li aria-current="step">주문 완료</li>
+    </ol>
+        <p class="order-success" role="status">주문이 정상적으로 접수되었습니다.</p>
+    </c:if>
+    <p><strong>주문 번호 <c:out value="${order.orderId}"/></strong> · <c:out value="${order.formattedOrderDate}"/></p>
     <%@ include file="IncludeOrderItems.jspf" %>
+    <%@ include file="IncludeOrderAddresses.jspf" %>
+    <section class="order-address order-details">
+        <h2>결제 및 배송 정보</h2>
+        <dl>
+            <dt>카드 종류</dt><dd><c:out value="${order.cardType}"/></dd>
+            <dt>카드 번호</dt><dd>••••</dd>
+            <dt>유효 기간</dt><dd><c:out value="${order.expiryDate}"/></dd>
+            <dt>배송 업체</dt><dd><c:out value="${order.courier}"/></dd>
+            <dt>상태</dt><dd><c:out value="${order.status}"/></dd>
+        </dl>
+    </section>
 
 </div>
 
