@@ -41,6 +41,15 @@ flowchart LR
 
 - **문제**: `CarePlanController.generate`, `AdoptionPhotoController.compose`가 "새로 시작할지, 다시 시도할지, 아무것도 안 할지"를 직접 결정
 - **이유**: 이 결정은 화면 처리가 아니라 서비스의 동작 방식인데 두 컨트롤러에 따로 작성. 실제로 같은 결함이 두 곳에 발생(#64에서 각각 수정). 결정 방식만 시험하려 해도 HTTP 요청·세션 흉내 필요
+- **지켜야 할 동작**(화면 모양과 무관한 서비스의 약속)
+
+| 현재 상태 | 버튼 입력 시 |
+| --- | --- |
+| 만든 적 없음 | 새로 생성 |
+| 실패 상태에서 그 실패를 다시 시도 | 재생성 |
+| 생성 중이거나 성공 | 동작 없음 |
+| 예전 실패 화면에서 입력 | 동작 없음 |
+
 - **개선**: Service에 `startOrRetry(session, revision, productId, failedId)` 추가, 컨트롤러는 검증·호출·화면 이동만 담당
 
 ### 2. 세션·CSRF 처리 분산
@@ -61,8 +70,57 @@ flowchart LR
 - **이유**: 변경 이유가 두 가지(단일 책임 원칙 위반)
 - **개선**: 설명 보관·조회를 `RecommendationExplanationStore`로 분리
 
-### 5. Service의 웹 계층 의존 (팀 합의 필요)
+### 5. Service의 웹 계층 의존 (팀 합의 필요, 현재 보류 권장)
 
-- **문제**: Service 7개가 `HttpSession` 등 웹 타입에 의존
-- **이유**: 계층 분리 위반, 웹 밖에서 재사용·단위 테스트 어려움
-- **개선**: 세션 접근을 웹 계층으로 이동. 범위가 커 백엔드 담당과 합의 후 별도 진행
+**문제**: Service가 웹 접속자의 임시 보관함(`HttpSession`)을 직접 읽고, 쓰고, 잠금
+
+```java
+// CarePlanService
+public Optional<Request> start(HttpSession session, UUID revision, String productId)
+public Optional<Status>  find (HttpSession session, UUID revision, String productId)
+public boolean       complete(HttpSession session, Response response)
+```
+
+| 서비스 | 의존하는 웹 타입 |
+| --- | --- |
+| `CarePlanService`, `PhotoCompositeService`, `AdoptionAiDispatcher` | `HttpSession` |
+| `SupplyCatalogService`, `SupplyEstimateService`, `SupplyCartService` | `HttpSession` |
+| `AdoptionPhotoValidator` | 업로드 파일(`Part`) |
+
+**이유**
+
+1. 웹 밖(배치, 앱용 API)에서 재사용하려면 가짜 세션 필요
+2. 계산 규칙 하나를 시험해도 `MockHttpSession` 준비 필요
+3. 작업 상태가 서버 메모리에 있어 재시작 시 유실, DB 저장으로 바꾸려면 서비스 6개 수정
+4. AI 호출 스레드가 요청 종료 후에도 세션을 보유, 그 사이 세션 만료 시 결과 폐기(오류는 처리됨)
+
+**개선**: 저장 위치를 인터페이스 뒤로 분리
+
+```java
+interface AdoptionStateStore {
+  <T> T update(String flowKey, Function<AdoptionState, T> change);  // 읽기·변경·잠금 일괄 처리
+}
+
+public Optional<Request> start(String flowKey, UUID revision, String productId)
+```
+
+```mermaid
+flowchart LR
+    subgraph 지금
+        C1[Controller] --> S1[Service] --> H1[(HttpSession)]
+    end
+    subgraph 개선
+        C2[Controller] --> S2[Service] --> I[AdoptionStateStore<br/>인터페이스]
+        I --> H2[(세션 구현)]
+        I -.추후 교체.-> D[(DB 구현)]
+    end
+```
+
+**비용과 판단**
+
+| 구분 | 내용 |
+| --- | --- |
+| 범위 | 서비스 6개, 컨트롤러, 관련 테스트 동시 수정 |
+| 위험 | 세션 잠금으로 중복 실행을 막는 중. 이전 실수 시 AI 이중 호출·장바구니 이중 담기 가능 |
+| 담당 | 대부분 Java 백엔드 영역 |
+| 판단 | 배포 계획이 없고 서버 1대 시연이므로 보류. 알려진 설계 한계로 설명. DB 저장·다중 서버가 필요해지면 착수 |
