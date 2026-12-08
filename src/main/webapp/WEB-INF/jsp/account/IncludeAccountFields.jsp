@@ -15,81 +15,76 @@
        limitations under the License.
 
 --%>
-<h3>Account Information</h3>
-
-<table>
-    <tr>
-        <td>First name:</td>
-        <td><input type="text" name="firstName" value="${account.firstName}" /></td>
-    </tr>
-    <tr>
-        <td>Last name:</td>
-        <td><input type="text" name="lastName" value="${account.lastName}" /></td>
-    </tr>
-    <tr>
-        <td>Email:</td>
-        <td><input type="text" size="40" name="email" value="${account.email}" /></td>
-    </tr>
-    <tr>
-        <td>Phone:</td>
-        <td><input type="text" name="phone" value="${account.phone}" /></td>
-    </tr>
-    <tr>
-        <td>Address 1:</td>
-        <td><input type="text" size="40" name="address1" value="${account.address1}" /></td>
-    </tr>
-    <tr>
-        <td>Address 2:</td>
-        <td><input type="text" size="40" name="address2" value="${account.address2}" /></td>
-    </tr>
-    <tr>
-        <td>City:</td>
-        <td><input type="text" name="city" value="${account.city}" /></td>
-    </tr>
-    <tr>
-        <td>State:</td>
-        <td><input type="text" size="4" name="state" value="${account.state}" /></td>
-    </tr>
-    <tr>
-        <td>Zip:</td>
-        <td><input type="text" size="10" name="zip" value="${account.zip}" /></td>
-    </tr>
-    <tr>
-        <td>Country:</td>
-        <td><input type="text" size="15" name="country" value="${account.country}" /></td>
-    </tr>
-</table>
-
-<h3>Profile Information</h3>
-
-<table>
-    <tr>
-        <td>Language Preference:</td>
-        <td>
-            <select name="languagePreference">
-                <c:forEach var="lang" items="${languages}">
-                    <option value="${lang}" <c:if test="${account.languagePreference == lang}">selected</c:if>>${lang}</option>
-                </c:forEach>
-            </select>
-        </td>
-    </tr>
-    <tr>
-        <td>Favourite Category:</td>
-        <td>
-            <select name="favouriteCategoryId">
-                <c:forEach var="cat" items="${categories}">
-                    <option value="${cat}" <c:if test="${account.favouriteCategoryId == cat}">selected</c:if>>${cat}</option>
-                </c:forEach>
-            </select>
-        </td>
-    </tr>
-    <tr>
-        <td>Enable MyList</td>
-        <td><input type="checkbox" name="listOption" value="true" <c:if test="${account.listOption}">checked</c:if> /></td>
-    </tr>
-    <tr>
-        <td>Enable MyBanner</td>
-        <td><input type="checkbox" name="bannerOption" value="true" <c:if test="${account.bannerOption}">checked</c:if> /></td>
-    </tr>
-
-</table>
+        <fieldset>
+            <legend>기본 정보</legend>
+            <div class="account-fields">
+                <div class="account-field">
+                    <label for="edit-firstName">이름</label>
+                    <input id="edit-firstName" type="text" name="firstName" autocomplete="given-name" value="<c:out value='${account.firstName}'/>" />
+                </div>
+                <div class="account-field">
+                    <label for="edit-lastName">성</label>
+                    <input id="edit-lastName" type="text" name="lastName" autocomplete="family-name" value="<c:out value='${account.lastName}'/>" />
+                </div>
+                <div class="account-field">
+                    <label for="edit-email">이메일</label>
+                    <input id="edit-email" type="text" name="email" autocomplete="email" value="<c:out value='${account.email}'/>" />
+                </div>
+                <div class="account-field">
+                    <label for="edit-phone">전화번호</label>
+                    <input id="edit-phone" type="text" name="phone" autocomplete="tel" value="<c:out value='${account.phone}'/>" />
+                </div>
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend>주소 정보</legend>
+            <div class="account-fields">
+                <div class="account-field form-wide">
+                    <label for="edit-address1">기본 주소</label>
+                    <input id="edit-address1" type="text" name="address1" autocomplete="address-line1" value="<c:out value='${account.address1}'/>" />
+                </div>
+                <div class="account-field form-wide">
+                    <label for="edit-address2">상세 주소</label>
+                    <input id="edit-address2" type="text" name="address2" autocomplete="address-line2" value="<c:out value='${account.address2}'/>" />
+                </div>
+                <div class="account-field">
+                    <label for="edit-city">시·군·구 또는 도시</label>
+                    <input id="edit-city" type="text" name="city" autocomplete="address-level2" value="<c:out value='${account.city}'/>" />
+                </div>
+                <div class="account-field">
+                    <label for="edit-state">시·도 또는 주</label>
+                    <input id="edit-state" type="text" name="state" autocomplete="address-level1" value="<c:out value='${account.state}'/>" />
+                </div>
+                <div class="account-field">
+                    <label for="edit-zip">우편번호</label>
+                    <input id="edit-zip" type="text" name="zip" autocomplete="postal-code" value="<c:out value='${account.zip}'/>" />
+                </div>
+                <div class="account-field">
+                    <label for="edit-country">국가</label>
+                    <input id="edit-country" type="text" name="country" autocomplete="country-name" value="<c:out value='${account.country}'/>" />
+                </div>
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend>서비스 이용 설정</legend>
+            <div class="account-fields">
+                <div class="account-field">
+                    <label for="edit-language">표시 언어</label>
+                    <select id="edit-language" name="languagePreference">
+                        <c:forEach var="lang" items="${languages}">
+                            <option value="<c:out value='${lang}'/>" <c:if test="${account.languagePreference == lang}">selected</c:if>><c:out value="${lang}" /></option>
+                        </c:forEach>
+                    </select>
+                </div>
+                <div class="account-field">
+                    <label for="edit-category">관심 동물</label>
+                    <select id="edit-category" name="favouriteCategoryId">
+                        <c:forEach var="cat" items="${categories}">
+                            <option value="<c:out value='${cat}'/>" <c:if test="${account.favouriteCategoryId == cat}">selected</c:if>><c:out value="${empty animalCategories[cat] ? cat : animalCategories[cat]}" /></option>
+                        </c:forEach>
+                    </select>
+                </div>
+                <label class="account-option"><input type="checkbox" name="listOption" value="true" <c:if test="${account.listOption}">checked</c:if> /> 관심 동물 목록 표시</label>
+                <label class="account-option"><input type="checkbox" name="bannerOption" value="true" <c:if test="${account.bannerOption}">checked</c:if> /> 관심 동물 배너 표시</label>
+            </div>
+        </fieldset>
