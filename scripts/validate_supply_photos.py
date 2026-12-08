@@ -19,23 +19,24 @@ ROOT = Path(__file__).resolve().parents[1]
 CREDITS = ROOT / "src/main/webapp/images/supply-photo-credits.html"
 
 
-def credits(photos):
+def credits(photos, subject="용품", id_field="supply_id"):
+    introduction = ("사진은 용품 종류 또는 설치 환경의 예시입니다. 실제 판매 상품, 안전성, 동물별 규격·성능의 보증이 아닙니다. "
+                    if subject == "용품" else "사진은 동물 종류를 소개하는 대표 예시입니다. 실제 판매 개체나 품종·종의 확정, 사육 적합성을 보증하지 않습니다. ")
     esc = html.escape
     sections = []
     for p in photos:
         author_links = " · ".join('<a href="' + esc(u, quote=True) + '">저작자 링크</a>' for u in p["creator_links"])
         sections.append(
-            '<article id="' + esc(p["supply_id"], quote=True) + '"><h2>' + esc(p["name_ko"]) + '</h2>'
-            '<img src="' + esc(Path(p["path"]).name, quote=True) + '" alt="" width="240" loading="lazy">'
+            '<article id="' + esc(p[id_field], quote=True) + '"><h2>' + esc(p["name_ko"]) + '</h2>'
+            '<img src="' + esc(p["path"].removeprefix("/images/"), quote=True) + '" alt="" width="240" loading="lazy">'
             '<p>' + esc(p["reference_note"]) + '</p><p>저작자: ' + esc(p["creator"]) + ' ' + author_links + '</p>'
             '<p><a href="' + esc(p["source_page"], quote=True) + '">' + esc(p["title"]) + '</a> · '
             '<a href="' + esc(p["license_url"], quote=True) + '">' + esc(p["license"]) + '</a></p>'
             '<p>' + esc(p["changes"]) + '</p></article>')
     return ('<!doctype html>\n<html lang="ko"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            '<title>용품 참고 사진 출처와 이용 조건</title></head><body>'
-            '<h1>용품 참고 사진 출처와 이용 조건</h1><p>사진은 용품 종류 또는 설치 환경의 예시입니다. '
-            '실제 판매 상품, 안전성, 동물별 규격·성능의 보증이 아닙니다. '
+            '<title>' + esc(subject) + ' 참고 사진 출처와 이용 조건</title></head><body>'
+            '<h1>' + esc(subject) + ' 참고 사진 출처와 이용 조건</h1><p>' + introduction +
             '브랜드·저작자의 서비스 추천이나 제휴를 의미하지 않습니다.</p>'
             '<p>각 사진의 라이선스는 해당 사진에 적용되며 저장소의 Apache 라이선스로 대체되지 않습니다. '
             'CC BY-SA 사진의 수정본을 배포할 때에는 해당 라이선스 조건을 유지해야 합니다.</p>'

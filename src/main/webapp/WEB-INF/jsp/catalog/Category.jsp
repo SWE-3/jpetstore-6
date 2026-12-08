@@ -52,6 +52,6 @@
             </li>
         </c:forEach>
     </ul>
-    <p class="shop-image-note">이미지는 동물 종류를 소개하기 위한 대표 이미지입니다.</p>
+    <p class="shop-image-note">이미지는 동물 종류를 소개하기 위한 대표 사진입니다. <a href="<c:url value='/images/animal-photo-credits.html'/>">사진 출처·종 구분 안내</a></p>
 </div>
 <%@ include file="../common/IncludeBottom.jsp"%>

@@ -33,7 +33,7 @@
     <div class="shop-feature">
         <figure>
             <%@ include file="IncludeBreedImage.jspf"%>
-            <figcaption class="shop-image-note">동물 종류를 소개하기 위한 대표 이미지</figcaption>
+            <figcaption class="shop-image-note">동물 종류를 소개하기 위한 대표 사진 · <a href="<c:url value='/images/animal-photo-credits.html'/>">사진 출처·종 구분 안내</a></figcaption>
         </figure>
         <div class="shop-feature-copy">
             <h1><c:out value="${breedLabel}" /></h1>

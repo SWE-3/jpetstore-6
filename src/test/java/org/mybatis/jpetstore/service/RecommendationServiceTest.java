@@ -64,6 +64,19 @@ class RecommendationServiceTest {
   }
 
   @Test
+  void knownAnimalsUseTheSameLocalReferencePhotosAsTheCatalog() {
+    when(products.getAdoptionProducts()).thenReturn(
+        Arrays.asList(product("K9-PO-02", null), product("FI-SW-01", "<image src=\"/jpetstore/images/fish1.gif\">")));
+    profiles.put("K9-PO-02", profile(true, 30, false, false, null));
+    profiles.put("FI-SW-01", profile(true, 30, false, false, null));
+    Result result = service.recommend(conditions());
+    assertThat(result.getCandidates()).extracting(Candidate::getImagePath)
+        .containsExactly("/images/animals/FI-SW-01.jpg", "/images/animals/K9-PO-02.jpg");
+    profiles.clear();
+    assertThat(service.recommend(conditions()).getCandidates()).isEmpty();
+  }
+
+  @Test
   void requiresMeasurementsWalkingAndPetFreeHomeWhenApplicable() {
     when(products.getAdoptionProducts()).thenReturn(Collections.singletonList(product("A", null)));
     profiles.put("A", profile(true, 30, true, true, new BigDecimal("100")));

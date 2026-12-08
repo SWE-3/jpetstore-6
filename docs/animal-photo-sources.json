@@ -1,0 +1,482 @@
+{
+  "version": 1,
+  "retrieved_on": "2026-12-08",
+  "photos": [
+    {
+      "product_id": "AV-BG-01",
+      "name_ko": "사랑앵무",
+      "path": "/images/animals/AV-BG-01.jpg",
+      "title": "Budgerigar 06.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Budgerigar_06.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Budgerigar_06.jpg/960px-Budgerigar_06.jpg",
+      "creator": "Asivechowdhury",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:Asivechowdhury"
+      ],
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sha256": "9a5ce83f2d117f9b1d0eb11445203583d117ce90cb3aee4e6d44df42f61a2a5b",
+      "bytes": 107624,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "AV-CB-01",
+      "name_ko": "아마존 앵무",
+      "path": "/images/animals/AV-CB-01.jpg",
+      "title": "AmazonBlueFrontParrot.JPG",
+      "source_page": "https://commons.wikimedia.org/wiki/File:AmazonBlueFrontParrot.JPG",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/AmazonBlueFrontParrot.JPG/960px-AmazonBlueFrontParrot.JPG",
+      "creator": "Beverly Lussier",
+      "creator_links": [],
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "sha256": "5cac69236e5510bbbcc5ec8ec61dc414ce9ec14d00866f694be4c91ba657bcd5",
+      "bytes": 352213,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "청이마아마존앵무의 범주 예시 사진입니다. 아마존앵무 전체를 이 종으로 확정하지 않습니다."
+    },
+    {
+      "product_id": "AV-CN-01",
+      "name_ko": "카나리아",
+      "path": "/images/animals/AV-CN-01.jpg",
+      "title": "GelbA.JPG",
+      "source_page": "https://commons.wikimedia.org/wiki/File:GelbA.JPG",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/GelbA.JPG/960px-GelbA.JPG",
+      "creator": "NEWSchr",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:NEWSchr"
+      ],
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sha256": "ac08f3a588a3f227803ab06cdbff8a783f57fc8b374de27fead4e7f49a742b26",
+      "bytes": 33574,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "AV-CT-01",
+      "name_ko": "왕관앵무",
+      "path": "/images/animals/AV-CT-01.jpg",
+      "title": "Cockatiel 3.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Cockatiel_3.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Cockatiel_3.jpg/960px-Cockatiel_3.jpg",
+      "creator": "Photo by: Ganatron – paulweberphoto.com",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:Ganatron",
+        "https://paulweberphoto.com"
+      ],
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sha256": "ef6f36193f9ea49a9c3bb0b0de35a346afb994fdb152ac97eb30c7c0729808ea",
+      "bytes": 126183,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "AV-SB-02",
+      "name_ko": "핀치",
+      "path": "/images/animals/AV-SB-02.jpg",
+      "title": "Zebra Finch.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Zebra_Finch.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Zebra_Finch.jpg",
+      "creator": "WJMcBride",
+      "creator_links": [
+        "https://commons.wikimedia.org/w/index.php?title=User:WJMcBride&action=edit&redlink=1"
+      ],
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sha256": "f14e837c871e0c4b065641b7ff2ac37f4a82484afa2414763ed31fb723ee8704",
+      "bytes": 79891,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "핀치 범주 예시로 금화조 사진을 사용합니다. DB 개체의 종을 확정하지 않습니다."
+    },
+    {
+      "product_id": "FI-BT-01",
+      "name_ko": "베타",
+      "path": "/images/animals/FI-BT-01.jpg",
+      "title": "HM Orange M Sarawut.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:HM_Orange_M_Sarawut.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/HM_Orange_M_Sarawut.jpg/960px-HM_Orange_M_Sarawut.jpg",
+      "creator": "Daniella Vereeken",
+      "creator_links": [
+        "https://www.flickr.com/people/14805366@N03"
+      ],
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "sha256": "5afc4dada11e448ef43bc38a04337ed6ff827f1153e2ad87078202ffa2aab257",
+      "bytes": 82956,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "FI-FW-01",
+      "name_ko": "비단잉어",
+      "path": "/images/animals/FI-FW-01.jpg",
+      "title": "Ojiya Nishikigoi no Sato ac (3).jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ojiya_Nishikigoi_no_Sato_ac_(3).jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Ojiya_Nishikigoi_no_Sato_ac_%283%29.jpg/960px-Ojiya_Nishikigoi_no_Sato_ac_%283%29.jpg",
+      "creator": "Asturio Cantabrio",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:Asturio_Cantabrio"
+      ],
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sha256": "955538468f0d6a2230ae542b925378fada475445d61c3e8c58376923aaef291a",
+      "bytes": 133798,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "FI-FW-02",
+      "name_ko": "금붕어",
+      "path": "/images/animals/FI-FW-02.jpg",
+      "title": "Gold fish1.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Gold_fish1.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Gold_fish1.jpg/960px-Gold_fish1.jpg",
+      "creator": "לינה אבוגוש",
+      "creator_links": [
+        "https://commons.wikimedia.org/w/index.php?title=User:Lehava.m&action=edit&redlink=1"
+      ],
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sha256": "f5457d348cc663802250ee08ad323003f47d2dee3932b5fe6a2ea08ad3ed6a0d",
+      "bytes": 142903,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "FI-SW-01",
+      "name_ko": "엔젤피시",
+      "path": "/images/animals/FI-SW-01.jpg",
+      "title": "EM DSC 2212 (2877792781).jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:EM_DSC_2212_(2877792781).jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/EM_DSC_2212_%282877792781%29.jpg/960px-EM_DSC_2212_%282877792781%29.jpg",
+      "creator": "Eddie Maloney from North Las Vegas, USA",
+      "creator_links": [
+        "https://www.flickr.com/people/22147358@N04"
+      ],
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sha256": "efd80c95632a1ada3cd65763b165f63017d183008a78c41e1492746708b6bd50",
+      "bytes": 105402,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "해수 엔젤피시의 한 종인 청환엔젤피시(Pomacanthus annularis) 대표 사진입니다. DB 개체의 종을 확정하지 않습니다."
+    },
+    {
+      "product_id": "FI-SW-02",
+      "name_ko": "타이거샤크",
+      "path": "/images/animals/FI-SW-02.jpg",
+      "title": "Tiger shark.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Tiger_shark.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Tiger_shark.jpg/960px-Tiger_shark.jpg",
+      "creator": "Albert kok",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:Albert_kok"
+      ],
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sha256": "a1f35ede6d96bdb4a1b6e420199b51ae4902520a67d15205c704cbc68d5f2332",
+      "bytes": 115873,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "타이거샤크 종류를 소개하는 대표 사진입니다. 일반 가정 사육 추천이나 판매 개체의 보증이 아닙니다."
+    },
+    {
+      "product_id": "FL-DLH-02",
+      "name_ko": "페르시안",
+      "path": "/images/animals/FL-DLH-02.jpg",
+      "title": "Persialainen.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Persialainen.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Persialainen.jpg",
+      "creator": "The original uploader was Lajoma at Finnish Wikipedia.",
+      "creator_links": [
+        "https://en.wikipedia.org/wiki/fi:User:Lajoma",
+        "https://en.wikipedia.org/wiki/fi:"
+      ],
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "sha256": "02e96b00bbcd7cc8c4c31ab6fc880bf2a97244b080410f2f6aa31543013a734b",
+      "bytes": 104303,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "FL-DSH-01",
+      "name_ko": "맹크스",
+      "path": "/images/animals/FL-DSH-01.jpg",
+      "title": "Manx cat Latte.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Manx_cat_Latte.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Manx_cat_Latte.jpg/960px-Manx_cat_Latte.jpg",
+      "creator": "Hekl01999",
+      "creator_links": [
+        "https://commons.wikimedia.org/w/index.php?title=User:Hekl01999&action=edit&redlink=1"
+      ],
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sha256": "545a23ebd61c331093e581af361ffdb76c1e33f516601cbed05735761a07d21f",
+      "bytes": 199790,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "FL-MC-01",
+      "name_ko": "메인쿤",
+      "path": "/images/animals/FL-MC-01.jpg",
+      "title": "Bluesmoke Maine Coon Female cat.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Bluesmoke_Maine_Coon_Female_cat.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Bluesmoke_Maine_Coon_Female_cat.jpg",
+      "creator": "Krh315",
+      "creator_links": [
+        "https://commons.wikimedia.org/w/index.php?title=User:Krh315&action=edit&redlink=1"
+      ],
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "sha256": "4cf3be9c69fa7c5ab68f9c369d3a76920c9f0042debddb48cad574ab733249b1",
+      "bytes": 320153,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "FL-RB-01",
+      "name_ko": "러시안 블루",
+      "path": "/images/animals/FL-RB-01.jpg",
+      "title": "Russian blue kitten (cropped).jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Russian_blue_kitten_(cropped).jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Russian_blue_kitten_%28cropped%29.jpg",
+      "creator": "Anna Utekhina http://kidsphoto.ru/",
+      "creator_links": [
+        "https://commons.wikimedia.org/w/index.php?title=Anna_Utekhina&action=edit&redlink=1",
+        "http://kidsphoto.ru/"
+      ],
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sha256": "ea050e7891669373293d42653343f7ab001dec2ea06c2518a37e057a8efbcfef",
+      "bytes": 71979,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "FL-RD-01",
+      "name_ko": "랙돌",
+      "path": "/images/animals/FL-RD-01.jpg",
+      "title": "Ragdoll from Gatil Ragbelas.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ragdoll_from_Gatil_Ragbelas.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Ragdoll_from_Gatil_Ragbelas.jpg",
+      "creator": "Simone Johnsson",
+      "creator_links": [
+        "https://www.flickr.com/photos/89343346@N00"
+      ],
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sha256": "7f3bb2de6c5eabb9e91a8e7677568a6e138379ba42ac2059aba3cc00c505615f",
+      "bytes": 49985,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "K9-BD-01",
+      "name_ko": "불도그",
+      "path": "/images/animals/K9-BD-01.jpg",
+      "title": "English Bulldog -Dog-220489-1280 (cropped).jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:English_Bulldog_-Dog-220489-1280_(cropped).jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/9/97/English_Bulldog_-Dog-220489-1280_%28cropped%29.jpg",
+      "creator": "https://pixabay.com/pt/users/kaz-19203/",
+      "creator_links": [
+        "https://pixabay.com/pt/users/kaz-19203/"
+      ],
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sha256": "2eb29793dcc55646c56f22d57580b789bce0992de90003f38df4d3cdaf3317fb",
+      "bytes": 42153,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "K9-CW-01",
+      "name_ko": "치와와",
+      "path": "/images/animals/K9-CW-01.jpg",
+      "title": "Chihuahua1 bvdb.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Chihuahua1_bvdb.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Chihuahua1_bvdb.jpg",
+      "creator": "Bonnie van den Born, http://www.bonfoto.nl. The original uploader was Cwazi at Dutch Wikipedia.",
+      "creator_links": [
+        "http://www.bonfoto.nl",
+        "https://en.wikipedia.org/wiki/nl:User:Cwazi",
+        "https://en.wikipedia.org/wiki/nl:"
+      ],
+      "license": "CC BY-SA 3.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "sha256": "481ad38cb5f1a747bf798cba859d6c5be5b6c0e111c62880485179e4602ac5d2",
+      "bytes": 124480,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "K9-DL-01",
+      "name_ko": "달마시안",
+      "path": "/images/animals/K9-DL-01.jpg",
+      "title": "Sun Dog Dalmatian.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Sun_Dog_Dalmatian.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Sun_Dog_Dalmatian.jpg",
+      "creator": "Bradlien",
+      "creator_links": [
+        "https://commons.wikimedia.org/w/index.php?title=User:Bradlien&action=edit&redlink=1"
+      ],
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sha256": "a008deae1c886570e0055f6351c7d4524434c3b55ab256d6fec990c35d2efb8b",
+      "bytes": 321207,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "K9-PO-02",
+      "name_ko": "푸들",
+      "path": "/images/animals/K9-PO-02.jpg",
+      "title": "Full attention (8067543690).jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Full_attention_(8067543690).jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Full_attention_%288067543690%29.jpg/960px-Full_attention_%288067543690%29.jpg",
+      "creator": "Tim Wilson from Blaine, MN, USA",
+      "creator_links": [
+        "https://www.flickr.com/people/70816538@N00"
+      ],
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "sha256": "1f7383de35a140663ea3aae92f9571dd1b7f533e0889a19f71fbc97d28c015d6",
+      "bytes": 192145,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "K9-RT-01",
+      "name_ko": "골든 리트리버",
+      "path": "/images/animals/K9-RT-01.jpg",
+      "title": "Golden Retriever Dukedestiny01 drvd.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Golden_Retriever_Dukedestiny01_drvd.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Golden_Retriever_Dukedestiny01_drvd.jpg",
+      "creator": "Dukedestiny01.jpg: \"Janneke Vreugdenhil\" derivative work: Anka Friedrich ([[User talk:Ankaaswe Trix Friedrich|talk]])",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/File:Dukedestiny01.jpg",
+        "https://commons.wikimedia.org/wiki/User:Anka_Friedrich"
+      ],
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "sha256": "74cd09d6d360041ff3763af1abcb0a809200a26f784e3baf81321c60b676eb31",
+      "bytes": 165000,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "K9-RT-02",
+      "name_ko": "래브라도 리트리버",
+      "path": "/images/animals/K9-RT-02.jpg",
+      "title": "Labrador on Quantock (2175262184).jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Labrador_on_Quantock_(2175262184).jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Labrador_on_Quantock_%282175262184%29.jpg/960px-Labrador_on_Quantock_%282175262184%29.jpg",
+      "creator": "IDS.photos from Tiverton, UK",
+      "creator_links": [
+        "https://www.flickr.com/people/18557934@N03"
+      ],
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sha256": "0a37d1f0d8d8c790f08f250011c4baed90a49b2660b5dd096acca323f9ed2048",
+      "bytes": 244410,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "RP-BD-01",
+      "name_ko": "비어디드 드래곤",
+      "path": "/images/animals/RP-BD-01.jpg",
+      "title": "Bartagame (fcm).jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Bartagame_(fcm).jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Bartagame_%28fcm%29.jpg/960px-Bartagame_%28fcm%29.jpg",
+      "creator": "Photograph: Frank C. Müller, Baden-Baden",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:Frank_C._M%C3%BCller"
+      ],
+      "license": "CC BY-SA 2.5",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+      "sha256": "4d682453db95e8844f9b61a133ee35363d50c7ae4e1ed5c18b894717be443d7f",
+      "bytes": 218575,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "RP-CG-01",
+      "name_ko": "크레스티드 게코",
+      "path": "/images/animals/RP-CG-01.jpg",
+      "title": "Crested gecko - 1.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Crested_gecko_-_1.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Crested_gecko_-_1.jpg/960px-Crested_gecko_-_1.jpg",
+      "creator": "Lennart Hudel",
+      "creator_links": [
+        "https://www.inaturalist.org/users/863305"
+      ],
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "sha256": "3ba20888430b4f2a0e0b2f458194fa0af066cef8cb5d1dbdb7eb68ab8468ca30",
+      "bytes": 153174,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "RP-LG-01",
+      "name_ko": "레오파드 게코",
+      "path": "/images/animals/RP-LG-01.jpg",
+      "title": "Eublepharis macularius 2009 G6.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Eublepharis_macularius_2009_G6.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Eublepharis_macularius_2009_G6.jpg/960px-Eublepharis_macularius_2009_G6.jpg",
+      "creator": "George Chernilevsky",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:George_Chernilevsky"
+      ],
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "sha256": "a453eb1513222307773291dc8c07f19af51e3dde02fa868e5b4ad466ee5b3926",
+      "bytes": 236561,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "동물 종류를 소개하는 대표 사진입니다. 실제 판매 개체·옵션·품종 인증이나 사육 적합성을 보증하지 않습니다."
+    },
+    {
+      "product_id": "RP-LI-02",
+      "name_ko": "이구아나",
+      "path": "/images/animals/RP-LI-02.jpg",
+      "title": "Iguana iguana (male resting).jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Iguana_iguana_(male_resting).jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Iguana_iguana_%28male_resting%29.jpg/960px-Iguana_iguana_%28male_resting%29.jpg",
+      "creator": "Hans Hillewaert",
+      "creator_links": [],
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sha256": "267651a2662bfa319b3faecc4464b5b20507eba2a77db31a8094232fa80aaeb9",
+      "bytes": 422699,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "녹색이구아나의 대표 사진입니다. DB 개체의 종을 확정하지 않습니다."
+    },
+    {
+      "product_id": "RP-SN-01",
+      "name_ko": "방울뱀",
+      "path": "/images/animals/RP-SN-01.jpg",
+      "title": "Crotalus cerastes mesquite springs CA-2.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Crotalus_cerastes_mesquite_springs_CA-2.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Crotalus_cerastes_mesquite_springs_CA-2.jpg/960px-Crotalus_cerastes_mesquite_springs_CA-2.jpg",
+      "creator": "derivative work: Victorrocha (talk · contribs) Crotalus_cerastes_mesquite_springs_CA.JPG: Tigerhawkvok (talk · contribs)",
+      "creator_links": [
+        "https://commons.wikimedia.org/wiki/User:Victorrocha~commonswiki",
+        "https://commons.wikimedia.org/wiki/User_talk:Victorrocha~commonswiki",
+        "https://commons.wikimedia.org/wiki/Special:Contributions/Victorrocha~commonswiki",
+        "https://commons.wikimedia.org/wiki/File:Crotalus_cerastes_mesquite_springs_CA.JPG",
+        "https://commons.wikimedia.org/wiki/User:Tigerhawkvok",
+        "https://commons.wikimedia.org/wiki/User_talk:Tigerhawkvok",
+        "https://commons.wikimedia.org/wiki/Special:Contributions/Tigerhawkvok"
+      ],
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sha256": "ffebaeda7710c10d10955bd2889f2d470d178ecf2b91b11a9a8ae6fa1a5b99a3",
+      "bytes": 294396,
+      "changes": "Wikimedia 제공 축소본 또는 원본을 그대로 사용. 별도 자르기·합성·내용 수정 없음.",
+      "reference_note": "방울뱀류 중 한 종의 대표 사진입니다. 일반 가정 사육 추천이나 실제 판매 개체의 종 보증이 아닙니다."
+    }
+  ]
+}
