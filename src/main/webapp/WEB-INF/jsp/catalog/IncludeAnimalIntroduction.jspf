@@ -37,12 +37,11 @@
     'RP-SN-01':'일반 가정 사육 추천 제외 대상입니다. 시연용 옵션명은 독이 없거나 안전하다는 근거가 아닙니다.'
 }}" />
 <c:if test="${not empty animalIntroductions[product.productId]}">
-    <section aria-labelledby="animal-introduction-title">
-        <h2 id="animal-introduction-title">간단한 소개</h2>
+    <div>
         <p class="shop-description"><c:out value="${animalIntroductions[product.productId]}" /></p>
         <c:if test="${not empty animalIntroductionNotes[product.productId]}">
             <p class="shop-image-note"><c:out value="${animalIntroductionNotes[product.productId]}" /></p>
         </c:if>
         <p class="shop-image-note">종류를 소개하는 참고 정보입니다. 개체별 특성과 필요한 사육 환경은 다를 수 있습니다.</p>
-    </section>
+    </div>
 </c:if>
