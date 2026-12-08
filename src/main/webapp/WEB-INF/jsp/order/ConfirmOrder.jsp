@@ -107,6 +107,8 @@
 
         </table></div>
 
+        <%@ include file="IncludeOrderItems.jspf" %>
+
         <form method="post" action="${pageContext.request.contextPath}/order/new">
             <input type="hidden" name="confirmed" value="true" />
             <button type="submit" class="Button">주문 확정</button>

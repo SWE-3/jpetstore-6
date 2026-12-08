@@ -120,45 +120,10 @@
         <tr>
             <td colspan="2">상태: <c:out value="${order.status}" /></td>
         </tr>
-        <tr>
-            <td colspan="2">
-                <table>
-                    <tr>
-                        <th>품목 번호</th>
-                        <th>상품 설명</th>
-                        <th>수량</th>
-                        <th>단가</th>
-                        <th>상품 합계</th>
-                    </tr>
-                    <c:forEach var="lineItem" items="${order.lineItems}">
-                        <tr>
-                            <td><a href="${pageContext.request.contextPath}/catalog/viewItem?itemId=${lineItem.item.itemId}">${lineItem.item.itemId}</a></td>
-                            <td><c:if test="${lineItem.item != null}">
-                                ${lineItem.item.attribute1}
-                                ${lineItem.item.attribute2}
-                                ${lineItem.item.attribute3}
-                                ${lineItem.item.attribute4}
-                                ${lineItem.item.attribute5}
-                                ${lineItem.item.product.name}
-                                </c:if>
-                                <c:if test="${lineItem.item == null}">
-                                    <i>상품 설명을 확인할 수 없습니다</i>
-                                </c:if>
-                            </td>
 
-                            <td>${lineItem.quantity}</td>
-                            <td>$<fmt:formatNumber value="${lineItem.unitPrice}" pattern="#,##0.00" /></td>
-                            <td>$<fmt:formatNumber value="${lineItem.total}" pattern="#,##0.00" /></td>
-                        </tr>
-                    </c:forEach>
-                    <tr>
-                        <th colspan="5">주문 금액: $<fmt:formatNumber value="${order.totalPrice}" pattern="#,##0.00" /></th>
-                    </tr>
-                </table>
-            </td>
-        </tr>
 
     </table></div>
+    <%@ include file="IncludeOrderItems.jspf" %>
 
 </div>
 
