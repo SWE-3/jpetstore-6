@@ -830,3 +830,51 @@ td { overflow-wrap: anywhere; }
 @media (max-width: 360px) {
   .cart-amounts .shop-money { white-space: normal; overflow-wrap: anywhere; }
 }
+
+/* 회원, 주문, 입양 지원 페이지 */
+.final-page, .help-page { width: min(100%, 68rem); margin-inline: auto; }
+.help-page { padding-inline: var(--space-4); }
+.final-page .shop-table-scroll { margin-block: var(--space-4); }
+.final-page .shop-table { min-width: 0; }
+.final-page .shop-table td { overflow-wrap: anywhere; }
+.final-page .shop-table table { width: 100%; min-width: 30rem; }
+.order-progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0 0 var(--space-5);
+  list-style: none;
+}
+.order-progress li { padding: var(--space-3); border-bottom: 2px solid var(--line); color: var(--text-muted); }
+.order-progress [aria-current="step"] { border-color: var(--brand); color: var(--brand); font-weight: 700; }
+.search-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-4);
+  list-style: none;
+  padding: 0;
+}
+.search-results a, .final-result {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.search-results small, .search-description { color: var(--text-muted); }
+.final-pet-image { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--surface-muted); border-radius: var(--radius); }
+.final-result .final-pet-image { max-width: 18rem; }
+.final-result + .final-result, .help-topic + .help-topic { margin-top: var(--space-4); }
+#Catalog.final-adopt { width: min(100%, 61rem); margin-inline: auto; }
+.final-adopt :is(fieldset, article) { min-width: 0; overflow-wrap: anywhere; }
+.final-adopt input[type="file"] { max-width: 100%; padding: var(--space-2); }
+.final-adopt img { max-width: 100%; }
+.help-topics { display: flex; flex-wrap: wrap; gap: var(--space-3); padding-block: var(--space-4); }
+.help-topic { border-top: 1px solid var(--line); padding-block: var(--space-3); }
+.help-page footer { padding-block: var(--space-4); }
+@media (max-width: 560px) {
+  .final-page .shop-table :is(th, td) { padding: var(--space-2); }
+  .order-progress li { padding-inline: var(--space-1); font-size: .875rem; }
+}
