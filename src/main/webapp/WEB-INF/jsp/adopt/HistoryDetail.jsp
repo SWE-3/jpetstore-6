@@ -66,28 +66,11 @@
 </c:forEach>
 </div>
 </details>
-<h2>입양 전 준비 사항</h2>
-<ul>
-<c:forEach var="entry" items="${snapshot.plan.preparation}"><li><c:set var="idMark" value="(${snapshot.selectedAnimalId}). "/><c:out value="${fn:contains(entry, idMark) ? fn:substringAfter(entry, idMark) : entry}"/></li>
-</c:forEach>
-</ul>
-<h2>첫 14일 양육 계획</h2>
-<div class="card-grid card-grid--2">
-<c:forEach var="day" items="${snapshot.plan.days}">
-<section class="care-plan-day">
-<h3><c:out value="${day.number}"/>일차</h3>
-<ul>
-<c:forEach var="entry" items="${day.actions}"><li><c:out value="${entry}"/></li>
-</c:forEach>
-</ul>
-</section>
-</c:forEach>
-</div>
-<h3>전문가 확인 사항</h3>
-<ul>
-<c:forEach var="entry" items="${snapshot.plan.professionalChecks}"><li><c:set var="idMark" value="(${snapshot.selectedAnimalId}). "/><c:out value="${fn:contains(entry, idMark) ? fn:substringAfter(entry, idMark) : entry}"/></li>
-</c:forEach>
-</ul>
+<c:set var="planPreparation" value="${snapshot.plan.preparation}"/>
+<c:set var="planChecks" value="${snapshot.plan.professionalChecks}"/>
+<c:set var="planDays" value="${snapshot.plan.days}"/>
+<c:set var="planProductId" value="${snapshot.selectedAnimalId}"/>
+<%@ include file="CarePlanSections.jspf"%>
 <details class="source-details"><summary>참고한 자료</summary>
 <c:forEach var="src" items="${snapshot.plan.sourceVersions}"><p>근거 <c:out value="${src.key}"/> · 버전 <c:out value="${src.value}"/></p>
 </c:forEach>

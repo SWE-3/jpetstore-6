@@ -27,31 +27,19 @@
         <img class="care-plan-animal" src="<c:out value='${animalImageUrl}'/>" alt="">
     </c:if>
     <%@ include file="../catalog/IncludeBreedNames.jspf"%>
-    <p><strong><c:out value="${empty breedNames[animal.product.productId] ? animal.product.name : breedNames[animal.product.productId]}"/></strong>의 승인 자료를 날짜별로 정리했습니다. 생활 조건에 따라 달라지지는 않습니다.</p>
+    <p><strong><c:out value="${empty breedNames[animal.product.productId] ? animal.product.name : breedNames[animal.product.productId]}"/></strong>를 맞이하기 위한 준비와 첫 2주 안내입니다.</p>
 
     <c:choose>
         <c:when test="${carePlanState eq 'SUCCEEDED'}">
-            <h2>입양 전 준비 사항</h2>
-            <ul>
-                <c:forEach var="item" items="${preparation}"><li><c:set var="idMark" value="(${animal.product.productId}). "/><c:out value="${fn:contains(item, idMark) ? fn:substringAfter(item, idMark) : item}"/></li></c:forEach>
-            </ul>
-            <h2>입양 후 1~14일 양육 계획</h2>
-            <div class="card-grid card-grid--2">
-            <c:forEach var="day" items="${days}">
-                <section class="care-plan-day">
-                    <h3><c:out value="${day.number}"/>일차</h3>
-                    <ul>
-                        <c:forEach var="action" items="${day.actions}"><li><c:out value="${action}"/></li></c:forEach>
-                    </ul>
-                </section>
-            </c:forEach>
-            </div>
-            <c:if test="${not empty professionalChecks}">
-                <h2>전문가 확인 사항</h2>
-                <ul>
-                    <c:forEach var="item" items="${professionalChecks}"><li><c:set var="idMark" value="(${animal.product.productId}). "/><c:out value="${fn:contains(item, idMark) ? fn:substringAfter(item, idMark) : item}"/></li></c:forEach>
-                </ul>
-            </c:if>
+            <p class="muted"><c:choose>
+                <c:when test="${fn:contains(preparation[0], '|')}">선택한 동물의 승인 자료와 입력한 생활 조건을 근거로 AI가 작성했습니다. 병원과 건강 안내는 승인 자료 원문입니다.</c:when>
+                <c:otherwise>선택한 동물의 승인 자료를 정리했습니다.</c:otherwise>
+            </c:choose> 체크 표시는 저장되지 않습니다.</p>
+            <c:set var="planPreparation" value="${preparation}"/>
+            <c:set var="planChecks" value="${professionalChecks}"/>
+            <c:set var="planDays" value="${days}"/>
+            <c:set var="planProductId" value="${animal.product.productId}"/>
+            <%@ include file="CarePlanSections.jspf"%>
             <p>양육 계획은 일반적인 관리 안내입니다. 진단과 처방은 수의사에게 받으세요.</p>
             <%@ include file="HistorySave.jspf"%>
             <details>
@@ -65,7 +53,8 @@
             </details>
         </c:when>
         <c:when test="${carePlanState eq 'RUNNING'}">
-            <p role="status">양육 계획을 생성하고 있습니다.</p>
+            <p role="status">양육 계획을 작성하고 있습니다. 보통 1분 안에 끝나며 화면이 자동으로 새로고침됩니다.</p>
+            <script>setTimeout(function () { location.reload(); }, 4000);</script>
             <p><a href="<c:url value='/adopt/care-plan'/>">생성 상태 새로고침</a></p>
         </c:when>
         <c:otherwise>
