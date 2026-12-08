@@ -88,8 +88,8 @@ public class SupplyEstimateController {
       RedirectAttributes redirect) {
     response.setHeader("Cache-Control", "no-store");
     HttpSession session = request.getSession(false);
-    AdoptionFlow flow = currentFlow(session);
-    Object token = session == null ? null : session.getAttribute(LivingConditionsController.CSRF_ATTRIBUTE);
+    AdoptionFlow flow = AdoptionSession.flow(session);
+    String token = AdoptionSession.csrfToken(session);
     if (flow == null || token == null) {
       redirect.addFlashAttribute("adoptNotice", "입양 세션이 만료되었습니다. 생활 조건부터 다시 진행해 주세요.");
       return "redirect:/adopt/conditions";
@@ -140,8 +140,8 @@ public class SupplyEstimateController {
       RedirectAttributes redirect, boolean submitted) {
     response.setHeader("Cache-Control", "no-store");
     HttpSession session = request.getSession(false);
-    AdoptionFlow flow = currentFlow(session);
-    Object token = session == null ? null : session.getAttribute(LivingConditionsController.CSRF_ATTRIBUTE);
+    AdoptionFlow flow = AdoptionSession.flow(session);
+    String token = AdoptionSession.csrfToken(session);
     if (flow == null || token == null) {
       return "redirect:/adopt/conditions";
     }
@@ -201,7 +201,7 @@ public class SupplyEstimateController {
         }
       }
     }
-    AdoptionFlow current = currentFlow(request.getSession(false));
+    AdoptionFlow current = AdoptionSession.flow(request.getSession(false));
     if (current == null || !current.matchesSelection(flow.getRevision(), animalId)) {
       return recover(redirect);
     }
@@ -331,10 +331,6 @@ public class SupplyEstimateController {
       }
     }
     return Optional.of(additions);
-  }
-
-  private static AdoptionFlow currentFlow(HttpSession session) {
-    return session == null ? null : (AdoptionFlow) session.getAttribute(AdoptionFlow.SESSION_ATTRIBUTE);
   }
 
   private static String recover(RedirectAttributes redirect) {

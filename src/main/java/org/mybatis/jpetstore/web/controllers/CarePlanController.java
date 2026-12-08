@@ -25,7 +25,6 @@ import org.mybatis.jpetstore.service.CarePlanClient;
 import org.mybatis.jpetstore.service.CarePlanService;
 import org.mybatis.jpetstore.service.CarePlanService.Status;
 import org.mybatis.jpetstore.service.RecommendationService.Candidate;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,14 +36,9 @@ import org.springframework.web.util.WebUtils;
 public class CarePlanController {
 
   private final CarePlanService plans;
-  /** 양육 계획 생성을 비동기로 실행하는 디스패처. null이면 생성을 시작하지 않고 상태만 보여 준다(기존 테스트 호환). */
+  /** 양육 계획 생성을 비동기로 실행하는 디스패처 */
   private final AdoptionAiDispatcher dispatcher;
 
-  public CarePlanController(CarePlanService plans) {
-    this(plans, null);
-  }
-
-  @Autowired
   public CarePlanController(CarePlanService plans, AdoptionAiDispatcher dispatcher) {
     this.plans = plans;
     this.dispatcher = dispatcher;
@@ -66,27 +60,18 @@ public class CarePlanController {
     }
     CarePlanClient.Request reserved = null;
     synchronized (WebUtils.getSessionMutex(session)) {
-      AdoptionFlow flow = (AdoptionFlow) session.getAttribute(AdoptionFlow.SESSION_ATTRIBUTE);
+      AdoptionFlow flow = AdoptionSession.flow(session);
       if (flow == null) {
         return "redirect:/adopt/conditions";
       }
-      Object token = session.getAttribute(LivingConditionsController.CSRF_ATTRIBUTE);
-      boolean authorized = token != null && token.equals(request.getParameter("csrfToken"))
-          && flow.getRevision().toString().equals(request.getParameter("revision"));
       String animalId = flow.getSelectedAnimalId();
-      if (!authorized || dispatcher == null || !plans.hasApprovedSources(animalId)
+      if (!AdoptionSession.isAuthorized(request, session, flow) || !plans.hasApprovedSources(animalId)
           || !plans.canEnter(session, flow.getRevision(), animalId)) {
         redirect.addFlashAttribute("adoptNotice", "양육 계획을 시작할 수 없습니다. 선택한 동물과 승인 자료를 확인해 주세요.");
         return "redirect:/adopt/care-plan";
       }
-      Status status = plans.find(session, flow.getRevision(), animalId).orElse(null);
-      String failedRequestId = request.getParameter("failedRequestId");
-      if (status == null && (failedRequestId == null || failedRequestId.isEmpty())) {
-        reserved = plans.start(session, flow.getRevision(), animalId).orElse(null);
-      } else if (status != null && status.state == CarePlanService.State.FAILED
-          && status.requestId.toString().equals(failedRequestId)) {
-        reserved = plans.retry(session, status.requestId).orElse(null);
-      }
+      reserved = plans.startOrRetry(session, flow.getRevision(), animalId, request.getParameter("failedRequestId"))
+          .orElse(null);
     }
     if (reserved != null) {
       dispatcher.dispatchCarePlan(session, reserved);
@@ -103,7 +88,7 @@ public class CarePlanController {
       return "redirect:/adopt/conditions";
     }
     synchronized (WebUtils.getSessionMutex(session)) {
-      AdoptionFlow flow = (AdoptionFlow) session.getAttribute(AdoptionFlow.SESSION_ATTRIBUTE);
+      AdoptionFlow flow = AdoptionSession.flow(session);
       if (flow == null) {
         return "redirect:/adopt/conditions";
       }
@@ -116,9 +101,9 @@ public class CarePlanController {
       model.addAttribute("adoptPage", true);
       model.addAttribute("animal", animal);
       Status status = plans.find(session, flow.getRevision(), animalId).orElse(null);
-      model.addAttribute("csrfToken", session.getAttribute(LivingConditionsController.CSRF_ATTRIBUTE));
+      model.addAttribute("csrfToken", AdoptionSession.csrfToken(session));
       model.addAttribute("revision", flow.getRevision());
-      model.addAttribute("canGenerate", dispatcher != null && plans.hasApprovedSources(animalId));
+      model.addAttribute("canGenerate", plans.hasApprovedSources(animalId));
       if (status == null || status.failure == CarePlanService.Failure.UNAVAILABLE) {
         model.addAttribute("hasApprovedSources", plans.hasApprovedSources(animalId));
       }

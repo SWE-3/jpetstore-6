@@ -39,6 +39,7 @@ import org.mybatis.jpetstore.domain.LivingConditions;
 import org.mybatis.jpetstore.domain.PhotoCompositeJob;
 import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.mapper.ProductMapper;
+import org.mybatis.jpetstore.service.AdoptionAiDispatcher;
 import org.mybatis.jpetstore.service.AdoptionPhotoValidator;
 import org.mybatis.jpetstore.service.PhotoCompositeService;
 import org.mybatis.jpetstore.service.RecommendationService;
@@ -73,7 +74,10 @@ class AdoptionPhotoControllerTest {
         Optional.of(() -> Collections.singletonMap(animal.getProductId(), profile)));
     AdoptionPhotoValidator validator = new AdoptionPhotoValidator("jpeg,png", 1024, 64, 16);
     composites = new PhotoCompositeService(recommendations, validator);
-    mvc = MockMvcBuilders.standaloneSetup(new AdoptionPhotoController(recommendations, validator)).build();
+    mvc = MockMvcBuilders
+        .standaloneSetup(
+            new AdoptionPhotoController(recommendations, validator, composites, mock(AdoptionAiDispatcher.class)))
+        .build();
     LivingConditions conditions = new LivingConditions();
     conditions.setCareMinutes(30);
     setFlow(new AdoptionFlow(conditions).withSelectedAnimal(animal.getProductId()));
@@ -114,7 +118,8 @@ class AdoptionPhotoControllerTest {
   @Test
   void showsCurrentAttemptAndOnlyItsValidatedResult() throws Exception {
     upload("house.png", "image/png", png, flow().getRevision().toString(), TOKEN);
-    PhotoCompositeJob job = composites.start(session, flow().getRevision(), animal.getProductId(), flow().getPhoto().getId()).get();
+    PhotoCompositeJob job = composites
+        .start(session, flow().getRevision(), animal.getProductId(), flow().getPhoto().getId()).get();
     assertThat(photoModel()).containsEntry("compositeState", "READY").doesNotContainKey("compositeImage");
     PhotoCompositeService.Request first = composites.claim(session, job.getTicket().jobId).get();
     assertThat(photoModel()).containsEntry("compositeState", "RUNNING");

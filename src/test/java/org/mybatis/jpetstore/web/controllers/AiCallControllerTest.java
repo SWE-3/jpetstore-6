@@ -26,6 +26,7 @@ package org.mybatis.jpetstore.web.controllers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -35,6 +36,7 @@ import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mybatis.jpetstore.domain.AdoptionFlow;
 import org.mybatis.jpetstore.domain.AdoptionPhoto;
@@ -62,6 +64,14 @@ class AiCallControllerTest {
   private final CarePlanService plans = mock(CarePlanService.class);
   private final AdoptionAiDispatcher dispatcher = mock(AdoptionAiDispatcher.class);
   private final CarePlanController controller = new CarePlanController(plans, dispatcher);
+
+  /** 판단 메서드는 실제 구현을 사용해 컨트롤러와 Service의 동작을 함께 확인 */
+  @BeforeEach
+  void useRealDecisions() {
+    doCallRealMethod().when(plans).startOrRetry(any(), any(), any(), any());
+    doCallRealMethod().when(composites).startOrRetry(any(), any(), any());
+    doCallRealMethod().when(composites).isCurrentAttempt(any(), any());
+  }
 
   private MockHttpServletRequest post(AdoptionFlow flow, String token) {
     MockHttpSession session = new MockHttpSession();

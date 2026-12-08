@@ -21,11 +21,9 @@
  * - 양육 계획: 성공은 complete, 시간 초과·형식 오류·전송 실패는 종류별 fail로 기록되는지
  * - 사진 합성: 성공은 complete, 실패는 fail로 기록되는지
  * - 실행기 대기열이 가득 차면 호출하지 않고 실패로 기록되는지
- * - 추천 설명: 같은 리비전은 재사용하고, 지연되면 빈 맵을 돌려주는지
  */
 package org.mybatis.jpetstore.service;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -36,12 +34,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.net.SocketTimeoutException;
 import java.util.Collections;
-import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.AbstractExecutorService;
-import java.util.concurrent.RejectedExecutionException;
-import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
 import org.mybatis.jpetstore.domain.AdoptionFlow;
@@ -49,7 +42,6 @@ import org.mybatis.jpetstore.domain.AdoptionPhoto;
 import org.mybatis.jpetstore.domain.LivingConditions;
 import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.service.CarePlanService.Failure;
-import org.mybatis.jpetstore.service.RecommendationExplanationClient.Explanation;
 import org.mybatis.jpetstore.service.RecommendationService.Candidate;
 import org.mybatis.jpetstore.service.RecommendationService.Result;
 import org.springframework.mock.web.MockHttpSession;
@@ -60,53 +52,10 @@ class AdoptionAiDispatcherTest {
   private final CarePlanClient planClient = mock(CarePlanClient.class);
   private final PhotoCompositeService composites = mock(PhotoCompositeService.class);
   private final PhotoCompositeClient compositeClient = mock(PhotoCompositeClient.class);
-  private final RecommendationExplanationService explainer = mock(RecommendationExplanationService.class);
   private final MockHttpSession session = new MockHttpSession();
 
-  /** 호출 스레드에서 즉시 실행하는 실행기. rejecting이 true이면 항상 거부 */
-  private static final class DirectExecutor extends AbstractExecutorService {
-    private final boolean rejecting;
-
-    DirectExecutor(boolean rejecting) {
-      this.rejecting = rejecting;
-    }
-
-    @Override
-    public void execute(Runnable command) {
-      if (rejecting) {
-        throw new RejectedExecutionException();
-      }
-      command.run();
-    }
-
-    @Override
-    public void shutdown() {
-    }
-
-    @Override
-    public List<Runnable> shutdownNow() {
-      return Collections.emptyList();
-    }
-
-    @Override
-    public boolean isShutdown() {
-      return false;
-    }
-
-    @Override
-    public boolean isTerminated() {
-      return false;
-    }
-
-    @Override
-    public boolean awaitTermination(long timeout, TimeUnit unit) {
-      return true;
-    }
-  }
-
   private AdoptionAiDispatcher dispatcher(boolean rejecting) {
-    return new AdoptionAiDispatcher(plans, planClient, composites, compositeClient, explainer,
-        new DirectExecutor(rejecting));
+    return new AdoptionAiDispatcher(plans, planClient, composites, compositeClient, new DirectExecutor(rejecting));
   }
 
   private CarePlanClient.Request planRequest() {
@@ -177,51 +126,5 @@ class AdoptionAiDispatcherTest {
 
     verify(composites).complete(eq(session), eq(request.ticket), eq("image/png"), any());
     verify(composites).fail(session, request.ticket);
-  }
-
-  @Test
-  void 추천_설명은_같은_리비전이면_한_번만_생성한다() {
-    AdoptionFlow flow = new AdoptionFlow(new LivingConditions());
-    Result result = mock(Result.class);
-    Map<String, Explanation> explained = Collections.singletonMap("PET",
-        new Explanation("PET", "reason", Collections.emptyList(), Collections.singletonMap("d", "v1")));
-    when(explainer.explain(any(), any(), any())).thenReturn(explained);
-
-    AdoptionAiDispatcher dispatcher = dispatcher(false);
-    dispatcher.startExplanations(session, flow, result, () -> flow);
-    dispatcher.startExplanations(session, flow, result, () -> flow);
-
-    assertThat(dispatcher.awaitExplanations(session, flow.getRevision())).isEqualTo(explained);
-    verify(explainer, times(1)).explain(any(), any(), any());
-  }
-
-  @Test
-  void 조회는_생성을_시작하지_않고_대기열_거부는_빈_맵이다() {
-    AdoptionFlow flow = new AdoptionFlow(new LivingConditions());
-
-    assertThat(dispatcher(false).awaitExplanations(session, flow.getRevision())).isEmpty();
-    dispatcher(true).startExplanations(session, flow, mock(Result.class), () -> flow);
-    assertThat(dispatcher(true).awaitExplanations(session, flow.getRevision())).isEmpty();
-    verify(explainer, times(0)).explain(any(), any(), any());
-  }
-
-  @Test
-  void 추천_설명_상태는_요청_전_NONE_완료_후_DONE_빈_결과면_EMPTY다() {
-    AdoptionFlow flow = new AdoptionFlow(new LivingConditions());
-    AdoptionAiDispatcher dispatcher = dispatcher(false);
-    assertThat(dispatcher.explanationState(session, flow.getRevision())).isEqualTo("NONE");
-
-    Map<String, Explanation> explained = Collections.singletonMap("PET",
-        new Explanation("PET", "reason", Collections.emptyList(), Collections.singletonMap("d", "v1")));
-    when(explainer.explain(any(), any(), any())).thenReturn(explained);
-    dispatcher.startExplanations(session, flow, mock(Result.class), () -> flow);
-    assertThat(dispatcher.explanationState(session, flow.getRevision())).isEqualTo("DONE");
-    assertThat(dispatcher.finishedExplanations(session, flow.getRevision())).isEqualTo(explained);
-    assertThat(dispatcher.explanationState(session, UUID.randomUUID())).isEqualTo("NONE");
-
-    MockHttpSession other = new MockHttpSession();
-    when(explainer.explain(any(), any(), any())).thenReturn(Collections.emptyMap());
-    dispatcher.startExplanations(other, flow, mock(Result.class), () -> flow);
-    assertThat(dispatcher.explanationState(other, flow.getRevision())).isEqualTo("EMPTY");
   }
 }
