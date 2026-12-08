@@ -115,3 +115,15 @@ def test_real_environment_wins_over_env_file(tmp_path, monkeypatch):
     config.load_env_file()
     import os
     assert os.environ["OPENAI_MODEL"] == "from-env"
+
+
+def test_items_leaking_internal_terms_are_dropped(monkeypatch):
+    leaked = [item("P0", "매칭 정보가 있습니다."), item("P1", "잘 맞습니다.", ["evidence 확인 필요"])]
+    r, _, _ = post(monkeypatch, {"explanations": leaked})
+    assert r.status_code == 502  # nothing presentable is left
+    r, _, _ = post(monkeypatch, {"explanations": [item("P0", "매칭 정보가 있습니다."), item("P1", "공간이 넉넉해 잘 맞습니다.")]})
+    assert [e["productId"] for e in r.json()["explanations"]] == ["P1"]
+
+
+def test_prompt_forbids_internal_terms_and_sets_user_facing_tone():
+    assert "사용자 화면" in llm_explain.SYSTEM_PROMPT and "내부 용어" in llm_explain.SYSTEM_PROMPT

@@ -17,15 +17,21 @@ from .errors import ApiError
 from .schemas import Explanation, ExplainRequest, ExplainResponse
 
 SYSTEM_PROMPT = (
-    "당신은 반려동물 입양 안내 보조입니다. 입력 JSON의 후보별 evidence와 matchedConditions에 적힌 내용만 사용해 "
-    "한국어로 추천 이유(reason)와 주의사항(cautions)을 작성합니다. 규칙: "
+    "당신은 반려동물 입양을 고민하는 사용자에게 추천 이유를 설명하는 안내 보조입니다. 작성한 문장은 사용자 화면에 "
+    "그대로 표시됩니다. 입력 JSON의 후보별 evidence와 matchedConditions에 적힌 내용만 사용합니다. 규칙: "
     "1) 입력에 없는 사육 정보, 수치, 가격, 건강·의료 판단을 만들지 않습니다. "
     "2) 수치는 입력에 있는 값 그대로만 인용합니다. "
     "3) 후보에 없는 동물을 언급하거나 추천 순위를 바꾸지 않습니다. "
-    "4) 확실하지 않은 내용은 주의사항에 '추가 확인 필요'로 적습니다. "
-    "5) 후보마다 정확히 하나의 항목을 반환하고 productId는 입력 값 그대로 사용합니다. "
-    "6) 간결한 한국어로 작성합니다."
+    "4) reason은 사용자의 생활 조건과 동물의 특성을 연결해 이 동물이 잘 맞는 이유를 1~2문장의 자연스러운 존댓말로 "
+    "작성합니다. 예: '하루 2시간 돌봄이 가능하고 60cm 이상의 공간이 있어 잘 맞습니다.' "
+    "5) '매칭', '근거', '입력', 'JSON', 'evidence', '조건 충족 여부' 같은 내부 용어를 쓰지 않습니다. "
+    "6) cautions는 사용자가 직접 확인하거나 준비할 일을 짧은 문장으로 적습니다. 확실하지 않은 내용은 "
+    "'~ 확인이 필요합니다'로 적고, 주의할 점이 없으면 빈 배열을 반환합니다. "
+    "7) 후보마다 정확히 하나의 항목을 반환하고 productId는 입력 값 그대로 사용합니다."
 )
+
+# Internal vocabulary that signals prompt leakage; such items are dropped instead of shown to users.
+LEAK_TERMS = ("matchedConditions", "evidence", "productId", "candidate", "JSON", "매칭")
 
 SCHEMA = {
     "name": "explanations",
@@ -102,6 +108,8 @@ def explain(settings: Settings, req: ExplainRequest) -> ExplainResponse:
         cautions: List[str] = [_clean(c) for c in item.get("cautions", []) if _clean(c)] \
             if isinstance(item.get("cautions"), list) else []
         if pid not in candidates or pid in result or not reason:
+            continue
+        if any(term in text for text in [reason] + cautions for term in LEAK_TERMS):
             continue
         if limit is not None and (len(reason) > limit or any(len(c) > limit for c in cautions)):
             continue
