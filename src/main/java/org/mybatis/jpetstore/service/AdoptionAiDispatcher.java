@@ -129,37 +129,45 @@ public class AdoptionAiDispatcher implements DisposableBean {
   }
 
   /**
-   * 현재 흐름의 추천 설명 반환.
+   * 추천 설명 비동기 생성 시작(상태를 바꾸는 POST 요청 전용).
    * <ul>
-   * <li>같은 리비전의 결과가 세션에 있으면 재사용</li>
-   * <li>없으면 비동기 생성 후 {@link #EXPLAIN_WAIT_MILLIS}까지만 대기</li>
-   * <li>지연 시 빈 맵 반환, 끝난 결과는 다음 조회에서 사용</li>
+   * <li>같은 리비전의 작업이 진행 중이거나 결과가 있으면 새 호출 없음(중복 제출 방지)</li>
+   * <li>대기열 초과 시 시작 없이 DB 추천 결과만 표시</li>
    * </ul>
    */
-  public Map<String, Explanation> explanations(HttpSession session, AdoptionFlow flow, Result result,
+  public void startExplanations(HttpSession session, AdoptionFlow flow, Result result,
       Supplier<AdoptionFlow> currentFlow) {
-    ExplanationSlot slot;
     synchronized (WebUtils.getSessionMutex(session)) {
-      slot = slot(session);
-      if (slot == null || !slot.revision.equals(flow.getRevision()) || slot.expired()) {
-        slot = new ExplanationSlot(flow.getRevision());
-        final ExplanationSlot created = slot;
-        try {
-          slot.future = executor.submit((Callable<Map<String, Explanation>>) () -> {
-            Map<String, Explanation> explained;
-            try {
-              explained = explanationService.explain(flow, result, currentFlow);
-            } catch (RuntimeException e) {
-              explained = Collections.emptyMap();
-            }
-            created.complete(explained);
-            return explained;
-          });
-        } catch (RejectedExecutionException e) {
-          return Collections.emptyMap();
-        }
-        session.setAttribute(EXPLANATION_ATTRIBUTE, slot);
+      ExplanationSlot slot = slot(session);
+      if (slot != null && slot.revision.equals(flow.getRevision()) && !slot.expired()) {
+        return;
       }
+      ExplanationSlot created = new ExplanationSlot(flow.getRevision());
+      try {
+        created.future = executor.submit((Callable<Map<String, Explanation>>) () -> {
+          Map<String, Explanation> explained;
+          try {
+            explained = explanationService.explain(flow, result, currentFlow);
+          } catch (RuntimeException e) {
+            explained = Collections.emptyMap();
+          }
+          created.complete(explained);
+          return explained;
+        });
+      } catch (RejectedExecutionException e) {
+        return;
+      }
+      session.setAttribute(EXPLANATION_ATTRIBUTE, created);
+    }
+  }
+
+  /**
+   * 추천 화면(GET)용 설명 조회. 새 작업을 시작하지 않으며, 진행 중이면 {@link #EXPLAIN_WAIT_MILLIS}까지만 대기. 지연·미요청 시 빈 맵 반환
+   */
+  public Map<String, Explanation> awaitExplanations(HttpSession session, UUID revision) {
+    ExplanationSlot slot = currentSlot(session, revision);
+    if (slot == null) {
+      return Collections.emptyMap();
     }
     Future<Map<String, Explanation>> future = slot.future;
     if (future == null) {

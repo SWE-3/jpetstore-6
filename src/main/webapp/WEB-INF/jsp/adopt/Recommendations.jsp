@@ -55,7 +55,11 @@
                     </ul>
                     <h3>DB 추천 이유</h3>
                     <p>입력한 생활 조건이 확인된 필수 사육 기준을 충족합니다.</p>
-                    <p>근거 · <c:out value="${candidate.evidence}"/></p>
+                    <p>승인 근거
+                        <span class="info-tip" tabindex="0" role="button" aria-label="승인 근거 보기" aria-describedby="evidence-${candidate.product.productId}">i
+                            <span class="info-tip-body" role="tooltip" id="evidence-${candidate.product.productId}"><c:out value="${candidate.evidence}"/></span>
+                        </span>
+                    </p>
                     <h3>DB 주의사항 및 추가 확인</h3>
                     <p><c:out value="${candidate.caution}"/></p>
                     <%-- Only publish results validated for the current recommendation flow. --%>

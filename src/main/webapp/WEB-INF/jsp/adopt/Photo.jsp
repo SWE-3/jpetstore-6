@@ -22,8 +22,8 @@
     <header class="shop-heading"><h1>함께할 공간 등록</h1><p>집 사진을 등록하거나 건너뛸 수 있습니다.</p></header>
     <p>선택한 동물 · <c:out value="${animalName}"/></p>
     <p><a href="<c:url value='/adopt/recommendations'/>">동물 선택으로 돌아가기</a></p>
-    <p>집 사진은 선택한 동물의 가상 합성 체험을 준비하는 데 사용합니다. 현재 사진을 외부 AI 서버에 전송하지 않습니다. 향후 외부 AI를 연결할 경우 전송 여부와 처리 방식을 별도로 안내할 예정입니다.</p>
-    <p>현재 사진은 세션에 임시 저장됩니다. 사진을 삭제하거나 세션이 끝나면 다시 열 수 없습니다.</p>
+    <p>집 사진은 선택한 동물의 가상 합성 체험에만 사용합니다. 합성을 요청하고 동의한 경우에만 사진이 외부 AI 서비스로 전송됩니다.</p>
+    <p>사진은 이 서비스의 세션에 임시 저장됩니다. 사진을 삭제하거나 세션이 끝나면 다시 열 수 없습니다.</p>
 
     <c:if test="${not empty photoNotice}">
         <p role="status"><c:out value="${photoNotice}"/></p>
@@ -54,12 +54,55 @@
                     <img src="<c:out value='${compositeImage}'/>" alt="집 사진에 선택한 동물을 합성한 결과" style="max-width: 100%; max-height: 28rem;">
                 </c:when>
                 <c:when test="${compositeState eq 'FAILED'}">
-                    <p role="status">합성에 실패했습니다. 원본 사진과 동물 선택은 유지됩니다. 현재 재시도 기능은 준비 중입니다.</p>
+                    <p role="status">합성에 실패했습니다. 원본 사진과 동물 선택은 유지됩니다. 아래 버튼으로 다시 시도할 수 있습니다.</p>
                 </c:when>
                 <c:otherwise>
-                    <p>원본 사진이 준비되었습니다. 현재 AI 합성이 연결되지 않아 합성을 요청할 수 없습니다.</p>
+                    <p>원본 사진이 준비되었습니다. 합성을 요청하면 선택한 동물과 합쳐진 가상 체험 이미지를 만듭니다.</p>
                 </c:otherwise>
             </c:choose>
+            <c:if test="${canCompose and (empty compositeState or compositeState eq 'FAILED')}">
+                <c:url var="composeUrl" value="/adopt/photo/compose"/>
+                <c:choose>
+                    <c:when test="${photoConsented}">
+                        <form action="${composeUrl}" method="post" onsubmit="var b=this.querySelector('button[type=submit]'); if(b.disabled){return false;} b.disabled=true;">
+                            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                            <input type="hidden" name="revision" value="<c:out value='${revision}'/>">
+                                <input type="hidden" name="failedJobId" value="<c:out value='${failedJobId}'/>">
+                            <button type="submit"><c:choose><c:when test="${compositeState eq 'FAILED'}">합성 다시 시도</c:when><c:otherwise>합성 요청</c:otherwise></c:choose></button>
+                        </form>
+                    </c:when>
+                    <c:otherwise>
+                        <button type="button" id="openConsent">합성 요청</button>
+                        <dialog id="consentDialog" aria-labelledby="consentTitle">
+                            <form action="${composeUrl}" method="post" onsubmit="var b=this.querySelector('button[type=submit]'); if(b.disabled){return false;} b.disabled=true;">
+                                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                                <input type="hidden" name="revision" value="<c:out value='${revision}'/>">
+                                <input type="hidden" name="failedJobId" value="<c:out value='${failedJobId}'/>">
+                                <h3 id="consentTitle">사진 외부 전송 동의</h3>
+                                <p class="info-note">임시 안내 · 팀의 개인정보 처리 정책이 확정되기 전의 문구입니다.</p>
+                                <ul>
+                                    <li>업로드한 집 사진이 이 서비스의 AI 서버를 거쳐 외부 AI 이미지 서비스로 전송됩니다.</li>
+                                    <li>합성 결과는 가상 체험용이며 동물의 실제 사육 적합성 판단에 사용할 수 없습니다.</li>
+                                    <li>이 서비스는 사진을 데이터베이스에 저장하지 않고 세션에만 임시 보관합니다.</li>
+                                    <li>외부 서비스의 보관·처리 방식은 해당 서비스의 정책을 따릅니다.</li>
+                                </ul>
+                                <label><input type="checkbox" name="consent" value="true" required> 위 내용을 확인했고 사진 전송에 동의합니다.</label>
+                                <div>
+                                    <button type="submit">동의하고 합성 요청</button>
+                                    <button type="button" id="closeConsent">취소</button>
+                                </div>
+                            </form>
+                        </dialog>
+                        <script>
+                            (function () {
+                                var dialog = document.getElementById('consentDialog');
+                                document.getElementById('openConsent').addEventListener('click', function () { dialog.showModal(); });
+                                document.getElementById('closeConsent').addEventListener('click', function () { dialog.close(); });
+                            })();
+                        </script>
+                    </c:otherwise>
+                </c:choose>
+            </c:if>
             <c:if test="${compositeState eq 'READY' or compositeState eq 'RUNNING'}">
                 <p><a href="<c:url value='/adopt/photo'/>">합성 상태 새로고침</a></p>
             </c:if>

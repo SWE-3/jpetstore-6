@@ -159,6 +159,12 @@ public class LivingConditionsController {
       session.setAttribute(AdoptionFlow.SESSION_ATTRIBUTE,
           new AdoptionFlow(conditionsService.normalize(livingConditions, options)).withPhoto(photo));
     }
+    AdoptionFlow submitted = flow(session);
+    if (dispatcher != null && submitted != null) {
+      // 상태를 바꾸는 POST에서만 설명 생성 시작. 추천 화면(GET)은 조회 전용
+      dispatcher.startExplanations(session, submitted, recommendations.recommend(submitted.getConditions()),
+          () -> flow(session));
+    }
     return "redirect:/adopt/recommendations";
   }
 
@@ -173,8 +179,7 @@ public class LivingConditionsController {
     model.addAttribute("recommendations", result);
     if (dispatcher != null) {
       // 지연·실패 시 빈 맵이 되어 DB 추천 결과만 표시
-      model.addAttribute("recommendationExplanations",
-          dispatcher.explanations(session, flow, result, () -> flow(session)));
+      model.addAttribute("recommendationExplanations", dispatcher.awaitExplanations(session, flow.getRevision()));
       model.addAttribute("explanationState", dispatcher.explanationState(session, flow.getRevision()));
     }
     model.addAttribute("selectedAnimalId",

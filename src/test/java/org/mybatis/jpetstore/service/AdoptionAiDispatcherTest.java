@@ -180,7 +180,7 @@ class AdoptionAiDispatcherTest {
   }
 
   @Test
-  void 추천_설명은_같은_리비전이면_재사용한다() {
+  void 추천_설명은_같은_리비전이면_한_번만_생성한다() {
     AdoptionFlow flow = new AdoptionFlow(new LivingConditions());
     Result result = mock(Result.class);
     Map<String, Explanation> explained = Collections.singletonMap("PET",
@@ -188,17 +188,21 @@ class AdoptionAiDispatcherTest {
     when(explainer.explain(any(), any(), any())).thenReturn(explained);
 
     AdoptionAiDispatcher dispatcher = dispatcher(false);
-    assertThat(dispatcher.explanations(session, flow, result, () -> flow)).isEqualTo(explained);
-    assertThat(dispatcher.explanations(session, flow, result, () -> flow)).isEqualTo(explained);
+    dispatcher.startExplanations(session, flow, result, () -> flow);
+    dispatcher.startExplanations(session, flow, result, () -> flow);
 
+    assertThat(dispatcher.awaitExplanations(session, flow.getRevision())).isEqualTo(explained);
     verify(explainer, times(1)).explain(any(), any(), any());
   }
 
   @Test
-  void 추천_설명_실행기가_거부하면_빈_맵으로_DB_결과만_표시한다() {
+  void 조회는_생성을_시작하지_않고_대기열_거부는_빈_맵이다() {
     AdoptionFlow flow = new AdoptionFlow(new LivingConditions());
 
-    assertThat(dispatcher(true).explanations(session, flow, mock(Result.class), () -> flow)).isEmpty();
+    assertThat(dispatcher(false).awaitExplanations(session, flow.getRevision())).isEmpty();
+    dispatcher(true).startExplanations(session, flow, mock(Result.class), () -> flow);
+    assertThat(dispatcher(true).awaitExplanations(session, flow.getRevision())).isEmpty();
+    verify(explainer, times(0)).explain(any(), any(), any());
   }
 
   @Test
@@ -210,14 +214,14 @@ class AdoptionAiDispatcherTest {
     Map<String, Explanation> explained = Collections.singletonMap("PET",
         new Explanation("PET", "reason", Collections.emptyList(), Collections.singletonMap("d", "v1")));
     when(explainer.explain(any(), any(), any())).thenReturn(explained);
-    dispatcher.explanations(session, flow, mock(Result.class), () -> flow);
+    dispatcher.startExplanations(session, flow, mock(Result.class), () -> flow);
     assertThat(dispatcher.explanationState(session, flow.getRevision())).isEqualTo("DONE");
     assertThat(dispatcher.finishedExplanations(session, flow.getRevision())).isEqualTo(explained);
     assertThat(dispatcher.explanationState(session, UUID.randomUUID())).isEqualTo("NONE");
 
     MockHttpSession other = new MockHttpSession();
     when(explainer.explain(any(), any(), any())).thenReturn(Collections.emptyMap());
-    dispatcher.explanations(other, flow, mock(Result.class), () -> flow);
+    dispatcher.startExplanations(other, flow, mock(Result.class), () -> flow);
     assertThat(dispatcher.explanationState(other, flow.getRevision())).isEqualTo("EMPTY");
   }
 }

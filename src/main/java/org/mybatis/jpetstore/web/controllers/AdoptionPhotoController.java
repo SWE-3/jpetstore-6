@@ -50,6 +50,8 @@ import org.springframework.web.util.WebUtils;
 @RequestMapping("/adopt/photo")
 public class AdoptionPhotoController {
 
+  /** 외부 AI 전송에 동의한 사진 ID를 담는 세션 속성 */
+  static final String CONSENT_ATTRIBUTE = AdoptionPhotoController.class.getName() + ".consent";
   private static final String PHOTO = "redirect:/adopt/photo";
   private static final String RECOMMENDATIONS = "redirect:/adopt/recommendations";
   private final RecommendationService recommendations;
@@ -97,9 +99,15 @@ public class AdoptionPhotoController {
       }
       job = flow.getCompositeJob();
     }
-    job = startComposite(session, flow, job);
+    model.addAttribute("canCompose",
+        composites != null && dispatcher != null && flow.getPhoto() != null && !flow.isPhotoSkipped());
+    model.addAttribute("photoConsented",
+        flow.getPhoto() != null && flow.getPhoto().getId().equals(session.getAttribute(CONSENT_ATTRIBUTE)));
     if (job != null) {
       model.addAttribute("compositeState", job.getState().name());
+      if (job.getState() == PhotoCompositeJob.State.FAILED) {
+        model.addAttribute("failedJobId", job.getTicket().jobId);
+      }
       if (job.getState() == PhotoCompositeJob.State.SUCCEEDED) {
         AdoptionPhoto result = job.getResult();
         ByteArrayOutputStream bytes = new ByteArrayOutputStream(result.getSize());
@@ -112,30 +120,53 @@ public class AdoptionPhotoController {
   }
 
   /**
-   * 사진 합성 시작 처리.
+   * 사진 합성 시작 및 재시도(POST, CSRF·리비전 검증, 외부 전송 동의 필요).
    * <ul>
-   * <li>대상: 사진이 있고 건너뛰지 않은 흐름</li>
-   * <li>시도가 없으면 예약, 예약만 된 상태면 점유 후 비동기 호출</li>
-   * <li>실패한 시도는 자동 재시작 없음(재시도 화면 계약은 프론트엔드와 협의 필요)</li>
+   * <li>동의는 사진 단위로 세션에 기록하며 사진을 교체·삭제하면 무효</li>
+   * <li>동의 파라미터가 없고 기록된 동의도 없으면 호출 없음</li>
+   * <li>시도가 없으면 시작, 폼이 지정한 현재 실패 시도만 새 요청 ID로 재시도, 진행 중·성공이면 새 호출 없음</li>
+   * <li>실제 호출은 세션 잠금 밖의 스레드에서 실행, 결과는 GET 화면에서 확인</li>
    * </ul>
    */
-  private PhotoCompositeJob startComposite(HttpSession session, AdoptionFlow flow, PhotoCompositeJob job) {
+  @PostMapping("/compose")
+  public String compose(HttpServletRequest request, RedirectAttributes redirect) {
+    HttpSession session = request.getSession(false);
+    AdoptionFlow flow = currentFlow(session);
+    if (selectedCandidate(flow) == null || !authorized(request, session, flow)) {
+      return recover(flow);
+    }
     AdoptionPhoto photo = flow.getPhoto();
     if (composites == null || dispatcher == null || photo == null || flow.isPhotoSkipped()) {
-      return job;
+      redirect.addFlashAttribute("photoNotice", "합성할 사진이 없거나 합성 기능을 사용할 수 없습니다.");
+      return PHOTO;
     }
-    PhotoCompositeJob current = job;
-    if (current == null) {
-      current = composites.start(session, flow.getRevision(), flow.getSelectedAnimalId(), photo.getId()).orElse(null);
-    }
-    if (current != null && current.getState() == PhotoCompositeJob.State.READY) {
-      PhotoCompositeService.Request request = composites.claim(session, current.getTicket().jobId).orElse(null);
-      if (request != null) {
-        dispatcher.dispatchComposite(session, request);
+    PhotoCompositeService.Request reserved = null;
+    synchronized (WebUtils.getSessionMutex(session)) {
+      if (currentFlow(session) != flow) {
+        return PHOTO;
       }
-      current = composites.find(session, current.getTicket().jobId).orElse(current);
+      if ("true".equals(request.getParameter("consent"))) {
+        session.setAttribute(CONSENT_ATTRIBUTE, photo.getId());
+      }
+      if (!photo.getId().equals(session.getAttribute(CONSENT_ATTRIBUTE))) {
+        redirect.addFlashAttribute("photoNotice", "사진을 외부 AI 서비스로 전송하는 것에 동의해야 합성할 수 있습니다.");
+        return PHOTO;
+      }
+      PhotoCompositeJob job = flow.getCompositeJob();
+      if (job == null) {
+        job = composites.start(session, flow.getRevision(), flow.getSelectedAnimalId(), photo.getId()).orElse(null);
+      } else if (job.getState() == PhotoCompositeJob.State.FAILED
+          && job.getTicket().jobId.toString().equals(request.getParameter("failedJobId"))) {
+        job = composites.retry(session, job.getTicket().jobId).orElse(null);
+      }
+      if (job != null && job.getState() == PhotoCompositeJob.State.READY) {
+        reserved = composites.claim(session, job.getTicket().jobId).orElse(null);
+      }
     }
-    return current;
+    if (reserved != null) {
+      dispatcher.dispatchComposite(session, reserved);
+    }
+    return PHOTO;
   }
 
   @GetMapping("/original/{id}")

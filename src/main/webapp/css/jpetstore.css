@@ -885,3 +885,58 @@ td { overflow-wrap: anywhere; }
   .living-conditions-form > fieldset { margin: 0; }
   .living-conditions-form > input[type="submit"] { justify-self: start; }
 }
+
+/* 근거 정보 아이콘(ⓘ): 호버·포커스 시 승인 근거 표시 */
+.info-tip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.2em;
+    height: 1.2em;
+    margin-left: 0.3em;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-size: 0.85em;
+    font-style: italic;
+    font-weight: 700;
+    cursor: help;
+}
+.info-tip .info-tip-body {
+    display: none;
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 0.4em);
+    z-index: 10;
+    width: max-content;
+    max-width: min(22rem, 80vw);
+    padding: 0.5em 0.7em;
+    transform: translateX(-50%);
+    border-radius: 6px;
+    background: #222;
+    color: #fff;
+    font-size: 0.9rem;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: left;
+}
+.info-tip:hover .info-tip-body,
+.info-tip:focus .info-tip-body,
+.info-tip:focus-within .info-tip-body {
+    display: block;
+}
+
+/* 외부 전송 동의 모달 */
+#consentDialog {
+    max-width: min(32rem, 92vw);
+    border: 1px solid #999;
+    border-radius: 8px;
+}
+#consentDialog::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+.info-note {
+    color: #8a4b00;
+    font-weight: 600;
+}
