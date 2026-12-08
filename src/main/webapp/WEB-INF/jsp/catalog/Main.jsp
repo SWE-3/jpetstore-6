@@ -38,7 +38,7 @@
         <div class="home-categories">
             <a href="<c:url value='/catalog/viewCategory'><c:param name='categoryId' value='FISH' /></c:url>">
                 <img src="<c:url value='/images/home/fish.jpg' />" width="480" height="480" loading="lazy" alt="" />
-                <span>어류 <span aria-hidden="true">→</span></span>
+                <span>물고기 <span aria-hidden="true">→</span></span>
             </a>
             <a href="<c:url value='/catalog/viewCategory'><c:param name='categoryId' value='DOGS' /></c:url>">
                 <img src="<c:url value='/images/home/dogs.jpg' />" width="480" height="480" loading="lazy" alt="" />
@@ -54,7 +54,7 @@
             </a>
             <a href="<c:url value='/catalog/viewCategory'><c:param name='categoryId' value='BIRDS' /></c:url>">
                 <img src="<c:url value='/images/home/birds.jpg' />" width="480" height="480" loading="lazy" alt="" />
-                <span>앵무새 <span aria-hidden="true">→</span></span>
+                <span>새 <span aria-hidden="true">→</span></span>
             </a>
         </div>
     </section>
