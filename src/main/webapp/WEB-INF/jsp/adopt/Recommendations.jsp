@@ -19,8 +19,8 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 <%@ include file="../common/IncludeTop.jsp"%>
 
-<main id="Catalog" class="adopt-content" lang="ko">
-    <h1>동물 추천</h1>
+<main id="Catalog" class="adopt-content final-adopt" lang="ko">
+    <header class="shop-heading"><h1>동물 추천</h1><p>추천 이유와 주의사항을 확인한 뒤 함께하고 싶은 동물을 선택하세요.</p></header>
     <c:if test="${not empty adoptNotice}">
         <p role="status"><c:out value="${adoptNotice}"/></p>
     </c:if>
@@ -29,7 +29,7 @@
         <a href="<c:url value='/images/animal-photo-credits.html'/>">사진 출처·종 구분 안내</a></p>
     <c:choose>
         <c:when test="${empty recommendations.candidates}">
-            <h2>추천할 수 있는 동물이 없습니다</h2>
+            <div class="shop-empty"><h2>추천할 수 있는 동물이 없습니다</h2><p>생활 조건을 확인하고 다시 요청할 수 있습니다.</p></div>
             <c:if test="${not empty recommendations.reasons}">
                 <ul>
                     <c:forEach var="reason" items="${recommendations.reasons}">
@@ -42,12 +42,11 @@
             <p>검증된 DB 사육 조건을 기준으로 표시합니다.</p>
             <c:url var="selectAnimalUrl" value="/adopt/recommendations/select"/>
             <c:forEach var="candidate" items="${recommendations.candidates}">
-                <article>
+                <article class="final-result">
                     <h2><c:out value="${candidate.product.name}"/></h2>
-                    <c:if test="${not empty candidate.imagePath}">
-                        <c:url var="animalImageUrl" value="${candidate.imagePath}"/>
-                        <img src="<c:out value='${animalImageUrl}'/>" alt="<c:out value='${candidate.product.name}'/>">
-                    </c:if>
+                    <c:set var="product" value="${candidate.product}" />
+                    <%@ include file="../catalog/IncludeBreedPresentation.jspf" %>
+                    <img class="final-pet-image" src="<c:out value='${breedImageUrl}'/>" alt="" loading="lazy" />" alt="" loading="lazy" />
                     <h3>충족한 생활 조건</h3>
                     <ul>
                         <c:forEach var="condition" items="${candidate.matchedConditions}">

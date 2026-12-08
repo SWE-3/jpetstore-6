@@ -15,14 +15,15 @@
        limitations under the License.
 
 --%>
+<%@ page pageEncoding="UTF-8" %>
 <%@ include file="../common/IncludeTop.jsp"%>
 
-<h2>My Orders</h2>
 
-<table>
+
+<section class="shop-page final-page" lang="ko"><header class="shop-heading"><h1>주문 내역</h1></header><div class="shop-table-scroll" tabindex="0" role="region" aria-label="주문 정보"><table class="shop-table">
     <tr>
-        <th>Order ID</th>
-        <th>Date</th>
+        <th>주문 번호</th>
+        <th>주문 일자</th>
         <th>Total Price</th>
     </tr>
 
@@ -33,6 +34,6 @@
             <td>$<fmt:formatNumber value="${order.totalPrice}" pattern="#,##0.00" /></td>
         </tr>
     </c:forEach>
-</table>
+</table></div></section>
 
 <%@ include file="../common/IncludeBottom.jsp"%>
