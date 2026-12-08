@@ -11,6 +11,7 @@ from typing import Optional
 MODES = ("disabled", "stub", "rag", "llm")
 ENV_FILE_PREFIXES = ("OPENAI_", "AI_")
 ENV_FILES = (Path(__file__).resolve().parents[1] / ".env", Path(__file__).resolve().parents[2] / ".env")
+DEFAULT_ANIMAL_PROFILES = Path(__file__).resolve().parents[2] / "rag-data" / "animal_profiles.json"
 DEFAULT_RAG_DATA = Path(__file__).resolve().parents[2] / "rag-data" / "jpetstore_first14_rag.jsonl"
 
 
@@ -60,6 +61,10 @@ class Settings:
     openai_api_key: Optional[str] = field(default=None, repr=False)
     openai_model: Optional[str] = None
     llm_timeout_seconds: Optional[int] = None
+    openai_image_model: Optional[str] = None
+    openai_image_quality: Optional[str] = None
+    image_timeout_seconds: Optional[int] = None
+    animal_profiles_path: Optional[Path] = None
 
 
 def load_settings() -> Settings:
@@ -76,4 +81,8 @@ def load_settings() -> Settings:
         openai_api_key=os.environ.get("OPENAI_API_KEY", "").strip() or None,
         openai_model=os.environ.get("OPENAI_MODEL", "").strip() or None,
         llm_timeout_seconds=_optional_positive_int("AI_LLM_TIMEOUT_SECONDS"),
+        openai_image_model=os.environ.get("OPENAI_IMAGE_MODEL", "").strip() or None,
+        openai_image_quality=os.environ.get("OPENAI_IMAGE_QUALITY", "").strip() or None,
+        image_timeout_seconds=_optional_positive_int("AI_IMAGE_TIMEOUT_SECONDS"),
+        animal_profiles_path=Path(os.environ.get("AI_ANIMAL_PROFILES_PATH", "").strip() or DEFAULT_ANIMAL_PROFILES),
     )

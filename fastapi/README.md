@@ -55,7 +55,7 @@ Java 웹 설정: `JPETSTORE_AI_BASE_URL=http://localhost:8000`, 연결·읽기 �
 | 모드 | 동작 |
 | --- | --- |
 | `disabled` (기본) | 모든 AI 엔드포인트 `503 UPSTREAM_UNAVAILABLE` 반환, Java의 DB 결과 유지 |
-| `llm` | `rag` + 추천 설명(FR-02)을 OpenAI로 생성(아래 참고). 합성은 `503` |
+| `llm` | `rag` + 추천 설명(FR-02)·사진 합성(FR-04)을 OpenAI로 처리(아래 참고) |
 | `rag` | 양육 계획(FR-05)만 제공. 승인 문서 조립 방식(아래 참고), 설명·합성은 `503` |
 | `stub` | 통합 테스트용 임시 응답. 모든 문구 `[임시 응답]` 접두어, Java 전달 근거만 반환. 실제 추천·계획으로 표시 금지 |
 
@@ -102,6 +102,27 @@ flowchart LR
 - 외부 서비스(OpenAI)로 전송되는 정보: 생활 조건 수치와 후보 근거 요약. 계정·이름·자유 입력·사진은 미전송
 - 자동 재시도 없음(`max_retries=0`), 요청 내용·키·공급자 오류 본문 로그 금지
 
+## 사진 합성 `llm` 모드
+
+가상 체험 이미지 생성, 사육 적합성 판정에 사용 금지. 동물 이름·분류는 `rag-data/animal_profiles.json`에서 `productId`로 조회.
+
+```mermaid
+flowchart LR
+    Q["요청<br/>식별자 5종 + 원본 사진 base64"] --> P["프로필 조회<br/>productId → 이름 · 분류"]
+    P -->|"미등록 동물"| X["422 INSUFFICIENT_EVIDENCE"]
+    P --> B["프롬프트 구성<br/>방 구조 유지 · 동물 추가<br/>FISH 수조 · REPTILES 사육장 · BIRDS 새장<br/>식별자 · 사진 메타데이터 제외"]
+    B --> O["OpenAI 이미지 편집<br/>OPENAI_IMAGE_MODEL"]
+    O -->|"타임아웃 · 한도 초과 · 오류"| E["504 · 429 · 502"]
+    O --> V{"결과 검증<br/>PNG 또는 JPEG 시그니처"}
+    V -->|"불일치 · 빈 결과"| E
+    V -->|"통과"| R["200<br/>식별자 5종 에코 + 결과 base64"]
+```
+
+- 원본 사진이 외부 서비스(OpenAI)로 전송됨, 전송 안내·보관 정책은 프론트엔드와 협의 필요
+- 요청·응답에 이미지 base64가 포함되어 Java의 `JPETSTORE_AI_MAX_RESPONSE_BYTES`를 결과 크기보다 크게 설정. 실측: `gpt-image-2`, 품질 `low`, 입력 512px에서 결과 약 1.8MB(base64 약 2.4MB). 품질·크기 증가 시 더 커짐
+- 지연: 같은 실측에서 약 10초, `JPETSTORE_AI_READ_TIMEOUT_MS`와 `AI_IMAGE_TIMEOUT_SECONDS` 확인
+- 계정에서 쓸 수 있는 모델만 동작, 모델명이 계정에 없으면 `502`
+
 ## 환경변수 로딩
 
 FastAPI는 `fastapi/.env`, 다음으로 저장소 루트 `.env`에서 `OPENAI_*`·`AI_*` 항목만 읽음. 실제 환경변수가 우선, 파일 간에는 앞 파일 우선. 루트 `.env`의 DB 접속 정보는 읽지 않음. `AI_ENV_FILE`로 단일 파일 지정 가능.
@@ -110,7 +131,11 @@ FastAPI는 `fastapi/.env`, 다음으로 저장소 루트 `.env`에서 `OPENAI_*`
 | --- | --- |
 | `OPENAI_API_KEY` | OpenAI 키, 파일·로그·PR 기록 금지 |
 | `OPENAI_MODEL` | 설명 생성 모델명 |
-| `AI_LLM_TIMEOUT_SECONDS` | 호출 제한 시간, 미설정 시 SDK 기본값 |
+| `AI_LLM_TIMEOUT_SECONDS` | 설명 호출 제한 시간, 미설정 시 SDK 기본값 |
+| `OPENAI_IMAGE_MODEL` | 사진 합성 모델명(계정에서 사용 가능한 모델) |
+| `OPENAI_IMAGE_QUALITY` | 합성 품질, 선택 |
+| `AI_IMAGE_TIMEOUT_SECONDS` | 합성 호출 제한 시간, 미설정 시 `AI_LLM_TIMEOUT_SECONDS` 적용 |
+| `AI_ANIMAL_PROFILES_PATH` | 동물 프로필 파일, 기본 `rag-data/animal_profiles.json` |
 
 ## 선택 제한값
 
@@ -127,6 +152,7 @@ cd fastapi && python -m pytest -q
 ## 미구현
 
 - 벡터 검색 RAG
-- 이미지 합성 모델, 종별 합성 지시
+- 합성 위치·크기 조정(P1)
+- 종별 합성 지시 정교화(현재는 분류별 일반 프롬프트)
 - 인증 헤더
 - Dockerfile·compose 서비스
