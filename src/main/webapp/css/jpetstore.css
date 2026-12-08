@@ -1145,3 +1145,4 @@ td { overflow-wrap: anywhere; }
   .card-grid--2, .card-grid--3, .result-summary { grid-template-columns: minmax(0, 1fr); }
   #Catalog.adopt-content { padding: var(--space-4); }
 }
+.supply-thumb { display: block; width: 100%; height: 12rem; object-fit: contain; border-radius: var(--radius); background: var(--surface-muted); }

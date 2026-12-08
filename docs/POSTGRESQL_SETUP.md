@@ -126,6 +126,12 @@ PGOPTIONS="-c jpetstore.allow_demo_supplies=on" psql -X -v ON_ERROR_STOP=1 -f sr
 
 - 같은 연결 상품의 품목이 선택 후보, 기본값은 승인된 연결 품목. 실제 상품 연결 시에도 동일 규칙
 
+### 화면 문구 정리 (`jpetstore-postgresql-storefront.sql`)
+
+- 화면의 `[가상]`·`[시연용]` 표시를 상품 문구로 변경, ID·가격·재고·사육 조건은 미변경. `demo-all.sql`에 포함
+- 이미 만든 시연 DB에는 이 파일만 추가 적용(재적용 가능)
+- 상품·가격·재고는 계속 가상 데이터. 적용 후 `demo-supplies.sql` 재실행은 이름 검사에서 중단
+
 ## 애플리케이션 실행
 
 저장소 루트에 `.env`가 없으면 `.env.example`을 복사한다. 기존 `.env`의 팀원별 설정은 유지한다. 애플리케이션 계정에는 대상 스키마 사용 권한과 필요한 테이블 조회·삽입·수정 권한이 필요하다.
