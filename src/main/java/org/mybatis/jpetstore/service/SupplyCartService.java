@@ -17,6 +17,7 @@ package org.mybatis.jpetstore.service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -113,7 +114,8 @@ public class SupplyCartService {
     }
     for (Selection selection : request.selections) {
       Line line = approved.get(selection.supplyId);
-      if (line == null || line.supply.mapping == null || !selection.itemId.equals(line.supply.mapping.itemId)) {
+      if (line == null || line.supply.mapping == null
+          || !isOption(line.supply.mapping, selection.itemId, approved.values())) {
         return new Result(Code.UNAPPROVED_ITEM, selection.itemId, null);
       }
     }
@@ -152,6 +154,18 @@ public class SupplyCartService {
     }
     submission.applied = true;
     return result(Code.ADDED);
+  }
+
+  /** 승인된 기본 품목이거나 같은 연결 상품의 후보 품목인지 확인. 다른 용품의 기본 품목은 제외. */
+  private boolean isOption(ApprovedSupplies.Mapping mapping, String itemId, Collection<Line> lines) {
+    if (itemId.equals(mapping.itemId)) {
+      return true;
+    }
+    if (lines.stream().anyMatch(other -> other.supply.mapping != null && itemId.equals(other.supply.mapping.itemId))) {
+      return false;
+    }
+    SupplyCatalogItem option = items.getSupplyCatalogItem(itemId);
+    return option != null && mapping.productId != null && mapping.productId.equals(option.productId);
   }
 
   static Code validateCurrent(String productId, SupplyCatalogItem latest, Selection selection, CartItem existing,

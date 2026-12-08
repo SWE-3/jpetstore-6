@@ -18,6 +18,7 @@ package org.mybatis.jpetstore.service;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -31,6 +32,7 @@ import java.util.UUID;
 import javax.servlet.http.HttpSession;
 
 import org.mybatis.jpetstore.domain.AdoptionFlow;
+import org.mybatis.jpetstore.domain.Item;
 import org.mybatis.jpetstore.domain.SupplyCatalogItem;
 import org.mybatis.jpetstore.mapper.ItemMapper;
 import org.mybatis.jpetstore.service.ApprovedSupplies.Mapping;
@@ -56,6 +58,11 @@ public class SupplyEstimateService {
 
   /** Requotes current prices using only the owning session flow and the submitted ownership flags. */
   public Optional<Estimate> estimate(HttpSession session, UUID revision, String animalProductId, Set<String> ownedIds) {
+    return estimate(session, revision, animalProductId, ownedIds, Collections.emptyMap());
+  }
+
+  private Optional<Estimate> estimate(HttpSession session, UUID revision, String animalProductId, Set<String> ownedIds,
+      Map<String, String> chosenItems) {
     if (!supplies.isPresent() || ownedIds == null) {
       return Optional.empty();
     }
@@ -79,7 +86,7 @@ public class SupplyEstimateService {
       return Optional.empty();
     }
 
-    List<Line> lines = quoteLines(approved, owned);
+    List<Line> lines = quoteLines(approved, owned, chosenItems);
     AdoptionFlow current = currentFlow(session);
     return current != null && current.matchesSelection(revision, animalProductId)
         ? Optional.of(new Estimate(revision, animalProductId, lines)) : Optional.empty();
@@ -88,12 +95,18 @@ public class SupplyEstimateService {
   /** Quotes one unit of each required item plus explicit user additions; no husbandry quantity is inferred. */
   public Optional<Estimate> quoteUnitPrices(HttpSession session, UUID revision, String animalProductId,
       Set<String> ownedIds, Map<String, Integer> additionalQuantities) {
+    return quoteUnitPrices(session, revision, animalProductId, ownedIds, additionalQuantities, Collections.emptyMap());
+  }
+
+  /** 용품별로 고른 후보 품목(supplyId → itemId)을 반영한 견적. 연결 상품 밖의 품목은 기본 품목 유지. */
+  public Optional<Estimate> quoteUnitPrices(HttpSession session, UUID revision, String animalProductId,
+      Set<String> ownedIds, Map<String, Integer> additionalQuantities, Map<String, String> chosenItems) {
     if (ownedIds == null || additionalQuantities == null) {
       return Optional.empty();
     }
     Set<String> owned = new HashSet<>(ownedIds);
     Map<String, Integer> additions = new HashMap<>(additionalQuantities);
-    Optional<Estimate> estimate = estimate(session, revision, animalProductId, owned);
+    Optional<Estimate> estimate = estimate(session, revision, animalProductId, owned, chosenItems);
     if (!estimate.isPresent()) {
       return Optional.empty();
     }
@@ -131,18 +144,28 @@ public class SupplyEstimateService {
         ? Optional.of(new Estimate(revision, animalProductId, lines)) : Optional.empty();
   }
 
-  private List<Line> quoteLines(Map<String, Supply> approved, Set<String> owned) {
+  private List<Line> quoteLines(Map<String, Supply> approved, Set<String> owned, Map<String, String> chosenItems) {
     Map<String, Optional<SupplyCatalogItem>> snapshots = new HashMap<>();
     Map<String, SupplyCatalogItem> verified = new HashMap<>();
     Map<String, Integer> needsByItem = new HashMap<>();
+    Set<String> baseItems = new HashSet<>();
+    approved.values().stream().filter(s -> s.mapping != null).forEach(s -> baseItems.add(s.mapping.itemId));
     for (Supply supply : approved.values()) {
       Mapping mapping = supply.mapping;
       if (mapping == null || !StringUtils.hasText(mapping.itemId) || !StringUtils.hasText(mapping.productId)) {
         continue;
       }
-      SupplyCatalogItem item = snapshots
-          .computeIfAbsent(mapping.itemId, id -> Optional.ofNullable(items.getSupplyCatalogItem(id))).orElse(null);
-      if (item != null && mapping.itemId.equals(item.itemId) && mapping.productId.equals(item.productId)) {
+      String chosen = chosenItems.get(supply.id);
+      SupplyCatalogItem item = null;
+      if (StringUtils.hasText(chosen) && !baseItems.contains(chosen)) {
+        item = snapshots.computeIfAbsent(chosen, id -> Optional.ofNullable(items.getSupplyCatalogItem(id)))
+            .filter(option -> mapping.productId.equals(option.productId)).orElse(null);
+      }
+      if (item == null) {
+        item = snapshots.computeIfAbsent(mapping.itemId, id -> Optional.ofNullable(items.getSupplyCatalogItem(id)))
+            .filter(base -> mapping.itemId.equals(base.itemId)).orElse(null);
+      }
+      if (item != null && mapping.productId.equals(item.productId)) {
         verified.put(supply.id, item);
         if (!owned.contains(supply.id)) {
           needsByItem.merge(item.itemId, 1, Integer::sum);
@@ -157,6 +180,23 @@ public class SupplyEstimateService {
       lines.add(new Line(supply, item, owned.contains(supply.id), duplicateItem));
     }
     return lines;
+  }
+
+  /** 연결 상품에 속한 후보 품목 목록(supplyId → 가격순). */
+  public Map<String, List<Item>> options(Estimate estimate) {
+    Map<String, List<Item>> options = new HashMap<>();
+    Set<String> baseItems = new HashSet<>();
+    estimate.lines.stream().filter(l -> l.supply.mapping != null).forEach(l -> baseItems.add(l.supply.mapping.itemId));
+    for (Line line : estimate.lines) {
+      if (line.item != null) {
+        List<Item> siblings = new ArrayList<>(items.getItemListByProduct(line.item.productId));
+        siblings.removeIf(item -> item.getListPrice() == null
+            || baseItems.contains(item.getItemId()) && !item.getItemId().equals(line.supply.mapping.itemId));
+        siblings.sort(Comparator.comparing(Item::getListPrice));
+        options.put(line.supply.id, siblings);
+      }
+    }
+    return options;
   }
 
   private static boolean applicable(Supply row, String animalProductId) {

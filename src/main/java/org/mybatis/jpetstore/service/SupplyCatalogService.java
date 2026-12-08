@@ -184,7 +184,9 @@ public class SupplyCatalogService {
     }
 
     public String getName() {
-      return row.itemId == null || row.productName == null ? row.supplyName : row.productName;
+      String name = row.itemId == null || row.productName == null ? row.supplyName : row.productName;
+      // 가상 용품 후보는 이름이 같아 등급 표기 추가
+      return isDemo() && row.itemLabel != null ? name + " · " + row.itemLabel : name;
     }
 
     public String getCategory() {

@@ -165,7 +165,8 @@ public class SupplyEstimateController {
       Optional<Map<String, Integer>> quantities = readQuantities(request.getParameterMap());
       if (quantities.isPresent()) {
         additions = quantities.get();
-        estimate = estimates.quoteUnitPrices(session, flow.getRevision(), animalId, readOwned(request), additions);
+        estimate = estimates.quoteUnitPrices(session, flow.getRevision(), animalId, readOwned(request), additions,
+            readChosen(request));
         if (estimate.isPresent()) {
           Map<String, String> selectedItems = new HashMap<>();
           String[] selectedIds = request.getParameterValues("cartSupplyIds");
@@ -208,12 +209,23 @@ public class SupplyEstimateController {
     model.addAttribute("adoptPage", true);
     model.addAttribute("animalName", selected.getProduct().getName());
     model.addAttribute("estimate", estimate.orElse(null));
+    model.addAttribute("supplyOptions", estimate.map(estimates::options).orElse(null));
     model.addAttribute("additionalQuantities", additions);
     model.addAttribute("saleStatuses", saleStatuses);
     model.addAttribute("csrfToken", token);
     model.addAttribute("revision", flow.getRevision());
     model.addAttribute("cartRequestId", UUID.randomUUID());
     return "adopt/Supplies";
+  }
+
+  private static Map<String, String> readChosen(HttpServletRequest request) {
+    Map<String, String> chosen = new HashMap<>();
+    request.getParameterMap().forEach((name, values) -> {
+      if (name.startsWith(ITEM_PREFIX) && values.length == 1) {
+        chosen.put(name.substring(ITEM_PREFIX.length()), values[0]);
+      }
+    });
+    return chosen;
   }
 
   private static Set<String> readOwned(HttpServletRequest request) {

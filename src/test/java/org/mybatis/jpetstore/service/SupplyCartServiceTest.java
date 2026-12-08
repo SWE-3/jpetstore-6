@@ -137,6 +137,16 @@ class SupplyCartServiceTest {
   }
 
   @Test
+  void 같은_연결_상품의_후보_품목은_담고_다른_상품의_품목은_거부() {
+    stock("ITEM1-B", GOODS, "20.00", "TEST-SALE", 5);
+    stock("ELSEWHERE", "UNRELATED", "1.00", "TEST-SALE", 5);
+    assertThat(service.add(session, request(line("one", "ELSEWHERE", "1", "1"))).code).isEqualTo(Code.UNAPPROVED_ITEM);
+    assertThat(service.add(session, request(line("one", "ITEM1-B", "1", "20"))).code).isEqualTo(Code.ADDED);
+    assertThat(cart().containsItemId("ITEM1-B")).isTrue();
+    assertThat(cart().containsItemId("ITEM1")).isFalse();
+  }
+
+  @Test
   void rejectsUnknownMappingWrongScopeAndMissingCatalogItem() {
     Selection first = line("one", "ITEM1", "1", "10");
     assertThat(service.add(new MockHttpSession(), request(first)).code).isEqualTo(Code.INVALID_FLOW);

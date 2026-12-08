@@ -67,6 +67,12 @@ function newCartRequestId() {
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
 }
 
+// 후보 변경 시 서버 견적 재계산
+supplyForm.addEventListener('change', (event) => {
+  if (event.target.matches('[data-supply-option]')) {
+    supplyForm.requestSubmit();
+  }
+});
 supplyForm.addEventListener('input', updateSupplies);
 supplyForm.addEventListener('change', updateSupplies);
 supplyForm.addEventListener('submit', (event) => {
