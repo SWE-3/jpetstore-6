@@ -16,6 +16,7 @@
 
 --%>
 <%@ page pageEncoding="UTF-8"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 <%@ include file="../common/IncludeTop.jsp"%>
 
 <main id="Catalog" class="adopt-content" lang="ko">
@@ -51,11 +52,39 @@
                             <li><c:out value="${condition}"/></li>
                         </c:forEach>
                     </ul>
-                    <h3>추천 이유</h3>
+                    <h3>DB 추천 이유</h3>
                     <p>입력한 생활 조건이 확인된 필수 사육 기준을 충족합니다.</p>
                     <p>근거 · <c:out value="${candidate.evidence}"/></p>
-                    <h3>주의사항 및 추가 확인</h3>
+                    <h3>DB 주의사항 및 추가 확인</h3>
                     <p><c:out value="${candidate.caution}"/></p>
+                    <%-- Only publish results validated for the current recommendation flow. --%>
+                    <c:set var="explanation" value="${requestScope.recommendationExplanations[candidate.product.productId]}"/>
+                    <c:if test="${not empty explanation}">
+                        <section class="adopt-recommendation-explanation">
+                            <c:choose>
+                                <c:when test="${fn:startsWith(explanation.reason, '[임시 응답]')}">
+                                    <h3>AI 설명 테스트 응답</h3>
+                                    <p>화면 검증용 임시 응답입니다.</p>
+                                </c:when>
+                                <c:otherwise><h3>AI 추천 이유</h3></c:otherwise>
+                            </c:choose>
+                            <p><c:out value="${explanation.reason}"/></p>
+                            <c:if test="${not empty explanation.cautions}">
+                                <h4>AI 주의사항</h4>
+                                <ul>
+                                    <c:forEach var="caution" items="${explanation.cautions}">
+                                        <li><c:out value="${caution}"/></li>
+                                    </c:forEach>
+                                </ul>
+                            </c:if>
+                            <h4>검증된 근거</h4>
+                            <ul>
+                                <c:forEach var="source" items="${explanation.sourceVersions}">
+                                    <li>근거 ID <c:out value="${source.key}"/> · 버전 <c:out value="${source.value}"/></li>
+                                </c:forEach>
+                            </ul>
+                        </section>
+                    </c:if>
                     <c:choose>
                         <c:when test="${selectedAnimalId eq candidate.product.productId}">
                             <p role="status">선택한 동물</p>

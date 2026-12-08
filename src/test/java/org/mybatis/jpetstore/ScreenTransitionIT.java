@@ -150,6 +150,9 @@ class ScreenTransitionIT {
     SelenideElement invalidSelection = $("input[name='animalId'][value='FI-FW-01']");
     SelenideElement koi = $$(".adopt-content article h2").findBy(exactText("Koi")).closest("article");
     SelenideElement angelfish = $$(".adopt-content article h2").findBy(exactText("Angelfish")).closest("article");
+    koi.shouldHave(text("DB 추천 이유"), text("DB 주의사항 및 추가 확인"));
+    angelfish.shouldHave(text("DB 추천 이유"), text("DB 주의사항 및 추가 확인"));
+    $$(".adopt-recommendation-explanation").shouldHave(size(0));
     executeJavaScript("arguments[0].value = 'NO-ANIMAL';", invalidSelection);
     koi.$("button[type='submit']").click();
     $(".adopt-content [role='status']").shouldHave(text("현재 추천 목록을 확인한 후 다시 선택해 주세요."));

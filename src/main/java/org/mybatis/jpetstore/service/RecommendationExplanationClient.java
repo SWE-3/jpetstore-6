@@ -91,5 +91,17 @@ public interface RecommendationExplanationClient {
       this.cautions = cautions;
       this.sourceVersions = sourceVersions;
     }
+
+    public String getReason() {
+      return reason;
+    }
+
+    public List<String> getCautions() {
+      return cautions;
+    }
+
+    public Map<String, String> getSourceVersions() {
+      return sourceVersions;
+    }
   }
 }
