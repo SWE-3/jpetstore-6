@@ -70,6 +70,16 @@ psql -X -v ON_ERROR_STOP=1 -f src/test/resources/database/adopt-care-profile-fix
 
 [승인 데이터 연결 가이드](APPROVED_ADOPTION_DATA.md)에 따라 새 빈 검토 테이블과 비활성 검토 행을 준비한다. 실제 사육 수치·내용 승인·판매 상품 및 가격·판매 상태 의미는 담당자가 확인한다. 검토용 시드는 기존 행을 덮어쓰지 않고 자동 승인하지 않는다. 이 선택 기능의 테이블이 없으면 해당 공급자는 미제공으로 처리한다. 기존 필수 테이블 점검과 자동 초기화 금지 원칙은 유지한다.
 
+## FR-08 결과 보관함 추가
+
+기존 ACCOUNT가 있는 앱 스키마에서 아래 파일을 한 번 적용한다. 재적용해도 기존 저장 행은 유지된다. 공유 DB는 담당자가 대상과 권한을 확인한 뒤 적용한다.
+
+```powershell
+psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-result-history.sql
+```
+
+[보관함 스키마와 검증 절차](FR-08_RESULT_HISTORY.md)
+
 ## 시연용 DB 한 번에 준비 (선택)
 
 실제 검토 데이터 없이 추천 → 합성 → 14일 계획 → 장바구니를 확인하기 위한 절차. 가상 용품과 시연용 승인이 들어가므로 **빈 시연 전용 DB에서만** 적용, 운영·공용 DB 적용 금지.
@@ -78,7 +88,8 @@ psql -X -v ON_ERROR_STOP=1 -f src/test/resources/database/adopt-care-profile-fix
 D=src/main/resources/database
 for f in jpetstore-postgresql-schema.sql jpetstore-postgresql-dataload.sql \
          jpetstore-postgresql-adopt-care-profile.sql jpetstore-postgresql-adopt-data.sql \
-         jpetstore_first14_rag_seed.sql jpetstore-postgresql-adopt-data-drafts.sql; do
+         jpetstore_first14_rag_seed.sql jpetstore-postgresql-adopt-data-drafts.sql \
+         jpetstore-postgresql-result-history.sql; do
   psql -X -v ON_ERROR_STOP=1 -f $D/$f
 done
 PGOPTIONS="-c jpetstore.allow_demo_approval=on" psql -X -v ON_ERROR_STOP=1 -f $D/jpetstore-postgresql-demo-approval.sql

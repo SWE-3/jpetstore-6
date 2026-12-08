@@ -40,6 +40,6 @@
         <button type="submit" name="editAccount" value="Save Account Information">변경 사항 저장</button>
 
     </form>
+    <p><a href="<c:url value='/adopt/history'/>">입양 결과 보관함</a></p>
 </div>
-
 <%@ include file="../common/IncludeBottom.jsp"%>

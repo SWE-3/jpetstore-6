@@ -16,7 +16,9 @@
 package org.mybatis.jpetstore.mapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
@@ -54,10 +56,13 @@ import org.mybatis.jpetstore.service.LivingConditionsService;
 import org.mybatis.jpetstore.service.OrderService;
 import org.mybatis.jpetstore.service.PhotoCompositeService;
 import org.mybatis.jpetstore.service.PostgresqlVerifiedCareProfiles;
+import org.mybatis.jpetstore.service.RecommendationExplanationClient.Explanation;
 import org.mybatis.jpetstore.service.RecommendationExplanationStore;
 import org.mybatis.jpetstore.service.RecommendationService;
+import org.mybatis.jpetstore.service.SavedResultService;
 import org.mybatis.jpetstore.service.SupplyCartService;
 import org.mybatis.jpetstore.service.SupplyEstimateService;
+import org.mybatis.jpetstore.web.controllers.AccountController.AccountSession;
 import org.mybatis.jpetstore.web.controllers.AdoptionPhotoController;
 import org.mybatis.jpetstore.web.controllers.CarePlanController;
 import org.mybatis.jpetstore.web.controllers.LivingConditionsController;
@@ -82,7 +87,7 @@ class AdoptionFlowPostgresqlIT {
   private static final Map<String, String> SOURCES = Collections.singletonMap("fixture", "1");
 
   enum PhotoPath {
-    SKIP, SUCCESS, FAILURE
+    SKIP, SUCCESS, FAILURE, RUNNING
   }
 
   @Test
@@ -100,6 +105,11 @@ class AdoptionFlowPostgresqlIT {
     carriesOneSessionFromConditionsToCartAndOrder(PhotoPath.FAILURE);
   }
 
+  @Test
+  void pendingCompositeAllowsOnlyTextStorage() throws Exception {
+    carriesOneSessionFromConditionsToCartAndOrder(PhotoPath.RUNNING);
+  }
+
   private void carriesOneSessionFromConditionsToCartAndOrder(PhotoPath path) throws Exception {
     String url = System.getenv("JPETSTORE_DB_URL");
     assertThat(url).startsWith("jdbc:postgresql:");
@@ -110,7 +120,8 @@ class AdoptionFlowPostgresqlIT {
     bean.setTypeAliasesPackage("org.mybatis.jpetstore.domain");
     SqlSessionFactory factory = bean.getObject();
     for (Class<?> mapper : Arrays.asList(CategoryMapper.class, ProductMapper.class, CareProfileMapper.class,
-        AccountMapper.class, ItemMapper.class, OrderMapper.class, SequenceMapper.class, LineItemMapper.class)) {
+        AccountMapper.class, ItemMapper.class, OrderMapper.class, SequenceMapper.class, LineItemMapper.class,
+        SavedResultMapper.class)) {
       factory.getConfiguration().addMapper(mapper);
     }
 
@@ -132,8 +143,9 @@ class AdoptionFlowPostgresqlIT {
     LivingConditionsService conditionsService = new LivingConditionsService(
         new CatalogService(db.getMapper(CategoryMapper.class), items, products));
     AdoptionPhotoValidator validator = new AdoptionPhotoValidator("png", 4096, 100, 10);
+    RecommendationExplanationStore explanations = mock(RecommendationExplanationStore.class);
     LivingConditionsController conditions = new LivingConditionsController(conditionsService, recommendations,
-        validator, mock(RecommendationExplanationStore.class));
+        validator, explanations);
     PhotoCompositeService composites = new PhotoCompositeService(recommendations, validator);
     AdoptionPhotoController photos = new AdoptionPhotoController(recommendations, validator, composites,
         mock(AdoptionAiDispatcher.class));
@@ -147,6 +159,9 @@ class AdoptionFlowPostgresqlIT {
     saveConditions(conditions, session, token, path == PhotoPath.SUCCESS ? png : null);
     assertThat(recommendations.recommend(flow(session).getConditions()).getCandidates())
         .extracting(candidate -> candidate.getProduct().getProductId()).containsExactlyInAnyOrder(ANIMAL, OTHER);
+    Explanation explanation = new Explanation(ANIMAL, "fixture reason", Collections.emptyList(), SOURCES);
+    when(explanations.finishedExplanations(session, flow(session).getRevision()))
+        .thenReturn(Collections.singletonMap(ANIMAL, explanation));
     select(conditions, session, token, ANIMAL);
 
     PhotoCompositeJob.Ticket ticket = null;
@@ -154,7 +169,7 @@ class AdoptionFlowPostgresqlIT {
       photos.skip(request(session, token), new RedirectAttributesModelMap());
       assertThat(flow(session).isPhotoSkipped()).isTrue();
     } else {
-      if (path == PhotoPath.FAILURE) {
+      if (path == PhotoPath.FAILURE || path == PhotoPath.RUNNING) {
         MockHttpServletRequest upload = request(session, token);
         upload.setContentType("multipart/form-data");
         upload.addPart(photoPart(png));
@@ -170,7 +185,7 @@ class AdoptionFlowPostgresqlIT {
       assertThat(composites.find(new MockHttpSession(), ticket.jobId)).isEmpty();
       if (path == PhotoPath.SUCCESS) {
         assertThat(composites.complete(session, ticket, "image/png", png)).isTrue();
-      } else {
+      } else if (path == PhotoPath.FAILURE) {
         assertThat(composites.fail(session, ticket)).isTrue();
         assertThat(photoBytes(flow(session))).isEqualTo(png);
         assertThat(flow(session).getSelectedAnimalId()).isEqualTo(ANIMAL);
@@ -178,6 +193,16 @@ class AdoptionFlowPostgresqlIT {
     }
 
     UUID revision = flow(session).getRevision();
+    Supply buy = supply("buy", new Mapping(ITEM, ANIMAL));
+    Supply owned = supply("owned", null);
+    SupplyEstimateService estimates = new SupplyEstimateService(recommendations, items,
+        Optional.of((id, input) -> Arrays.asList(buy, owned)));
+    SavedResultService history = new SavedResultService(db.getMapper(SavedResultMapper.class), plans, estimates, items,
+        "P"::equals);
+    session.setAttribute("accountBean", new AccountSession(
+        db.getMapper(AccountMapper.class).getAccountByUsername("j2ee"), Collections.emptyList(), true));
+    assertThatThrownBy(() -> history.save(session, revision.toString(), "absent", null, false))
+        .isInstanceOf(SavedResultService.InvalidResult.class);
     CarePlanClient.Request planRequest = plans.start(session, revision, ANIMAL).get();
     CarePlanController planPage = new CarePlanController(plans, mock(AdoptionAiDispatcher.class));
     ExtendedModelMap running = new ExtendedModelMap();
@@ -205,12 +230,13 @@ class AdoptionFlowPostgresqlIT {
     assertThat(planPageResponse.getHeader("Cache-Control")).isEqualTo("no-store");
     assertThat(published).containsEntry("carePlanState", "SUCCEEDED").containsEntry("days", days)
         .containsEntry("preparation", plan.preparation).containsEntry("professionalChecks", plan.professionalChecks)
-        .containsEntry("sourceVersions", SOURCES);
+        .containsEntry("sourceVersions", SOURCES).containsEntry("planId", planRequest.requestId);
+    if (path == PhotoPath.SUCCESS) {
+      assertThat(published).containsEntry("imageId", ticket.jobId);
+    } else {
+      assertThat(published).doesNotContainKey("imageId");
+    }
 
-    Supply buy = supply("buy", new Mapping(ITEM, ANIMAL));
-    Supply owned = supply("owned", null);
-    SupplyEstimateService estimates = new SupplyEstimateService(recommendations, items,
-        Optional.of((id, input) -> Arrays.asList(buy, owned)));
     assertThat(estimates.estimate(foreign, revision, ANIMAL, Collections.emptySet())).isEmpty();
     SupplyEstimateService.Estimate estimate = estimates
         .estimate(session, revision, ANIMAL, Collections.singleton("owned")).get();
@@ -218,6 +244,33 @@ class AdoptionFlowPostgresqlIT {
     assertThat(estimate.lines.get(1).purchaseQuantity).isZero();
     assertThat(estimate.completeTotal).isEqualByComparingTo("33.00");
     assertThat(estimates.estimate(session, revision, ANIMAL, Collections.emptySet()).get().completeTotal).isNull();
+
+    String planId = planRequest.requestId.toString();
+    boolean withImage = path == PhotoPath.SUCCESS;
+    String imageId = withImage ? ticket.jobId.toString() : null;
+    assertThatThrownBy(
+        () -> history.save(session, revision.toString(), UUID.randomUUID().toString(), imageId, withImage))
+            .isInstanceOf(SavedResultService.InvalidResult.class);
+    assertThatThrownBy(() -> history.save(session, revision.toString(), planId, "outdated", true))
+        .isInstanceOf(SavedResultService.InvalidResult.class);
+    long saved = history.save(session, revision.toString(), planId, imageId, withImage);
+    assertThat(history.save(session, revision.toString(), planId, imageId, withImage)).isEqualTo(saved);
+    assertThat(history.list(session, 1)).extracting(row -> row.id).contains(saved);
+    assertThat(history.detail(session, saved).snapshot).contains("fixture preparation", "fixture reason", ANIMAL);
+    assertThat(history.content(history.detail(session, saved))).containsKeys("conditions", "recommendations", "plan",
+        "supplies");
+    if (withImage) {
+      assertThat(history.image(session, saved).imageData).isEqualTo(png);
+    } else {
+      assertThatThrownBy(() -> history.image(session, saved)).isInstanceOf(SavedResultService.NotFound.class);
+    }
+    assertThatThrownBy(() -> history.detail(foreign, saved)).isInstanceOf(SavedResultService.SignInRequired.class);
+    foreign.setAttribute("accountBean", new AccountSession(
+        db.getMapper(AccountMapper.class).getAccountByUsername("ACID"), Collections.emptyList(), true));
+    assertThat(history.list(foreign, 1)).isEmpty();
+    assertThatThrownBy(() -> history.detail(foreign, saved)).isInstanceOf(SavedResultService.NotFound.class);
+    assertThatThrownBy(() -> history.image(foreign, saved)).isInstanceOf(SavedResultService.NotFound.class);
+    assertThatThrownBy(() -> history.delete(foreign, saved)).isInstanceOf(SavedResultService.NotFound.class);
 
     SupplyCartService carts = new SupplyCartService(estimates, items, Optional.of("P"::equals));
     SupplyCartService.Request add = new SupplyCartService.Request(UUID.randomUUID(), revision, ANIMAL, Collections
@@ -265,6 +318,31 @@ class AdoptionFlowPostgresqlIT {
     saveConditions(conditions, session, token, null);
     assertThat(flow(session).getRevision()).isNotEqualTo(previous);
     assertThat(flow(session).getSelectedAnimalId()).isNull();
+    assertThatThrownBy(() -> history.save(session, revision.toString(), planId, imageId, withImage))
+        .isInstanceOf(SavedResultService.InvalidResult.class);
+    String storedSnapshot = history.detail(session, saved).snapshot;
+    try (java.sql.PreparedStatement update = db.getConnection()
+        .prepareStatement("UPDATE item SET listprice=93.5, status='X' WHERE itemid=?")) {
+      update.setString(1, ITEM);
+      assertThat(update.executeUpdate()).isOne();
+    }
+    try (java.sql.PreparedStatement update = db.getConnection()
+        .prepareStatement("UPDATE inventory SET qty=137 WHERE itemid=?")) {
+      update.setString(1, ITEM);
+      assertThat(update.executeUpdate()).isOne();
+    }
+    db.clearCache();
+    Map<String, Object> refreshed = history.content(history.detail(session, saved));
+    assertThat(refreshed.get("supplies").toString()).contains("93.5", "stock=137", "NOT_FOR_SALE");
+    assertThat(history.detail(session, saved).snapshot).isEqualTo(storedSnapshot);
+    MockHttpSession signedInAgain = new MockHttpSession();
+    signedInAgain.setAttribute("accountBean", session.getAttribute("accountBean"));
+    session.invalidate();
+    assertThat(history.detail(signedInAgain, saved).snapshot).contains("fixture preparation");
+    history.delete(signedInAgain, saved);
+    assertThatThrownBy(() -> history.detail(signedInAgain, saved)).isInstanceOf(SavedResultService.NotFound.class);
+    assertThatThrownBy(() -> history.image(signedInAgain, saved)).isInstanceOf(SavedResultService.NotFound.class);
+    assertThatThrownBy(() -> history.delete(signedInAgain, saved)).isInstanceOf(SavedResultService.NotFound.class);
   }
 
   private static void saveConditions(LivingConditionsController controller, MockHttpSession session, String token,

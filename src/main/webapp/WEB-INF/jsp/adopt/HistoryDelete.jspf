@@ -1,0 +1,8 @@
+<details>
+<summary>결과 삭제</summary>
+<p>이 결과와 함께 저장한 합성 이미지가 영구 삭제됩니다.</p>
+<form action="<c:url value='/adopt/history/${result.id}/delete'/>" method="post">
+<input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+<button type="submit">삭제 확인</button>
+</form>
+</details>

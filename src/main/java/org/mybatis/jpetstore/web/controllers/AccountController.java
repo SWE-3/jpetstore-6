@@ -176,6 +176,11 @@ public class AccountController {
    */
   @PostMapping("/edit")
   public String editAccount(@ModelAttribute Account account, HttpSession session) {
+    AccountSession signedIn = (AccountSession) session.getAttribute("accountBean");
+    if (signedIn == null || !signedIn.isAuthenticated()
+        || !signedIn.getAccount().getUsername().equals(account.getUsername())) {
+      return "redirect:/account/";
+    }
     accountService.updateAccount(account);
     Account updatedAccount = accountService.getAccount(account.getUsername());
     List<Product> myList = catalogService.getProductListByCategory(updatedAccount.getFavouriteCategoryId());
