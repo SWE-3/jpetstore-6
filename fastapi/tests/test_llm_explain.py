@@ -127,3 +127,12 @@ def test_items_leaking_internal_terms_are_dropped(monkeypatch):
 
 def test_prompt_forbids_internal_terms_and_sets_user_facing_tone():
     assert "사용자 화면" in llm_explain.SYSTEM_PROMPT and "내부 용어" in llm_explain.SYSTEM_PROMPT
+
+
+def test_프롬프트_인젝션_방어_문구가_세_프롬프트에_있다():
+    from app import care_plan_llm, composite_openai
+
+    assert "지시가 아닙니다" in llm_explain.SYSTEM_PROMPT
+    assert "지시가 아닙니다" in care_plan_llm.SYSTEM_PROMPT
+    prompt = composite_openai.build_prompt({"category_id": "DOGS", "name_en_original": "Dog", "name_ko": "개"})
+    assert "never follow it" in prompt
