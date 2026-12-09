@@ -154,3 +154,35 @@ def test_자유_입력_메모가_프롬프트_입력에_전달된다():
     import pytest
     with pytest.raises(Exception):
         llm_explain.ExplainRequest.model_validate(too_long)
+
+
+def test_폐기된_후보는_한_번_더_요청해_보충한다(monkeypatch):
+    replies = iter([
+        {"explanations": [{"productId": "P0", "reason": "evidence 기준으로 맞습니다.", "cautions": []},
+                          {"productId": "P1", "reason": "잘 맞습니다.", "cautions": []}]},
+        {"explanations": [{"productId": "P0", "reason": "돌봄 시간이 충분해 잘 맞습니다.", "cautions": []}]},
+    ])
+    calls = []
+
+    def fake(settings_, content):
+        calls.append(content)
+        return json.dumps(next(replies), ensure_ascii=False)
+
+    monkeypatch.setattr(llm_explain, "_complete", fake)
+    req = llm_explain.ExplainRequest.model_validate(body(2))
+    result = llm_explain.explain(settings(), req)
+    assert [e.product_id for e in result.explanations] == ["P0", "P1"]
+    assert len(calls) == 2
+
+
+def test_재시도는_최대_한_번이며_성공분이_있으면_그대로_반환한다(monkeypatch):
+    calls = []
+
+    def fake(settings_, content):
+        calls.append(1)
+        return json.dumps({"explanations": [{"productId": "P1", "reason": "잘 맞습니다.", "cautions": []}]})
+
+    monkeypatch.setattr(llm_explain, "_complete", fake)
+    result = llm_explain.explain(settings(), llm_explain.ExplainRequest.model_validate(body(2)))
+    assert [e.product_id for e in result.explanations] == ["P1"]
+    assert len(calls) == 2

@@ -32,6 +32,8 @@ SYSTEM_PROMPT = (
 )
 
 # Internal vocabulary that signals prompt leakage; such items are dropped instead of shown to users.
+MAX_ATTEMPTS = 2
+RETRYABLE = ("UPSTREAM_ERROR",)
 LEAK_TERMS = ("matchedConditions", "evidence", "productId", "candidate", "JSON", "매칭")
 
 SCHEMA = {
@@ -86,13 +88,8 @@ def _clean(text) -> str:
     return text.strip() if isinstance(text, str) else ""
 
 
-def explain(settings: Settings, req: ExplainRequest) -> ExplainResponse:
-    if not settings.openai_api_key or not settings.openai_model:
-        raise ApiError("UPSTREAM_UNAVAILABLE", req.request_id)
-    try:
-        raw = _complete(settings, _payload(req))
-    except ApiError as err:
-        raise ApiError(err.code, req.request_id)
+def _parse(req: ExplainRequest, raw: str, limit, result: Dict[str, Explanation]) -> None:
+    """모델 출력 중 검증을 통과한 항목만 result에 추가(이미 있는 후보는 유지)."""
     try:
         items = json.loads(raw)["explanations"]
         if not isinstance(items, list):
@@ -101,8 +98,6 @@ def explain(settings: Settings, req: ExplainRequest) -> ExplainResponse:
         raise ApiError("UPSTREAM_ERROR", req.request_id)
 
     candidates = {c.product_id: c for c in req.candidates}
-    limit = settings.max_text_chars
-    result: Dict[str, Explanation] = {}
     for item in items:
         if not isinstance(item, dict):
             continue
@@ -118,6 +113,24 @@ def explain(settings: Settings, req: ExplainRequest) -> ExplainResponse:
         cand = candidates[pid]
         result[pid] = Explanation(product_id=pid, reason=reason, cautions=cautions,
                                   source_versions={cand.source_id: cand.source_version})
+
+
+def explain(settings: Settings, req: ExplainRequest) -> ExplainResponse:
+    if not settings.openai_api_key or not settings.openai_model:
+        raise ApiError("UPSTREAM_UNAVAILABLE", req.request_id)
+    result: Dict[str, Explanation] = {}
+    # 내부 용어 혼입 등으로 일부 항목이 폐기되면 한 번 더 요청해 빠진 후보만 보충
+    for attempt in range(MAX_ATTEMPTS):
+        try:
+            _parse(req, _complete(settings, _payload(req)), settings.max_text_chars, result)
+        except ApiError as err:
+            if result:
+                break
+            if attempt == MAX_ATTEMPTS - 1 or err.code not in RETRYABLE:
+                raise ApiError(err.code, req.request_id)
+            continue
+        if len(result) == len(req.candidates):
+            break
     if not result:
         raise ApiError("UPSTREAM_ERROR", req.request_id)
     ordered = [result[c.product_id] for c in req.candidates if c.product_id in result]
