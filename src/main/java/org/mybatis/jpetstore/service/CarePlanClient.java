@@ -43,6 +43,7 @@ public interface CarePlanClient {
     public final Boolean hasAllergy;
     public final Boolean hasYoungChild;
     public final Boolean needsQuiet;
+    public final String additionalConditions;
     public final Map<String, String> approvedSourceVersions;
 
     Request(UUID requestId, UUID flowRevision, String productId, LivingConditions conditions,
@@ -58,6 +59,7 @@ public interface CarePlanClient {
       this.hasAllergy = conditions.getHasAllergy();
       this.hasYoungChild = conditions.getHasYoungChild();
       this.needsQuiet = conditions.getNeedsQuiet();
+      this.additionalConditions = conditions.getAdditionalConditions();
       this.approvedSourceVersions = Collections.unmodifiableMap(new LinkedHashMap<>(approvedSourceVersions));
     }
   }

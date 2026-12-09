@@ -72,6 +72,9 @@ public class FastApiRecommendationExplanationClient implements RecommendationExp
     if (request.hasPets != null) {
       node.put("hasPets", request.hasPets);
     }
+    if (request.additionalConditions != null && !request.additionalConditions.trim().isEmpty()) {
+      node.put("additionalConditions", request.additionalConditions.trim());
+    }
     node.putArray("candidates");
     for (ApprovedCandidate candidate : request.candidates) {
       ObjectNode item = node.withArray("candidates").addObject();

@@ -83,6 +83,9 @@ public class FastApiCarePlanClient implements CarePlanClient {
     if (request.needsQuiet != null) {
       node.put("needsQuiet", request.needsQuiet);
     }
+    if (request.additionalConditions != null && !request.additionalConditions.trim().isEmpty()) {
+      node.put("additionalConditions", request.additionalConditions.trim());
+    }
     FastApiJson.putStringMap(node, "approvedSourceVersions", request.approvedSourceVersions);
     return node;
   }

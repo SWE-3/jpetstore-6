@@ -50,6 +50,7 @@ class ExplainRequest(_Request):
     depth_cm: Optional[float] = None
     can_walk: Optional[bool] = None
     has_pets: Optional[bool] = None
+    additional_conditions: Optional[str] = Field(default=None, max_length=1000)
     candidates: List[ApprovedCandidate] = Field(min_length=1)
 
 
@@ -110,6 +111,7 @@ class CarePlanRequest(_Request):
     has_allergy: Optional[bool] = None
     has_young_child: Optional[bool] = None
     needs_quiet: Optional[bool] = None
+    additional_conditions: Optional[str] = Field(default=None, max_length=1000)
     approved_source_versions: Dict[str, str]
 
 
