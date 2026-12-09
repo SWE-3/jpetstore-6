@@ -91,6 +91,17 @@ psql -X -v ON_ERROR_STOP=1 -f src/main/resources/database/jpetstore-postgresql-r
 
 [보관함 스키마와 검증 절차](FR-08_RESULT_HISTORY.md)
 
+## Docker로 전체 실행 (시연용)
+
+루트 `.env`에 `JPETSTORE_DB_PASSWORD`, `fastapi/.env`에 OpenAI 설정을 넣은 뒤 실행.
+
+```bash
+docker compose up --build        # http://localhost:8080/jpetstore/
+JPETSTORE_PORT=8081 docker compose up --build   # 8080 사용 중인 경우
+```
+
+DB는 첫 실행에만 시연용 데이터로 초기화. 데이터까지 지우고 다시 만들 때만 `docker compose down -v`.
+
 ## 시연용 DB 한 번에 준비 (선택)
 
 실제 검토 데이터 없이 추천 → 합성 → 14일 계획 → 장바구니를 확인하기 위한 절차. 가상 용품과 시연용 승인이 들어가므로 **빈 시연 전용 DB에서만** 적용, 운영·공용 DB 적용 금지.

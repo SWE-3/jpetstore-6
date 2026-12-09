@@ -2,3 +2,8 @@
 .env.*
 **/.env
 **/.env.*
+
+# 로컬 빌드 산출물
+target
+**/.venv
+**/__pycache__
