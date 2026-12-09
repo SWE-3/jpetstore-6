@@ -32,12 +32,17 @@ docker run --rm -v "$PWD/src/main/resources/database:/sql:ro" postgres:16 \
 ```
 
 - 빈 DB에서만 실행. 이미 JPetStore 테이블이 있으면 변경 없이 중단
+- Render에 넣을 DB 주소·사용자 확인(암호는 출력하지 않음, Neon 화면에서 복사)
+
+```bash
+python3 -c "import os,urllib.parse as u;p=u.urlparse(os.environ['NEON_URL']);print('JPETSTORE_DB_URL = jdbc:postgresql://%s%s?sslmode=require'%(p.hostname,p.path));print('JPETSTORE_DB_USER =',p.username)"
+```
 
 ## 2. Render 웹 서비스
 
-1. [Render](https://render.com) 가입 후 New → Web Service → 저장소 `SWE-3/jpetstore-6` 연결(조직 저장소는 소유자 승인 필요)
-2. Language: Docker, Dockerfile Path: `Dockerfile.render`, Instance Type: Free
-3. Health Check Path: `/healthz`
+1. [Render](https://render.com) 가입(GitHub 로그인) 후 New → **Blueprint** → 저장소 `SWE-3/jpetstore-6` 연결(조직 저장소는 소유자 승인 필요)
+2. 저장소 루트의 `render.yaml`이 서비스 설정(Docker, Free, 상태 확인 경로)을 자동 적용
+3. 입력창이 뜨는 환경변수 6개를 채우고 Apply. 수동 생성 시 Language Docker, Dockerfile Path `Dockerfile.render`, Instance Type Free, Health Check Path `/healthz`
 4. 환경변수(Render 화면에서 직접 입력)
 
 | 이름 | 값 |
