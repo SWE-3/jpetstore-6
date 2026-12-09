@@ -128,7 +128,7 @@ docker exec 컨테이너 psql -X -U 사용자 -d jpet_demo -f /tmp/jpet-sql/jpet
 기존 시연 DB에는 `jpetstore-postgresql-demo-care-conditions.sql`만 추가 실행. 값의 근거와 미결정 항목은 [CARE_CONDITION_SOURCES.md](CARE_CONDITION_SOURCES.md).
 
 - 열리는 동물 20종. 종 확인 필요 4종(`AV-CB-01`, `AV-SB-02`, `FI-SW-01`, `RP-LI-02`)과 제외 2종(`FI-SW-02`, `RP-SN-01`)은 미승인
-- 사육 조건은 제한 없음, 화면에 `[시연용]` 표시. 생활 조건에 따른 추천 걸러내기 확인 불가
+- 개는 산책·돌봄 시간, 파충류·새·금붕어는 사육 공간 치수로 추천에서 제외 가능. 치수 미입력 시 해당 동물 제외
 - AI 설명·합성은 FastAPI `llm` 모드와 API 키 필요, 14일 계획은 `rag` 모드로 가능
 
 ### 가상 용품 후보(보급형·기본형·고급형)
