@@ -73,8 +73,8 @@ class FastApiRecommendationExplanationClientTest {
       assertThat(candidate.get("sourceId").asText()).isEqualTo("src");
       assertThat(candidate.get("sourceVersion").asText()).isEqualTo("v1");
       assertThat(candidate.get("evidence").asText()).isEqualTo("summary");
-      // 사진·자유 입력 같은 개인 정보의 요청 미포함 확인
-      assertThat(server.requestJson()).doesNotContain("private free text");
+      // 추가 조건 메모는 2026-12-09 결정으로 전달하며, 사진 등 다른 개인 정보는 포함하지 않는다.
+      assertThat(sent.get("additionalConditions").asText()).isEqualTo("private free text");
 
       assertThat(response.requestId).isEqualTo(requestId);
       assertThat(response.flowRevision).isEqualTo(revision);

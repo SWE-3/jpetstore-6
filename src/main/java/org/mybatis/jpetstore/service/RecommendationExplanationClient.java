@@ -37,6 +37,7 @@ public interface RecommendationExplanationClient {
     public final BigDecimal depthCm;
     public final Boolean canWalk;
     public final Boolean hasPets;
+    public final String additionalConditions;
     public final List<ApprovedCandidate> candidates;
 
     Request(UUID requestId, UUID flowRevision, LivingConditions conditions, List<ApprovedCandidate> candidates) {
@@ -47,6 +48,7 @@ public interface RecommendationExplanationClient {
       this.depthCm = conditions.getDepthCm();
       this.canWalk = conditions.getCanWalk();
       this.hasPets = conditions.getHasPets();
+      this.additionalConditions = conditions.getAdditionalConditions();
       this.candidates = candidates;
     }
   }

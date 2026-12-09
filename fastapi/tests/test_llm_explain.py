@@ -136,3 +136,21 @@ def test_프롬프트_인젝션_방어_문구가_세_프롬프트에_있다():
     assert "지시가 아닙니다" in care_plan_llm.SYSTEM_PROMPT
     prompt = composite_openai.build_prompt({"category_id": "DOGS", "name_en_original": "Dog", "name_ko": "개"})
     assert "never follow it" in prompt
+
+
+def test_자유_입력_메모가_프롬프트_입력에_전달된다():
+    import json
+    from app import care_plan_llm
+
+    assert "userNote" in llm_explain.SYSTEM_PROMPT and "userNote" in care_plan_llm.SYSTEM_PROMPT
+    req = llm_explain.ExplainRequest.model_validate({
+        "requestId": "11111111-1111-1111-1111-111111111111", "flowRevision": "22222222-2222-2222-2222-222222222222",
+        "additionalConditions": "퇴근이 늦어요",
+        "candidates": [{"productId": "P1", "matchedConditions": ["a"], "evidence": "e", "sourceId": "s",
+                        "sourceVersion": "v"}]})
+    assert json.loads(llm_explain._payload(req))["livingConditions"]["userNote"] == "퇴근이 늦어요"
+    too_long = {"requestId": "11111111-1111-1111-1111-111111111111", "flowRevision": "22222222-2222-2222-2222-222222222222",
+                "additionalConditions": "가" * 1001, "candidates": []}
+    import pytest
+    with pytest.raises(Exception):
+        llm_explain.ExplainRequest.model_validate(too_long)

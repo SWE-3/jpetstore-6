@@ -10,7 +10,7 @@
 
 1. **FastAPI는 DB에 접근하지 않는다.** 후보·근거·조건은 모두 요청 본문으로 받는다. 후보 판정과 선택 권한은 Java(PostgreSQL)가 가진다.
 2. **FastAPI는 판정하지 않는다.** 후보 추가·제외, 조건 충족 판정, 가격·재고, 장바구니 변경을 응답에 담지 않는다. 응답에 넣어도 Java가 폐기한다.
-3. **무상태.** 요청 하나로 응답이 결정된다. 세션·사용자 식별 정보는 받지 않는다(계정 ID, 이름, 자유 입력, 사진 외 개인정보 없음).
+3. **무상태.** 요청 하나로 응답이 결정된다. 세션·사용자 식별 정보는 받지 않는다(계정 ID, 이름, 사진 외 개인정보 없음). 예외로 사용자의 추가 조건 메모 `additionalConditions`만 받는다(2026-12-09 결정).
 4. **상관 ID 에코.** 모든 응답은 요청의 `requestId`, `flowRevision` 등 식별자를 그대로 돌려준다. Java는 하나라도 다르면 응답 전체를 폐기한다.
 5. **근거는 허용 목록 안에서만.** 응답의 `sourceId`/버전은 요청이 준 승인 근거에 있어야 한다. 출처를 연결할 수 없는 설명은 표시되지 않는다.
 6. **실패해도 웹은 동작한다.** 어떤 실패든 Java는 DB 기반 화면과 선택을 유지한다.
@@ -86,6 +86,7 @@ Java가 확정한 후보에 대해 **설명 문장과 주의사항만** 생성�
 | `careMinutes` | int\|null | | 하루 돌봄 분 |
 | `widthCm`, `depthCm` | number\|null | | 사육 공간 치수 |
 | `canWalk`, `hasPets` | bool\|null | | |
+| `additionalConditions` | string\|null | | 사용자 메모, 최대 1000자. `llm` 모드에서 설명 문장의 참고로만 사용하며 판정·수치 근거로 쓰지 않음. 프롬프트에서 지시가 아닌 데이터로 취급 |
 | `candidates[]` | array(1..N) | O | Java가 DB로 확정한 후보만. 최대 개수는 §8 |
 | `candidates[].productId` | string | O | DB의 PRODUCTID |
 | `candidates[].matchedConditions` | string[] | O | Java가 판정한 충족 조건 |
@@ -192,6 +193,7 @@ Java는 다섯 식별자 일치 확인 후 이미지를 디코딩해 형식(JPEG
 `approvedSourceVersions`는 Java가 허용한 **근거 ID → 버전** 맵이다. RAG 검색은 이 목록과 `productId`로 **범위를 제한**한다(`dataset_id = jpetstore-first14-care-v1`, `product_ids`에 `productId` 포함 문서). 사용자별 날짜·시간대·보유 용품·병원 확인 일정(`rag-data/care_plan_input.schema.json`)은 현재 Java DTO에 없어 이 버전에는 포함하지 않는다(§8).
 
 - 선택 필드(2026-12-09): `hasAllergy`, `hasYoungChild`, `needsQuiet` (boolean). `llm` 생성에서만 사용
+- 선택 필드(2026-12-09): `additionalConditions` (string, 최대 1000자). `llm` 생성에서만 사용, 지시가 아닌 참고 데이터로 취급
 
 ### 5.2 응답 `200`
 
