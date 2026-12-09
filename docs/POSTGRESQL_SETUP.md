@@ -112,6 +112,10 @@ docker exec 컨테이너 psql -X -U 사용자 -d jpet_demo -f /tmp/jpet-sql/jpet
 
 이후 `.env`의 `JPETSTORE_DB_URL`을 `jpet_demo`로 변경.
 
+### 시연용 사육 조건
+
+기존 시연 DB에는 `jpetstore-postgresql-demo-care-conditions.sql`만 추가 실행. 값의 근거와 미결정 항목은 [CARE_CONDITION_SOURCES.md](CARE_CONDITION_SOURCES.md).
+
 - 열리는 동물 20종. 종 확인 필요 4종(`AV-CB-01`, `AV-SB-02`, `FI-SW-01`, `RP-LI-02`)과 제외 2종(`FI-SW-02`, `RP-SN-01`)은 미승인
 - 사육 조건은 제한 없음, 화면에 `[시연용]` 표시. 생활 조건에 따른 추천 걸러내기 확인 불가
 - AI 설명·합성은 FastAPI `llm` 모드와 API 키 필요, 14일 계획은 `rag` 모드로 가능
