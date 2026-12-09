@@ -43,3 +43,4 @@ SET jpetstore.allow_demo_supplies = 'on';
 \ir jpetstore-postgresql-krw.sql
 \ir jpetstore-postgresql-demo-supply-options.sql
 \ir jpetstore-postgresql-storefront.sql
+\ir jpetstore-postgresql-demo-care-conditions.sql

@@ -15,20 +15,54 @@
 #
 
 services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: jpetstore
+      POSTGRES_USER: jpetstore
+      POSTGRES_PASSWORD: ${JPETSTORE_DB_PASSWORD:?Set JPETSTORE_DB_PASSWORD in .env or the shell}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./src/main/resources/database:/sql:ro
+      - ./docker/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    healthcheck:
+      # 초기화 중 임시 서버는 TCP를 받지 않으므로 -h 지정으로 완료 후에만 정상 판정
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "jpetstore", "-d", "jpetstore"]
+      interval: 3s
+      retries: 60
+    restart: unless-stopped
+
+  ai:
+    build:
+      context: .
+      dockerfile: fastapi/Dockerfile
+    env_file:
+      - path: fastapi/.env
+        required: false
+    environment:
+      AI_SERVICE_MODE: ${AI_SERVICE_MODE:-llm}
+      OPENAI_IMAGE_MODEL: ${OPENAI_IMAGE_MODEL:-gpt-image-2}
+    restart: unless-stopped
+
   jpetstore:
-    container_name: jpetstore
     build:
       context: .
     environment:
-      JPETSTORE_DB_URL: ${JPETSTORE_DB_URL:?Set JPETSTORE_DB_URL in .env or the shell}
-      JPETSTORE_DB_USER: ${JPETSTORE_DB_USER:?Set JPETSTORE_DB_USER in .env or the shell}
-      JPETSTORE_DB_PASSWORD: ${JPETSTORE_DB_PASSWORD:?Set JPETSTORE_DB_PASSWORD in .env or the shell}
-      # FastAPI AI service (optional). Unset keeps the web app on database results only.
-      # From a container, the host's FastAPI is reachable at http://host.docker.internal:8000.
-      JPETSTORE_AI_BASE_URL: ${JPETSTORE_AI_BASE_URL:-}
-      JPETSTORE_AI_CONNECT_TIMEOUT_MS: ${JPETSTORE_AI_CONNECT_TIMEOUT_MS:-}
-      JPETSTORE_AI_READ_TIMEOUT_MS: ${JPETSTORE_AI_READ_TIMEOUT_MS:-}
-      JPETSTORE_AI_MAX_RESPONSE_BYTES: ${JPETSTORE_AI_MAX_RESPONSE_BYTES:-}
+      JPETSTORE_DB_URL: jdbc:postgresql://db:5432/jpetstore
+      JPETSTORE_DB_USER: jpetstore
+      JPETSTORE_DB_PASSWORD: ${JPETSTORE_DB_PASSWORD}
+      JPETSTORE_AI_BASE_URL: http://ai:8000
+      JPETSTORE_AI_CONNECT_TIMEOUT_MS: ${JPETSTORE_AI_CONNECT_TIMEOUT_MS:-3000}
+      JPETSTORE_AI_READ_TIMEOUT_MS: ${JPETSTORE_AI_READ_TIMEOUT_MS:-60000}
+      JPETSTORE_AI_MAX_RESPONSE_BYTES: ${JPETSTORE_AI_MAX_RESPONSE_BYTES:-8388608}
     ports:
-      - 8080:8080
-    restart: always
+      - ${JPETSTORE_PORT:-8080}:8080
+    depends_on:
+      db:
+        condition: service_healthy
+      ai:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  db-data:
