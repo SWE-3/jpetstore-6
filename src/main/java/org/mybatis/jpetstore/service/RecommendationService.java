@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +55,9 @@ public class RecommendationService {
   private static final List<String> CHILD_CATEGORIES = Collections.singletonList("REPTILES");
   private static final List<String> NOISY_CATEGORIES = Arrays.asList("DOGS", "BIRDS");
 
+  /** 화면에 보여 줄 최대 추천 수 */
+  static final int MAX_CANDIDATES = 5;
+
   private final ProductMapper products;
   private final Optional<VerifiedCareProfiles> careProfiles;
 
@@ -87,9 +91,23 @@ public class RecommendationService {
         }
       }
     }
-    candidates.sort(Comparator.comparing(Candidate::isPreferred).reversed()
+    return new Result(top(candidates), new ArrayList<>(reasons), candidates.size());
+  }
+
+  /** 선호 우선, 같은 순위에서는 분류를 번갈아 선택해 한 종류만 채워지지 않게 함 */
+  private static List<Candidate> top(List<Candidate> candidates) {
+    List<Candidate> sorted = new ArrayList<>(candidates);
+    sorted.sort(Comparator.comparing(Candidate::isPreferred).reversed()
+        .thenComparing(candidate -> -candidate.getMatchedConditions().size())
         .thenComparing(candidate -> candidate.getProduct().getProductId()));
-    return new Result(candidates, new ArrayList<>(reasons));
+    Map<String, Integer> seen = new HashMap<>();
+    Map<Candidate, Integer> turn = new HashMap<>();
+    for (Candidate candidate : sorted) {
+      turn.put(candidate,
+          seen.merge(candidate.getProduct().getCategoryId() + "/" + candidate.isPreferred(), 1, Integer::sum));
+    }
+    sorted.sort(Comparator.comparing(Candidate::isPreferred).reversed().thenComparing(turn::get));
+    return sorted.subList(0, Math.min(sorted.size(), MAX_CANDIDATES));
   }
 
   private static boolean complete(Profile profile) {
@@ -157,7 +175,14 @@ public class RecommendationService {
     private final List<Candidate> candidates;
     private final List<String> reasons;
 
+    private final int total;
+
     Result(List<Candidate> candidates, List<String> reasons) {
+      this(candidates, reasons, candidates.size());
+    }
+
+    Result(List<Candidate> candidates, List<String> reasons, int total) {
+      this.total = total;
       this.candidates = Collections.unmodifiableList(candidates);
       this.reasons = Collections.unmodifiableList(reasons);
     }
@@ -168,6 +193,11 @@ public class RecommendationService {
 
     public List<String> getReasons() {
       return reasons;
+    }
+
+    /** 조건에 맞은 전체 수(화면 표시 수보다 클 수 있음) */
+    public int getTotal() {
+      return total;
     }
 
     public boolean contains(String id) {

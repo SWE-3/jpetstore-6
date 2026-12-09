@@ -37,6 +37,9 @@
             </c:if>
         </c:when>
         <c:otherwise>
+            <c:if test="${recommendations.total gt fn:length(recommendations.candidates)}">
+                <p class="muted">조건에 맞는 <c:out value="${recommendations.total}"/>마리 중 <c:out value="${fn:length(recommendations.candidates)}"/>마리를 보여 드립니다. 끌리는 동물 종류를 고르면 먼저 보여 드려요.</p>
+            </c:if>
             <c:url var="selectAnimalUrl" value="/adopt/recommendations/select"/>
             <div class="card-grid card-grid--3">
             <c:forEach var="candidate" items="${recommendations.candidates}">

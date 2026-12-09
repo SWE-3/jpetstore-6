@@ -20,9 +20,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -123,6 +125,25 @@ class RecommendationServiceTest {
     Result result = service.recommend(input);
     assertThat(result.getCandidates()).extracting(c -> c.getProduct().getProductId()).containsExactly("B");
     assertThat(result.getCandidates().get(0).getMatchedConditions()).contains("털·깃털 알레르기");
+  }
+
+  @Test
+  void 최대_5마리이며_분류를_섞어_보여준다() {
+    List<Product> list = new ArrayList<>();
+    for (String category : Arrays.asList("BIRDS", "CATS", "DOGS")) {
+      for (int number = 1; number <= 3; number++) {
+        Product item = product(category + number, null);
+        item.setCategoryId(category);
+        list.add(item);
+        profiles.put(category + number, profile(true, 30, false, false, BigDecimal.ONE));
+      }
+    }
+    when(products.getAdoptionProducts()).thenReturn(list);
+
+    Result result = service.recommend(conditions());
+    assertThat(result.getTotal()).isEqualTo(9);
+    assertThat(result.getCandidates()).extracting(c -> c.getProduct().getProductId()).containsExactly("BIRDS1", "CATS1",
+        "DOGS1", "BIRDS2", "CATS2");
   }
 
   private static LivingConditions conditions() {
