@@ -1,0 +1,25 @@
+# 파일 개요: Render Blueprint(무료 임시 배포). 비밀 값(sync: false)은 Render 화면에서 직접 입력
+# 절차: docs/RENDER_DEPLOY.md
+services:
+  - type: web
+    name: jpetaidopt
+    runtime: docker
+    dockerfilePath: ./Dockerfile.render
+    plan: free
+    autoDeploy: false
+    healthCheckPath: /healthz
+    envVars:
+      - key: GATE_PASSWORD
+        sync: false
+      - key: JPETSTORE_DB_URL
+        sync: false
+      - key: JPETSTORE_DB_USER
+        sync: false
+      - key: JPETSTORE_DB_PASSWORD
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        sync: false
+      - key: AI_DAILY_LIMIT
+        value: "50"
